@@ -56,7 +56,7 @@ const rows = computed(() =>
 <template>
   <section class="trivia-result" data-test="result">
     <h2 class="trivia-result__title" data-test="result-title">{{ title }}</h2>
-    <ResultCard :result="result" :duration-ms="game.duration_ms">
+    <ResultCard game="trivia" :result="result" :duration-ms="game.duration_ms">
       <ol class="trivia-result__list">
         <li
           v-for="row in rows"

@@ -31,7 +31,8 @@
       "title": "Cum se joacă"
     },
     "retry": "Încearcă din nou",
-    "time": "Timp"
+    "time": "Timp",
+    "seeLeaderboard": "Vezi clasamentul"
   },
   "geo": {
     "backToPanorama": "Înapoi la imagine",
@@ -89,7 +90,8 @@
       "auto": "Temă: automată",
       "dark": "Temă: închisă",
       "light": "Temă: deschisă"
-    }
+    },
+    "leaderboards": "Clasamente"
   },
   "home": {
     "games": {
@@ -117,6 +119,30 @@
     "play": "Joacă",
     "subtitle": "Cinci provocări zilnice noi în fiecare zi. Alege un joc și începe!",
     "title": "Jocurile zilei"
+  },
+  "leaderboards": {
+    "title": "Clasamente",
+    "games": "Jocuri",
+    "scope": "Clasament",
+    "scopes": {
+      "global": "Global",
+      "friends": "Prieteni"
+    },
+    "today": "Jocul de azi. Se resetează cu puzzle-ul de mâine.",
+    "rank": "#",
+    "player": "Jucător",
+    "result": "Rezultat",
+    "you": "(tu)",
+    "guesses": "{count} încercare | {count} încercări",
+    "unsolved": "Nerezolvat",
+    "points": "{points} punct | {points} puncte",
+    "empty": "Nimeni n-a terminat încă jocul de azi.",
+    "guestNote": "Conectează-te ca să apari în clasament.",
+    "friendsSignIn": "Conectează-te ca să vezi cum te clasezi printre prieteni.",
+    "friendsSoon": "Clasamentul cu prietenii vine în curând.",
+    "errors": {
+      "generic": "Clasamentul nu a putut fi încărcat."
+    }
   },
   "logic": {
     "board": "Grila jocului",

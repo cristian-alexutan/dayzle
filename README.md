@@ -232,7 +232,12 @@ The first demo only needs the five games playable. Decisions for the MVP:
 
 **After the demo** (already decided): Google login with session cookies, guest results moving
 to the account on login, subscriptions set by admins, archive access for subscribers, per-game
-daily and friends leaderboards (`score` descending, then `duration_ms`), stats and streaks.
+daily and friends leaderboards, stats and streaks.
+
+**Leaderboards** (`GET /api/v1/leaderboards/<game>/today/`) rank today's completed results of
+signed-in players; guests can view them but aren't on them, and archive results never count.
+Word ranks solved games by fewer guesses, Logic by less time, and Math, Trivia and Geo by
+`score` descending; less time breaks ties. The rules live in `apps/leaderboards/rules.py`.
 
 ## Architecture
 

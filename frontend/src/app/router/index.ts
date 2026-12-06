@@ -14,6 +14,7 @@ import {
   type SessionState,
 } from '@/features/auth'
 import { geoRoutes } from '@/features/geo'
+import { leaderboardRoutes } from '@/features/leaderboards'
 import { logicRoutes } from '@/features/logic'
 import { mathRoutes } from '@/features/math'
 import { triviaRoutes } from '@/features/trivia'
@@ -33,6 +34,7 @@ export const appRoutes: RouteRecordRaw[] = [
   ...logicRoutes,
   ...triviaRoutes,
   ...geoRoutes,
+  ...leaderboardRoutes,
 ]
 
 export function createAppRouter(

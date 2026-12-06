@@ -1,0 +1,209 @@
+import { flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+
+import { mountWithPlugins } from '@/tests/utils'
+
+import { leaderboardRoutes } from '../routes'
+import type { Leaderboard, LeaderboardRow } from '../types'
+
+const fetchMock = vi.fn()
+
+function row(rank: number, name: string, fields: Partial<LeaderboardRow> = {}): LeaderboardRow {
+  return {
+    rank,
+    name,
+    solved: true,
+    score: 0,
+    attempts: 0,
+    duration_ms: 65_000,
+    is_me: false,
+    ...fields,
+  }
+}
+
+function board(fields: Partial<Leaderboard> = {}): Leaderboard {
+  return {
+    game: 'trivia',
+    date: '2026-12-06',
+    signed_in: false,
+    total: 0,
+    entries: [],
+    me: null,
+    ...fields,
+  }
+}
+
+function jsonResponse(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+async function mountAt(path: string) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      ...leaderboardRoutes,
+      { path: '/login', component: { template: '<div data-test="login-page" />' } },
+    ],
+  })
+  await router.push(path)
+  await router.isReady()
+  const App = { template: '<RouterView />' }
+  const wrapper = mountWithPlugins(App, { global: { plugins: [router] } })
+  await flushPromises()
+  return { wrapper, router }
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+afterEach(() => {
+  fetchMock.mockReset()
+  vi.unstubAllGlobals()
+})
+
+describe('LeaderboardView', () => {
+  it('opens the first game from /leaderboards', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, board({ game: 'word' })))
+
+    const { router } = await mountAt('/leaderboards')
+
+    expect(router.currentRoute.value.fullPath).toBe('/leaderboards/word')
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/leaderboards/word/today/', expect.anything())
+  })
+
+  it("shows today's ranked players with the viewer's row highlighted", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        200,
+        board({
+          signed_in: true,
+          total: 2,
+          entries: [row(1, 'Dan', { score: 5 }), row(2, 'Ana P.', { score: 3.5, is_me: true })],
+          me: row(2, 'Ana P.', { score: 3.5, is_me: true }),
+        }),
+      ),
+    )
+
+    const { wrapper } = await mountAt('/leaderboards/trivia')
+
+    const rows = wrapper.findAll('[data-test="leaderboard-row"]')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]!.text()).toContain('Dan')
+    expect(rows[0]!.text()).toContain('5 puncte')
+    expect(rows[1]!.attributes('aria-current')).toBe('true')
+    expect(rows[1]!.text()).toContain('3,5 puncte')
+    expect(rows[1]!.text()).toContain('(tu)')
+    expect(wrapper.find('[data-test="leaderboard-me-below"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="leaderboard-guest-note"]').exists()).toBe(false)
+  })
+
+  it("shows the viewer's own row under the top when it isn't in it", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        200,
+        board({
+          signed_in: true,
+          total: 12,
+          entries: [row(1, 'Dan', { score: 5 })],
+          me: row(12, 'Ana P.', { score: 1, is_me: true }),
+        }),
+      ),
+    )
+
+    const { wrapper } = await mountAt('/leaderboards/trivia')
+
+    const me = wrapper.find('[data-test="leaderboard-me-below"]')
+    expect(me.exists()).toBe(true)
+    expect(me.text()).toContain('12')
+    expect(me.text()).toContain('Ana P.')
+  })
+
+  it('shows Word by guesses and Logic by time', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        200,
+        board({
+          game: 'word',
+          entries: [row(1, 'Dan', { attempts: 3 }), row(2, 'Ana', { solved: false, attempts: 6 })],
+        }),
+      ),
+    )
+    const { wrapper, router } = await mountAt('/leaderboards/word')
+
+    let rows = wrapper.findAll('[data-test="leaderboard-row"]')
+    expect(rows[0]!.text()).toContain('3 încercări')
+    expect(rows[1]!.text()).toContain('Nerezolvat')
+
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        200,
+        board({ game: 'logic', entries: [row(1, 'Dan', { duration_ms: 95_000 })] }),
+      ),
+    )
+    await router.push('/leaderboards/logic')
+    await flushPromises()
+
+    rows = wrapper.findAll('[data-test="leaderboard-row"]')
+    expect(rows[0]!.text()).toContain('1:35')
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      '/api/v1/leaderboards/logic/today/',
+      expect.anything(),
+    )
+  })
+
+  it('tells guests the board is empty and how to get on it', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, board()))
+
+    const { wrapper } = await mountAt('/leaderboards/math')
+
+    expect(wrapper.find('[data-test="leaderboard-empty"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="leaderboard-guest-note"]').exists()).toBe(true)
+  })
+
+  it('asks guests to sign in on the Friends tab, and comes back after', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, board()))
+    const { wrapper } = await mountAt('/leaderboards/geo')
+
+    await wrapper.find('[data-test="leaderboard-scope-friends"]').trigger('click')
+
+    expect(wrapper.find('[data-test="sign-in-prompt"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="sign-in-link"]').attributes('href')).toBe(
+      '/login?next=/leaderboards/geo',
+    )
+    expect(wrapper.find('[data-test="leaderboard-table"]').exists()).toBe(false)
+  })
+
+  it('shows signed-in players that the Friends tab is on its way', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, board({ signed_in: true })))
+    const { wrapper } = await mountAt('/leaderboards/geo')
+
+    await wrapper.find('[data-test="leaderboard-scope-friends"]').trigger('click')
+
+    expect(wrapper.find('[data-test="leaderboard-friends-soon"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="sign-in-prompt"]').exists()).toBe(false)
+  })
+
+  it('offers a retry when the board fails to load', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(500, {}))
+    const { wrapper } = await mountAt('/leaderboards/trivia')
+
+    expect(wrapper.text()).toContain('Clasamentul nu a putut fi încărcat.')
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, board({ entries: [row(1, 'Dan')] })))
+    await wrapper.find('button:not([role="tab"])').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-test="leaderboard-row"]')).toHaveLength(1)
+  })
+
+  it('does not match a game that does not exist', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: leaderboardRoutes })
+
+    expect(router.resolve('/leaderboards/chess').matched).toHaveLength(0)
+  })
+})
