@@ -131,26 +131,31 @@ def test_each_guest_has_their_own_game(api_client, client):
     assert other["solution"] is None
 
 
-def test_hint_returns_two_numbers_without_the_operator(api_client):
-    assert api_client.get(GAME_URL).data["hints"] == 0
+def test_hints_reveal_the_solution_one_step_at_a_time(api_client):
+    assert api_client.get(GAME_URL).data["hint_steps"] == []
 
-    response = api_client.post(HINT_URL, body(), format="json")
+    first = api_client.post(HINT_URL).data
+    second = api_client.post(HINT_URL).data
 
-    assert response.status_code == 200
-    assert len(response.data["pair"]) == 2
-    assert response.data["restart"] is None
-    assert response.data["game"]["hints"] == 1
-    assert response.data["game"]["hint_penalty"] == 100
-    assert response.data["game"]["solution"] is None
+    assert first["hint_steps"] == [{"left": 100, "op": "*", "right": 2, "result": 200}]
+    assert second["hint_steps"] == [
+        {"left": 100, "op": "*", "right": 2, "result": 200},
+        {"left": 50, "op": "+", "right": 3, "result": 53},
+    ]
+    assert (second["hints"], second["hint_penalty"]) == (2, 100)
+    # Only the steps paid for: the rest of the solution stays secret.
+    assert second["solution"] is None
+    assert api_client.get(GAME_URL).data["hint_steps"] == second["hint_steps"]
 
 
-def test_hint_on_a_dead_end_returns_the_first_step(api_client):
-    dead_end = body((100, "*", 50), (5000, "*", 25))
+def test_no_more_hints_once_the_solution_is_shown(api_client):
+    for _ in range(3):
+        api_client.post(HINT_URL)
 
-    response = api_client.post(HINT_URL, dead_end, format="json")
+    response = api_client.post(HINT_URL)
 
-    assert response.data["pair"] is None
-    assert response.data["restart"] == {"left": 100, "op": "*", "right": 2}
+    assert response.status_code == 409
+    assert response.data["error"]["code"] == "nothing_to_hint"
 
 
 def test_giving_up_reveals_the_solution_with_score_zero(api_client):

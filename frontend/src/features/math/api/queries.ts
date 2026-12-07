@@ -44,16 +44,16 @@ function useBoardMutation(
   })
 }
 
-/** Take a hint for the board these steps make. The response's board counts the hint. */
+/** Reveal the next step of the solution. The response is the board, with the step in it. */
 export function useHintMutation(day: GameDay) {
   const queryClient = useQueryClient()
   const cancelReloads = () => queryClient.cancelQueries({ queryKey: gameKey(day) })
   return useMutation({
-    mutationFn: (steps: StepInput[]) => requestHint(day, steps),
+    mutationFn: () => requestHint(day),
     onMutate: cancelReloads,
-    onSuccess: async (hint) => {
+    onSuccess: async (game) => {
       await cancelReloads()
-      queryClient.setQueryData(gameKey(day), hint.game)
+      queryClient.setQueryData(gameKey(day), game)
     },
   })
 }

@@ -39,6 +39,7 @@ const newGame: MathGame = {
   min_operations: null,
   difficulty: null,
   hints: 0,
+  hint_steps: [],
   hint_penalty: 100,
 }
 
