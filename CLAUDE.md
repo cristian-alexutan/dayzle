@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Dayzle: a web platform with five daily puzzle games: Cuvântăl (a Romanian Wordle), a Queens-style
-logic game, a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Cluj-Napoca.
+logic game, a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Romania.
 
 - `backend/`: REST API. Python 3.14, Django 6.1, Django REST Framework, PostgreSQL 16,
   drf-spectacular.

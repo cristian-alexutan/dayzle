@@ -1,7 +1,7 @@
 # Dayzle
 
 A web platform with five daily puzzle games: a Romanian Wordle, a Queens-style logic game,
-a "Make the Target" math game, a 5-question trivia quiz and a GeoGuesser for Cluj-Napoca.
+a "Make the Target" math game, a 5-question trivia quiz and a GeoGuesser for Romania.
 
 - `backend/`: REST API under `/api/v1/` (Python 3.14, Django 6.1, Django REST Framework,
   drf-spectacular, PostgreSQL 16)
@@ -51,8 +51,11 @@ loads it when the bank is too small; after adding questions, run
 The GeoGuesser plays random Google Street View panoramas, so nothing from Google is committed:
 each developer's location bank lives only in their database. Put a server key in `.env`
 (`GOOGLE_MAPS_SERVER_KEY`, see [Configuration](#configuration)) and `seed_dev` generates a
-week's worth for Cluj-Napoca; without a key, Geo is skipped. Related commands:
-`python manage.py generate_locations [--region cluj-napoca] [--count 50]` adds random panoramas,
+week's worth for every active region; without a key, Geo is skipped. The default region is
+**Romania**: its locations are kept inside a simplified outline of the country, at least 5 km from
+the border, so none come from a neighbouring country inside its bounding box. Cluj-Napoca, the
+first region, is still playable with `?region=cluj-napoca`. Related commands:
+`python manage.py generate_locations [--region romania] [--count 50]` adds random panoramas,
 `check_panoramas [--days 7 | --all]` refreshes their coordinates from Google and deactivates
 removed ones (Google allows storing panorama IDs, but coordinates only as a cache, so run it
 regularly), and `prepare_geo_days [--days 7]` makes the coming days' games in advance.

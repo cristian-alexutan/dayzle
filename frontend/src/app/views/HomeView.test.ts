@@ -38,7 +38,7 @@ describe('HomeView', () => {
       { key: 'logic', title: 'Sunspots', path: '/games/logic' },
       { key: 'math', title: 'Numărăl', path: '/games/math' },
       { key: 'trivia', title: 'Trivia', path: '/games/trivia' },
-      { key: 'geo', title: 'ClujGuesser', path: '/games/geo' },
+      { key: 'geo', title: 'RoGuesser', path: '/games/geo' },
     ]
 
     for (const game of expectedGames) {

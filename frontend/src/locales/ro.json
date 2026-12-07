@@ -85,8 +85,8 @@
   "home": {
     "games": {
       "geo": {
-        "description": "Recunoaște 5 locuri din Cluj-Napoca după fotografie și plasează pinul cât mai aproape.",
-        "title": "ClujGuesser"
+        "description": "Recunoaște 5 locuri din România după fotografie și plasează pinul cât mai aproape.",
+        "title": "RoGuesser"
       },
       "logic": {
         "description": "Pune exact un soare pe fiecare rând, coloană și regiune colorată, fără să se atingă.",

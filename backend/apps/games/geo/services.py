@@ -269,14 +269,31 @@ class GenerationReport:
     errors: int = 0
 
 
+# Random points drawn per try, looking for one inside a region's outline. Romania fills about
+# two thirds of its bounding box, so one or two are usually enough.
+START_DRAWS = 100
+
+
+def _random_start(region: Region, rng: random.Random) -> rules.Point:
+    """A random point where the region can hold a location, so no Google request is spent on a
+    neighbouring country. Without an outline, any point in the bounds."""
+    point = region.bounds.random_point(rng)
+    for _ in range(START_DRAWS):
+        if region.can_hold(point):
+            break
+        point = region.bounds.random_point(rng)
+    return point
+
+
 def generate_locations(
     region: Region, count: int, rng: random.Random | None = None
 ) -> GenerationReport:
     """Add up to ``count`` random Google panoramas inside the region to its location bank.
 
-    Each try picks a random point in the region and asks Google for the nearest outdoor
-    panorama. Stops after ``ATTEMPTS_PER_LOCATION`` tries per location wanted. A temporary
-    Google error only costs that try; ``MAX_TEMPORARY_ERRORS_IN_A_ROW`` of them in a row raise
+    Each try picks a random point in the region (inside its outline, if it has one) and asks
+    Google for the nearest outdoor panorama, kept only if the region can hold it. Stops after
+    ``ATTEMPTS_PER_LOCATION`` tries per location wanted. A temporary Google error only costs
+    that try; ``MAX_TEMPORARY_ERRORS_IN_A_ROW`` of them in a row raise
     ``TemporaryStreetViewError``, keeping the locations added so far.
     """
     rng = rng or random.Random()
@@ -285,7 +302,7 @@ def generate_locations(
     errors_in_a_row = 0
     while report.added < count and report.attempts < count * ATTEMPTS_PER_LOCATION:
         report.attempts += 1
-        start = region.bounds.random_point(rng)
+        start = _random_start(region, rng)
         try:
             panorama = streetview.find_panorama(start.lat, start.lng, SEARCH_RADIUS_M)
         except TemporaryStreetViewError:
@@ -297,7 +314,7 @@ def generate_locations(
         errors_in_a_row = 0
         if panorama is None or panorama.pano_id in known:
             continue
-        if not region.bounds.contains(rules.Point(panorama.lat, panorama.lng)):
+        if not region.can_hold(rules.Point(panorama.lat, panorama.lng)):
             continue
         Location.objects.create(
             region=region,
@@ -326,7 +343,7 @@ def recheck_locations(locations: Iterable[Location]) -> RecheckReport:
 
     Google allows keeping panorama IDs, but coordinates only as a cache, so run this regularly
     (new games skip locations not checked for 30 days). A location is deactivated when Google
-    removed its panorama or the panorama moved outside the region, where no guess is accepted.
+    removed its panorama or the panorama moved outside the region (or its outline).
     A temporary Google error skips that location, keeping its ``last_checked_at``;
     ``MAX_TEMPORARY_ERRORS_IN_A_ROW`` of them in a row stop the run.
     """
@@ -349,7 +366,7 @@ def recheck_locations(locations: Iterable[Location]) -> RecheckReport:
             report.removed.append(location)
         else:
             location.latitude, location.longitude = panorama.lat, panorama.lng
-            if not location.region.bounds.contains(location.point):
+            if not location.region.can_hold(location.point):
                 location.is_active = False
                 report.outside.append(location)
         location.save(update_fields=["latitude", "longitude", "is_active", "last_checked_at"])
