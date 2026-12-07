@@ -2,14 +2,14 @@ import uuid
 from datetime import timedelta
 
 import pytest
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.puzzles.tests.factories import DailyPuzzleFactory
 from apps.results import services
 from apps.results.exceptions import AlreadyPlayedError
-from apps.results.models import GameResult
-from apps.results.selectors import get_result
+from apps.results.models import GameResult, PracticeGame
+from apps.results.selectors import get_current_practice, get_result
 
 from .factories import GameResultFactory
 
@@ -145,3 +145,64 @@ def test_a_finished_game_cannot_be_given_up_and_a_given_up_one_cannot_be_played(
 def test_result_must_belong_to_a_player():
     with pytest.raises(IntegrityError):
         GameResultFactory(guest_id=None)
+
+
+def _content(answer):
+    return lambda previous: {"answer": answer, "previous": previous and previous.pk}
+
+
+def _move(practice, write):
+    with transaction.atomic():
+        return write(services.lock_practice_in_progress(practice))
+
+
+def test_practice_is_kept_apart_from_daily_results():
+    player = uuid.uuid4()
+
+    practice = services.start_practice(player, "word", _content("munte"))
+    practice = _move(practice, lambda p: services.save_practice_progress(p, {"guesses": ["x"]}))
+    practice = _move(
+        practice,
+        lambda p: services.complete_practice(p, solved=True, score=4, details={"guesses": []}),
+    )
+
+    assert practice.status == GameResult.Status.COMPLETED
+    assert practice.completed_at is not None
+    assert (practice.solved, practice.score, practice.given_up) == (True, 4, False)
+    assert not GameResult.objects.exists()
+    with pytest.raises(AlreadyPlayedError):
+        _move(practice, lambda p: services.save_practice_progress(p, {}))
+
+
+def test_giving_up_a_practice_ends_it_unsolved():
+    practice = services.start_practice(uuid.uuid4(), "word", _content("munte"))
+    practice = _move(practice, lambda p: services.save_practice_progress(p, {"guesses": ["x"]}))
+
+    practice = _move(practice, services.give_up_practice)
+
+    assert practice.status == GameResult.Status.COMPLETED
+    assert (practice.solved, practice.score, practice.given_up) == (False, 0, True)
+    assert practice.details == {"guesses": ["x"]}
+
+
+def test_the_current_practice_is_the_latest_of_that_game():
+    player = uuid.uuid4()
+    first = services.start_practice(player, "word", _content("carte"))
+    latest = services.start_practice(player, "word", _content("munte"))
+    services.start_practice(player, "math", _content(""))
+    services.start_practice(uuid.uuid4(), "word", _content(""))
+
+    assert latest.content["previous"] == first.pk
+    assert get_current_practice(player, "word") == latest
+    assert get_current_practice(uuid.uuid4(), "word") is None
+
+
+def test_opening_practice_starts_one_only_when_there_is_none():
+    player = uuid.uuid4()
+
+    opened = services.open_practice(player, "word", _content("munte"))
+    again = services.open_practice(player, "word", _content("carte"))
+
+    assert again == opened
+    assert again.content["answer"] == "munte"
+    assert PracticeGame.objects.count() == 1

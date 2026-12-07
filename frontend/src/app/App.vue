@@ -6,7 +6,9 @@ import AppHeader from './layouts/AppHeader.vue'
   <div class="app-layout">
     <AppHeader />
     <div class="app-layout__content">
-      <RouterView />
+      <RouterView v-slot="{ Component, route }">
+        <component :is="Component" :key="route.name" />
+      </RouterView>
     </div>
   </div>
 </template>

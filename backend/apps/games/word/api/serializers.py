@@ -18,17 +18,15 @@ class GuessSerializer(serializers.Serializer):
     )
 
 
-class WordGameSerializer(serializers.Serializer):
-    """The player's board. ``answer``, ``solved`` and ``score`` stay null until the game ends.
+class _BoardSerializer(serializers.Serializer):
+    """A board, daily or practice. ``answer``, ``solved`` and ``score`` stay null until the
+    game ends.
 
     ``hints`` are the letters revealed by hints, in the order they were taken; each costs
     ``hint_penalty`` points when the game is solved. ``given_up``: the player gave up (the game
     is completed, unsolved).
     """
 
-    date = serializers.DateField(source="word_puzzle.daily_puzzle.date")
-    status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
-    given_up = serializers.BooleanField(source="result.given_up")
     word_length = serializers.SerializerMethodField()
     max_attempts = serializers.SerializerMethodField()
     guesses = serializers.SerializerMethodField()
@@ -37,10 +35,16 @@ class WordGameSerializer(serializers.Serializer):
     answer = serializers.SerializerMethodField()
     solved = serializers.SerializerMethodField()
     score = serializers.SerializerMethodField()
-    duration_ms = serializers.SerializerMethodField()
+    given_up = serializers.SerializerMethodField()
+
+    def _played(self, game):
+        raise NotImplementedError
+
+    def _answer(self, game) -> str:
+        raise NotImplementedError
 
     def _finished(self, game) -> bool:
-        return game.result.status == GameResult.Status.COMPLETED
+        return self._played(game).status == GameResult.Status.COMPLETED
 
     def get_word_length(self, game) -> int:
         return rules.WORD_LENGTH
@@ -48,28 +52,52 @@ class WordGameSerializer(serializers.Serializer):
     def get_max_attempts(self, game) -> int:
         return rules.MAX_ATTEMPTS
 
-    @staticmethod
-    def _guesses(game) -> list:
-        return game.result.details.get("guesses", [])
-
     def get_guesses(self, game) -> list[dict]:
-        return GuessSerializer(self._guesses(game), many=True).data
+        return GuessSerializer(self._played(game).details.get("guesses", []), many=True).data
 
     def get_hints(self, game) -> list[str]:
-        return list(game.result.details.get("hints", []))
+        return list(self._played(game).details.get("hints", []))
 
     def get_hint_penalty(self, game) -> int:
         return rules.HINT_PENALTY
 
-    # Secret until the game is finished: never reveal the answer while it can still be guessed.
     def get_answer(self, game) -> str | None:
-        return game.word_puzzle.answer.text if self._finished(game) else None
+        return self._answer(game) if self._finished(game) else None
 
     def get_solved(self, game) -> bool | None:
-        return game.result.solved if self._finished(game) else None
+        return self._played(game).solved if self._finished(game) else None
 
     def get_score(self, game) -> int | None:
-        return game.result.score if self._finished(game) else None
+        return self._played(game).score if self._finished(game) else None
+
+    def get_given_up(self, game) -> bool:
+        return self._played(game).given_up
+
+
+class WordGameSerializer(_BoardSerializer):
+    """The player's daily board."""
+
+    date = serializers.DateField(source="word_puzzle.daily_puzzle.date")
+    status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
+    duration_ms = serializers.SerializerMethodField()
+
+    def _played(self, game):
+        return game.result
+
+    def _answer(self, game) -> str:
+        return game.word_puzzle.answer.text
 
     def get_duration_ms(self, game) -> int | None:
         return game.result.duration_ms if self._finished(game) else None
+
+
+class WordPracticeSerializer(_BoardSerializer):
+    """The player's practice board, a random word apart from the daily one."""
+
+    status = serializers.ChoiceField(choices=GameResult.Status.choices, read_only=True)
+
+    def _played(self, game):
+        return game
+
+    def _answer(self, game) -> str:
+        return game.content["answer"]

@@ -107,7 +107,13 @@
     },
     "retry": "Try again",
     "time": "Time",
-    "seeLeaderboard": "See the leaderboard"
+    "seeLeaderboard": "See the leaderboard",
+    "practice": {
+      "locked": {
+        "signIn": "Sign in to practice",
+        "subscribe": "Unlimited practice is for subscribers"
+      }
+    }
   },
   "geo": {
     "backToPanorama": "Back to the image",
@@ -194,6 +200,7 @@
       }
     },
     "play": "Play",
+    "practice": "Practice",
     "subtitle": "Five fresh daily puzzles every day. Pick a game and start playing!",
     "title": "Today's games"
   },
@@ -418,6 +425,12 @@
     "keyboard": "Keyboard",
     "loading": "Loading the game",
     "noPuzzle": "There is no word for today. Come back tomorrow!",
+    "practice": {
+      "lost": "You'll get the next one!",
+      "newWord": "New word",
+      "playAgain": "Play again",
+      "title": "Cuvântăl · Practice"
+    },
     "result": {
       "answer": "The word",
       "guesses": "No guesses | 1 guess | {count} guesses",

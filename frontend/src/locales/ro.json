@@ -107,7 +107,13 @@
     },
     "retry": "Încearcă din nou",
     "time": "Timp",
-    "seeLeaderboard": "Vezi clasamentul"
+    "seeLeaderboard": "Vezi clasamentul",
+    "practice": {
+      "locked": {
+        "signIn": "Autentifică-te ca să te antrenezi",
+        "subscribe": "Antrenamentul nelimitat e doar pentru abonați"
+      }
+    }
   },
   "geo": {
     "backToPanorama": "Înapoi la imagine",
@@ -194,6 +200,7 @@
       }
     },
     "play": "Joacă",
+    "practice": "Antrenament",
     "subtitle": "Cinci provocări zilnice noi în fiecare zi. Alege un joc și începe!",
     "title": "Jocurile zilei"
   },
@@ -418,6 +425,12 @@
     "keyboard": "Tastatură",
     "loading": "Se încarcă jocul",
     "noPuzzle": "Nu există un cuvânt pentru astăzi. Revino mâine!",
+    "practice": {
+      "lost": "Data viitoare iese!",
+      "newWord": "Cuvânt nou",
+      "playAgain": "Joacă din nou",
+      "title": "Cuvântăl · Antrenament"
+    },
     "result": {
       "answer": "Cuvântul",
       "guesses": "Nicio încercare | 1 încercare | {count} încercări",

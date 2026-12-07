@@ -58,6 +58,7 @@ describe('app router and layout', () => {
       '/archive',
       '/games/word',
       '/games/word/archive/:day(\\d{4}-\\d{2}-\\d{2})',
+      '/games/word/practice',
       '/games/math',
       '/games/math/archive/:day(\\d{4}-\\d{2}-\\d{2})',
       '/games/logic',
@@ -95,6 +96,24 @@ describe('app router and layout', () => {
     await router.push('/games/trivia')
     await flushPromises()
     expect(wrapper.find('[data-test="trivia-game"]').exists()).toBe(true)
+    fetchSpy.mockRestore()
+  })
+
+  it('opens a fresh game page when moving between the daily game and its practice', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => {}))
+    const router = createAppRouter(createMemoryHistory(), () => guestSession)
+    await router.push('/games/word')
+    await router.isReady()
+    mountWithPlugins(App, { global: { plugins: [router] } })
+    await flushPromises()
+
+    await router.push('/games/word/practice')
+    await flushPromises()
+
+    expect(fetchSpy.mock.calls.map(([url]) => url)).toEqual([
+      '/api/v1/games/word/today/',
+      '/api/v1/games/word/practice/',
+    ])
     fetchSpy.mockRestore()
   })
 
