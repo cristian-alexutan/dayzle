@@ -43,11 +43,12 @@ def trivia():
     return DailyPuzzleFactory(game=Game.TRIVIA)
 
 
-def test_ranks_signed_in_players_by_the_games_rule(api_client, trivia):
+def test_ranks_signed_in_players_by_score(api_client, trivia):
     ana = player("ana", "Ana", "Pop")
     dan = player("dan", "Dan")
-    finished(trivia, ana.player_id, score=4)
-    finished(trivia, dan.player_id, score=5)
+    # Trivia stores half points: 8 is 4 out of 5, 10 a perfect quiz.
+    finished(trivia, ana.player_id, score=8)
+    finished(trivia, dan.player_id, score=10)
 
     response = api_client.get(URL.format(game="trivia"))
 
@@ -92,18 +93,39 @@ def test_only_todays_puzzle_counts(api_client):
     assert response.json()["entries"] == []
 
 
-def test_word_ranks_fewer_guesses_first(api_client):
+def test_word_ranks_by_score_so_hints_count(api_client):
     word = DailyPuzzleFactory(game=Game.WORD)
     ana, dan = player("ana", "Ana"), player("dan", "Dan")
+    # Ana: 4 guesses, no hints. Dan: 3 guesses but 2 hints, so a lower score.
     finished(word, ana.player_id, score=3, details={"guesses": [{}] * 4})
     finished(word, dan.player_id, score=2, details={"guesses": [{}] * 3, "hints": ["a", "b"]})
 
     response = api_client.get(URL.format(game="word"))
 
-    assert [(row["name"], row["attempts"]) for row in response.json()["entries"]] == [
-        ("Dan", 3),
-        ("Ana", 4),
+    assert [(row["name"], row["score"]) for row in response.json()["entries"]] == [
+        ("Ana", 3),
+        ("Dan", 2),
     ]
+
+
+def test_logic_ranks_a_slower_solve_without_hints_above_a_fast_one_with_hints(api_client):
+    logic = DailyPuzzleFactory(game=Game.LOGIC)
+    alone, hinted = player("alone", "Alone"), player("hinted", "Hinted")
+    finished(logic, alone.player_id, score=600, duration_ms=90_000)
+    finished(logic, hinted.player_id, score=0, duration_ms=40_000)
+
+    response = api_client.get(URL.format(game="logic"))
+
+    assert [row["name"] for row in response.json()["entries"]] == ["Alone", "Hinted"]
+
+
+def test_trivia_half_points_are_sent_as_the_quiz_shows_them(api_client, trivia):
+    # 4 correct answers, one after a hint: stored as 7 half points, shown as 3.5.
+    finished(trivia, player("ana", "Ana").player_id, score=7)
+
+    response = api_client.get(URL.format(game="trivia"))
+
+    assert response.json()["entries"][0]["score"] == 3.5
 
 
 def test_the_viewers_own_row_is_returned_even_below_the_top(api_client, trivia):

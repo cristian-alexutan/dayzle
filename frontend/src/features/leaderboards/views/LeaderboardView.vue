@@ -71,7 +71,7 @@ const signedIn = computed(() => board.value?.signed_in === true)
       />
       <template v-else-if="board && scope === 'global'">
         <p class="leaderboard__date">{{ t('leaderboards.today') }}</p>
-        <LeaderboardTable v-if="board.entries.length" :game="game" :board="board" />
+        <LeaderboardTable v-if="board.entries.length" :board="board" />
         <AppMessage v-else severity="secondary" data-test="leaderboard-empty">
           {{ t('leaderboards.empty') }}
         </AppMessage>

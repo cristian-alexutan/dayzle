@@ -5,9 +5,9 @@ import { useI18n } from 'vue-i18n'
 
 import { formatDuration } from '@/shared/utils/formatDuration'
 
-import type { GameKey, Leaderboard, LeaderboardRow } from '../types'
+import type { Leaderboard, LeaderboardRow } from '../types'
 
-const props = defineProps<{ game: GameKey; board: Leaderboard }>()
+const props = defineProps<{ board: Leaderboard }>()
 
 const { t, locale } = useI18n()
 
@@ -17,14 +17,8 @@ const meBelow = computed(() => {
   return me && !props.board.entries.some((row) => row.is_me) ? me : null
 })
 
-/** What the game ranks by, as the player reads it: guesses, time or points. */
+/** The score the board ranks by, as the game's result screen shows it. */
 function resultText(row: LeaderboardRow): string {
-  if (props.game === 'word') {
-    return row.solved
-      ? t('leaderboards.guesses', { count: row.attempts }, row.attempts)
-      : t('leaderboards.unsolved')
-  }
-  if (props.game === 'logic') return formatDuration(row.duration_ms)
   // Trivia has half points: 3,5 in Romanian, 3.5 in English.
   const points = new Intl.NumberFormat(locale.value).format(row.score)
   return t('leaderboards.points', { points }, row.score)
@@ -38,13 +32,12 @@ function resultText(row: LeaderboardRow): string {
         <th scope="col" class="leaderboard-table__rank">{{ t('leaderboards.rank') }}</th>
         <th scope="col">{{ t('leaderboards.player') }}</th>
         <th scope="col" class="leaderboard-table__number">{{ t('leaderboards.result') }}</th>
-        <th v-if="game !== 'logic'" scope="col" class="leaderboard-table__number">
-          {{ t('common.time') }}
-        </th>
+        <th scope="col" class="leaderboard-table__number">{{ t('common.time') }}</th>
       </tr>
     </thead>
     <tbody>
-      <template v-for="row in board.entries" :key="row.rank + row.name">
+      <!-- The rows hold no state and are replaced on every load, so the index is a safe key. -->
+      <template v-for="(row, index) in board.entries" :key="index">
         <tr
           :class="{ 'leaderboard-table__row--me': row.is_me }"
           :aria-current="row.is_me ? 'true' : undefined"
@@ -56,14 +49,14 @@ function resultText(row: LeaderboardRow): string {
             <span v-if="row.is_me" class="leaderboard-table__you">{{ t('leaderboards.you') }}</span>
           </td>
           <td class="leaderboard-table__number">{{ resultText(row) }}</td>
-          <td v-if="game !== 'logic'" class="leaderboard-table__number">
+          <td class="leaderboard-table__number">
             {{ formatDuration(row.duration_ms) }}
           </td>
         </tr>
       </template>
       <template v-if="meBelow">
         <tr class="leaderboard-table__gap" aria-hidden="true">
-          <td :colspan="game === 'logic' ? 3 : 4">⋮</td>
+          <td colspan="4">⋮</td>
         </tr>
         <tr class="leaderboard-table__row--me" aria-current="true" data-test="leaderboard-me-below">
           <td class="leaderboard-table__rank">{{ meBelow.rank }}</td>
@@ -72,7 +65,7 @@ function resultText(row: LeaderboardRow): string {
             <span class="leaderboard-table__you">{{ t('leaderboards.you') }}</span>
           </td>
           <td class="leaderboard-table__number">{{ resultText(meBelow) }}</td>
-          <td v-if="game !== 'logic'" class="leaderboard-table__number">
+          <td class="leaderboard-table__number">
             {{ formatDuration(meBelow.duration_ms) }}
           </td>
         </tr>

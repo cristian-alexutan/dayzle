@@ -45,28 +45,31 @@ def _rows(game: str, day: date, among: Iterable[uuid.UUID] | None) -> list[rules
     """The day's completed results of signed-in players, ``among`` these players if given.
 
     Signed-in players play as their account's ``player_id``, so that is what links a result to
-    an account. Guests have no account and don't appear. Archive results never count.
+    an account. Guests have no account and don't appear. Archive results never count. Only the
+    accounts that finished today are loaded, so the cost follows today's players, not every
+    account.
     """
-    users = User.objects.filter(is_active=True)
-    if among is not None:
-        users = users.filter(player_id__in=list(among))
-    names = {user.player_id: display_name(user) for user in users}
-    if not names:
-        return []
     results = GameResult.objects.filter(
         daily_puzzle__game=game,
         daily_puzzle__date=day,
         status=GameResult.Status.COMPLETED,
         is_archive=False,
-        guest_id__in=list(names),
-    ).only("guest_id", "solved", "score", "duration_ms", "completed_at", "details")
+    )
+    if among is not None:
+        results = results.filter(guest_id__in=list(among))
+    users = User.objects.filter(is_active=True, player_id__in=results.values("guest_id"))
+    names = {user.player_id: display_name(user) for user in users}
+    if not names:
+        return []
+    results = results.filter(guest_id__in=list(names)).only(
+        "guest_id", "solved", "score", "duration_ms", "completed_at"
+    )
     return [
         rules.Row(
             player_id=result.guest_id,
             name=names[result.guest_id],
             solved=result.solved,
             score=result.score,
-            attempts=len(result.details.get("guesses", [])),
             duration_ms=result.duration_ms or 0,
             completed_at=result.completed_at,
         )
@@ -93,6 +96,6 @@ def get_leaderboard(
         raise UnknownGameError()
     if day != today_in_romania():
         raise ArchiveUnavailableError()
-    ranked = rules.rank(game, _rows(game, day, among))
+    ranked = rules.rank(_rows(game, day, among))
     me = next((row for row in ranked if viewer is not None and row.player_id == viewer), None)
     return Leaderboard(game=game, date=day, total=len(ranked), entries=ranked[:limit], me=me)

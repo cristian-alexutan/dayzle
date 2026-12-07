@@ -133,8 +133,6 @@
     "player": "Player",
     "result": "Result",
     "you": "(you)",
-    "guesses": "{count} guess | {count} guesses",
-    "unsolved": "Not solved",
     "points": "{points} point | {points} points",
     "empty": "Nobody has finished today's game yet.",
     "guestNote": "Sign in to appear on the leaderboard.",

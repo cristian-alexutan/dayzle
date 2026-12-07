@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.puzzles.models import Game
 
+from .. import rules
 from ..selectors import DEFAULT_LIMIT, MAX_LIMIT
 
 
@@ -22,10 +23,15 @@ class LeaderboardRowSerializer(serializers.Serializer):
     rank = serializers.IntegerField()
     name = serializers.CharField()
     solved = serializers.BooleanField()
-    score = serializers.IntegerField()
-    attempts = serializers.IntegerField(help_text="Guesses used; what Word ranks by.")
+    score = serializers.SerializerMethodField(
+        help_text="The score as the game's result screen shows it: Trivia's can be a half, "
+        "e.g. 3.5."
+    )
     duration_ms = serializers.IntegerField()
     is_me = serializers.SerializerMethodField()
+
+    def get_score(self, row) -> float:
+        return rules.shown_score(self.context["game"], row.score)
 
     def get_is_me(self, row) -> bool:
         viewer = self.context.get("viewer")

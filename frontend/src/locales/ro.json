@@ -133,8 +133,6 @@
     "player": "Jucător",
     "result": "Rezultat",
     "you": "(tu)",
-    "guesses": "{count} încercare | {count} încercări",
-    "unsolved": "Nerezolvat",
     "points": "{points} punct | {points} puncte",
     "empty": "Nimeni n-a terminat încă jocul de azi.",
     "guestNote": "Conectează-te ca să apari în clasament.",

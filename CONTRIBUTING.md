@@ -191,9 +191,10 @@ on the shared pieces described in the README (Shared building blocks for games).
    `save_progress` and `complete` count the player's active time for you, and `complete` sets
    `duration_ms` from it. Never compute a duration in your game.
    Raise a `DomainError` subclass (in your app's `exceptions.py`) for game-specific errors.
-5. **Scoring:** turn the raw result into `score`, where higher is always better (leaderboards
-   sort on it, then `duration_ms`, unless the game has its own rule in
-   `apps/leaderboards/rules.py`). Document the formula in a docstring.
+5. **Scoring:** turn the raw result into `score`, where higher is always better (it's what
+   leaderboards sort on, then `duration_ms`, so put everything that should count in it, hints
+   included). Document the formula in a docstring. A score stored in fractions of a point
+   (like Trivia's halves) needs its scale in `SCORE_SCALES` in `apps/leaderboards/rules.py`.
 6. **API** (`api/`): thin views that take `guest_id = get_guest_id(request)`, validate input
    with a serializer, call one service and serialize the output. URLs use `<game_day:day>/`.
    **Serializers never include secret fields while the game is in progress**; reveal them only

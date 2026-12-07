@@ -15,7 +15,6 @@ function row(rank: number, name: string, fields: Partial<LeaderboardRow> = {}): 
     name,
     solved: true,
     score: 0,
-    attempts: 0,
     duration_ms: 65_000,
     is_me: false,
     ...fields,
@@ -123,32 +122,27 @@ describe('LeaderboardView', () => {
     expect(me.text()).toContain('Ana P.')
   })
 
-  it('shows Word by guesses and Logic by time', async () => {
+  it('shows every game by points and time, and loads the board of the game picked', async () => {
     fetchMock.mockResolvedValueOnce(
-      jsonResponse(
-        200,
-        board({
-          game: 'word',
-          entries: [row(1, 'Dan', { attempts: 3 }), row(2, 'Ana', { solved: false, attempts: 6 })],
-        }),
-      ),
+      jsonResponse(200, board({ game: 'word', entries: [row(1, 'Dan', { score: 4 })] })),
     )
     const { wrapper, router } = await mountAt('/leaderboards/word')
 
     let rows = wrapper.findAll('[data-test="leaderboard-row"]')
-    expect(rows[0]!.text()).toContain('3 încercări')
-    expect(rows[1]!.text()).toContain('Nerezolvat')
+    expect(rows[0]!.text()).toContain('4 puncte')
+    expect(rows[0]!.text()).toContain('1:05')
 
     fetchMock.mockResolvedValueOnce(
       jsonResponse(
         200,
-        board({ game: 'logic', entries: [row(1, 'Dan', { duration_ms: 95_000 })] }),
+        board({ game: 'logic', entries: [row(1, 'Dan', { score: 1, duration_ms: 95_000 })] }),
       ),
     )
     await router.push('/leaderboards/logic')
     await flushPromises()
 
     rows = wrapper.findAll('[data-test="leaderboard-row"]')
+    expect(rows[0]!.text()).toContain('1 punct')
     expect(rows[0]!.text()).toContain('1:35')
     expect(fetchMock).toHaveBeenLastCalledWith(
       '/api/v1/leaderboards/logic/today/',

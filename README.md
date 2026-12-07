@@ -236,8 +236,9 @@ daily and friends leaderboards, stats and streaks.
 
 **Leaderboards** (`GET /api/v1/leaderboards/<game>/today/`) rank today's completed results of
 signed-in players; guests can view them but aren't on them, and archive results never count.
-Word ranks solved games by fewer guesses, Logic by less time, and Math, Trivia and Geo by
-`score` descending; less time breaks ties. The rules live in `apps/leaderboards/rules.py`.
+Every game ranks by `score` descending, then less time: each game's score already counts what
+matters to it (guesses, time, mistakes, hints), so the board agrees with the result card. Scores
+are shown as the game shows them (Trivia's half points: 7 → 3.5). See `apps/leaderboards/rules.py`.
 
 ## Architecture
 

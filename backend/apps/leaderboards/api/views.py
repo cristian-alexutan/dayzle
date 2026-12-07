@@ -31,4 +31,5 @@ def global_leaderboard(request: Request, game: str, day: date) -> Response:
     query.is_valid(raise_exception=True)
     viewer = _viewer(request)
     board = get_leaderboard(game, day, viewer, limit=query.validated_data["limit"])
-    return Response(LeaderboardSerializer(board, context={"viewer": viewer}).data)
+    context = {"viewer": viewer, "game": game}
+    return Response(LeaderboardSerializer(board, context=context).data)

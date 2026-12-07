@@ -669,9 +669,11 @@ export interface components {
             rank: number;
             name: string;
             solved: boolean;
-            score: number;
-            /** @description Guesses used; what Word ranks by. */
-            attempts: number;
+            /**
+             * Format: double
+             * @description The score as the game's result screen shows it: Trivia's can be a half, e.g. 3.5.
+             */
+            readonly score: number;
             duration_ms: number;
             readonly is_me: boolean;
         };
