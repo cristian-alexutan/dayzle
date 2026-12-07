@@ -3,17 +3,19 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AppButton from '@/shared/components/AppButton.vue'
 import EarnedBadges from '@/shared/components/EarnedBadges.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
 import { useGameDay } from '@/shared/composables/useGameDay'
 
 import { useEarnedBadges } from '../api/queries'
-import type { TriviaGame } from '../types'
+import type { TriviaBoardGame } from '../types'
 
-const props = defineProps<{ game: TriviaGame }>()
+const props = defineProps<{ game: TriviaBoardGame; practice?: boolean; starting?: boolean }>()
+const emit = defineEmits<{ playAgain: [] }>()
 
 const { t, locale } = useI18n()
-const { badges, signedOut } = useEarnedBadges(useGameDay())
+const { badges, signedOut } = useEarnedBadges(useGameDay(), () => !props.practice)
 
 const score = computed(() => props.game.score ?? 0)
 // Half points are shown the local way: 3,5/5 in Romanian, 3.5/5 in English.
@@ -21,6 +23,7 @@ const result = computed(() => {
   const points = new Intl.NumberFormat(locale.value).format(score.value)
   return `${points}/${props.game.max_score}`
 })
+const durationMs = computed(() => ('duration_ms' in props.game ? props.game.duration_ms : null))
 const hintsUsed = computed(() => props.game.hints.length)
 const title = computed(() => {
   if (props.game.given_up) return t('common.giveUp.result')
@@ -60,7 +63,7 @@ const rows = computed(() =>
 <template>
   <section class="trivia-result" data-test="result">
     <h2 class="trivia-result__title" data-test="result-title">{{ title }}</h2>
-    <ResultCard game="trivia" :result="result" :duration-ms="game.duration_ms">
+    <ResultCard :game="practice ? undefined : 'trivia'" :result="result" :duration-ms="durationMs">
       <ol class="trivia-result__list">
         <li
           v-for="row in rows"
@@ -86,9 +89,19 @@ const rows = computed(() =>
       <p v-if="hintsUsed" class="trivia-result__hints" data-test="result-hints">
         {{ t('trivia.result.hints', { count: hintsUsed }, hintsUsed) }}
       </p>
-      <p class="trivia-result__comeback">{{ t('trivia.result.comeback') }}</p>
+      <AppButton
+        v-if="practice"
+        class="trivia-result__play-again"
+        :label="t('trivia.practice.playAgain')"
+        icon="pi pi-sync"
+        rounded
+        :loading="starting"
+        data-test="play-again"
+        @click="emit('playAgain')"
+      />
+      <p v-else class="trivia-result__comeback">{{ t('trivia.result.comeback') }}</p>
     </ResultCard>
-    <EarnedBadges :badges="badges()" :signed-out="signedOut()" />
+    <EarnedBadges v-if="!practice" :badges="badges()" :signed-out="signedOut()" />
   </section>
 </template>
 
@@ -158,5 +171,9 @@ const rows = computed(() =>
 .trivia-result__comeback {
   margin: 1rem 0 0;
   color: var(--dz-text-muted);
+}
+
+.trivia-result__play-again {
+  margin-top: 1rem;
 }
 </style>

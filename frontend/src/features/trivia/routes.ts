@@ -13,4 +13,10 @@ export const triviaRoutes: RouteRecordRaw[] = [
     name: 'trivia-archive',
     component: () => import('./views/TriviaGameView.vue'),
   },
+  {
+    path: '/games/trivia/practice',
+    name: 'trivia-practice',
+    component: () => import('./views/TriviaGameView.vue'),
+    props: { practice: true },
+  },
 ]
