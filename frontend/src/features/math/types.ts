@@ -4,6 +4,12 @@ import type { components } from '@/api/generated/schema'
 /** The player's board. Results and the puzzle's secrets (`solution`, ...) are null until it ends. */
 export type MathGame = components['schemas']['MathGame']
 
+/** A subscriber's practice board: a freshly generated puzzle, apart from the daily one. */
+export type MathPractice = components['schemas']['MathPractice']
+
+/** A board the view can show: the daily game or a practice. */
+export type MathBoardGame = MathGame | MathPractice
+
 /** A step after the server computed it. */
 export type PlayedStep = components['schemas']['PlayedStep']
 

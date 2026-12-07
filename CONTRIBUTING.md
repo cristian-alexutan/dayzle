@@ -211,8 +211,8 @@ on the shared pieces described in the README (Shared building blocks for games).
    content that isn't a daily puzzle from today on. Use `results.services`: `open_practice` and
    `start_practice` (they take a function that makes the content, and lock per player so two
    requests at once start only one), then `lock_practice_in_progress` inside a transaction
-   before `save_practice_progress`, `complete_practice` or `give_up_practice`. Word is the
-   example.
+   before `save_practice_progress`, `complete_practice` or `give_up_practice`. Word (a bank)
+   and Math (a generator) are examples.
 
 ### Frontend
 

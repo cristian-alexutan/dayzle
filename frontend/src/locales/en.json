@@ -314,6 +314,11 @@
       "multiply": "Multiplication",
       "subtract": "Subtraction"
     },
+    "practice": {
+      "newPuzzle": "New puzzle",
+      "playAgain": "Play again",
+      "title": "Numărăl · Practice"
+    },
     "refused": {
       "not_positive": "Subtraction must give a positive number: {step} isn't allowed.",
       "not_whole": "Division must be exact: {step} isn't a whole number.",

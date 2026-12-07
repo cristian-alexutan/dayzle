@@ -20,6 +20,7 @@ function mountHome() {
       { path: '/games/word/practice', component: { template: '<div />' } },
       { path: '/games/logic', component: { template: '<div />' } },
       { path: '/games/math', component: { template: '<div />' } },
+      { path: '/games/math/practice', component: { template: '<div />' } },
       { path: '/games/trivia', component: { template: '<div />' } },
       { path: '/games/geo', component: { template: '<div />' } },
     ],
@@ -72,39 +73,37 @@ describe('HomeView', () => {
     ['subscriber', true],
     ['admin', true],
     ['user', false],
-  ])(
-    'shows the Word practice link only to subscribers and admins (tier: %s)',
-    async (tier, shown) => {
-      const session = {
-        is_authenticated: true,
-        guest_id: '11111111-1111-1111-1111-111111111111',
-        user: {
-          id: 1,
-          username: 'ana',
-          email: '',
-          first_name: '',
-          last_name: '',
-          display_name: 'ana',
-          is_subscriber: tier === 'subscriber',
-          tier,
-        },
-      }
-      vi.stubGlobal(
-        'fetch',
-        vi.fn().mockResolvedValue(
-          new Response(JSON.stringify(session), {
-            headers: { 'Content-Type': 'application/json' },
-          }),
-        ),
-      )
-      const { wrapper, router } = mountHome()
-      await router.isReady()
-      await flushPromises()
+  ])('shows the practice links only to subscribers and admins (tier: %s)', async (tier, shown) => {
+    const session = {
+      is_authenticated: true,
+      guest_id: '11111111-1111-1111-1111-111111111111',
+      user: {
+        id: 1,
+        username: 'ana',
+        email: '',
+        first_name: '',
+        last_name: '',
+        display_name: 'ana',
+        is_subscriber: tier === 'subscriber',
+        tier,
+      },
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify(session), {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    )
+    const { wrapper, router } = mountHome()
+    await router.isReady()
+    await flushPromises()
 
-      const link = wrapper.find('[data-test="game-practice-word"]')
-      expect(link.exists()).toBe(shown)
-      if (shown) expect(link.attributes('href')).toBe('/games/word/practice')
-      expect(wrapper.find('[data-test="game-practice-logic"]').exists()).toBe(false)
-    },
-  )
+    const link = wrapper.find('[data-test="game-practice-word"]')
+    expect(link.exists()).toBe(shown)
+    if (shown) expect(link.attributes('href')).toBe('/games/word/practice')
+    expect(wrapper.find('[data-test="game-practice-math"]').exists()).toBe(shown)
+    expect(wrapper.find('[data-test="game-practice-logic"]').exists()).toBe(false)
+  })
 })
