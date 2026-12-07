@@ -51,11 +51,12 @@ const signedIn = computed(() => board.value?.signed_in === true)
         type="button"
         role="tab"
         class="leaderboard__scope"
-        :class="{ 'leaderboard__scope--active': item === scope }"
+        :class="[`leaderboard__scope--${item}`, { 'leaderboard__scope--active': item === scope }]"
         :aria-selected="item === scope"
         :data-test="`leaderboard-scope-${item}`"
         @click="scope = item"
       >
+        <i :class="item === 'global' ? 'pi pi-globe' : 'pi pi-users'" aria-hidden="true" />
         {{ t(`leaderboards.scopes.${item}`) }}
       </button>
     </div>
@@ -120,24 +121,41 @@ const signedIn = computed(() => board.value?.signed_in === true)
 .leaderboard__scopes {
   display: flex;
   width: 100%;
-  border-bottom: 1px solid var(--dz-border);
+  max-width: 20rem;
+  padding: 0.25rem;
+  border: 1px solid var(--dz-border-strong);
+  border-radius: 9999px;
+  background: var(--dz-surface);
 }
 
 .leaderboard__scope {
+  display: inline-flex;
   flex: 1;
-  padding: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
   border: none;
-  border-bottom: 3px solid transparent;
+  border-radius: 9999px;
   background: none;
-  color: var(--dz-text-muted);
+  color: var(--dz-text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
-.leaderboard__scope--active {
-  border-bottom-color: var(--dz-accent);
-  color: var(--dz-text);
+.leaderboard__scope:hover {
+  background: var(--dz-page);
+}
+
+.leaderboard__scope--active.leaderboard__scope--global {
+  background: var(--dz-global);
+  color: var(--dz-on-global);
+}
+
+.leaderboard__scope--active.leaderboard__scope--friends {
+  background: var(--dz-friends);
+  color: var(--dz-on-friends);
 }
 
 .leaderboard__panel {
