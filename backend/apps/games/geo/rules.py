@@ -30,6 +30,10 @@ HINT_OFFSET = (0.25, 0.75)
 # Random circles hint_circle tries, looking for one that stays inside the region.
 HINT_TRIES = 500
 
+# Locations in a region with an outline (a country) stay at least this far inside its border,
+# so a panorama just across it, which the simplified outline can't tell apart, is never used.
+OUTLINE_MARGIN_M = 5000
+
 
 @dataclass(frozen=True)
 class Point:
@@ -125,6 +129,40 @@ def hint_circle(spot: Point, bounds: Bounds, radius_m: float, rng: random.Random
         if overflow < best_overflow:
             best, best_overflow = center, overflow
     return best
+
+
+def _local_xy(origin: Point, point: Point) -> tuple[float, float]:
+    """``point`` in metres east and north of ``origin``: exact enough over a few kilometres."""
+    x = (point.lng - origin.lng) * METRES_PER_DEGREE * math.cos(math.radians(origin.lat))
+    return x, (point.lat - origin.lat) * METRES_PER_DEGREE
+
+
+def _distance_to_segment_m(point: Point, a: Point, b: Point) -> float:
+    ax, ay = _local_xy(point, a)
+    bx, by = _local_xy(point, b)
+    dx, dy = bx - ax, by - ay
+    length = dx * dx + dy * dy
+    share = 0.0 if length == 0 else max(0.0, min(1.0, -(ax * dx + ay * dy) / length))
+    return math.hypot(ax + share * dx, ay + share * dy)
+
+
+def inside_outline(point: Point, outline: Sequence[Point], margin_m: float = 0) -> bool:
+    """Whether ``point`` lies inside the polygon ``outline`` and at least ``margin_m`` from its
+    edge. Used to keep a country's locations inside its borders, not just its bounding box.
+
+    Ray casting: a ray going east from the point crosses the edge an odd number of times when the
+    point is inside.
+    """
+    inside = False
+    for a, b in zip(outline, [*outline[1:], outline[0]], strict=True):
+        if (a.lat > point.lat) != (b.lat > point.lat):
+            crossing = a.lng + (point.lat - a.lat) * (b.lng - a.lng) / (b.lat - a.lat)
+            if point.lng < crossing:
+                inside = not inside
+    if not inside or margin_m <= 0:
+        return inside
+    edges = zip(outline, [*outline[1:], outline[0]], strict=True)
+    return all(_distance_to_segment_m(point, a, b) >= margin_m for a, b in edges)
 
 
 def total_score(round_scores: Iterable[int]) -> int:

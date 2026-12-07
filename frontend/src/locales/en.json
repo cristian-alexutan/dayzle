@@ -85,8 +85,8 @@
   "home": {
     "games": {
       "geo": {
-        "description": "Spot 5 locations across Cluj-Napoca from photos and drop your pin as close as possible.",
-        "title": "ClujGuesser"
+        "description": "Spot 5 places across Romania from photos and drop your pin as close as possible.",
+        "title": "RoGuesser"
       },
       "logic": {
         "description": "Place exactly one sun in each row, column and colored region without any two touching.",

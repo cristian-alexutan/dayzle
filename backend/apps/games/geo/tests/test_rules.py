@@ -51,6 +51,32 @@ def test_total_and_solved_threshold():
     assert rules.MAX_SCORE == 5000
 
 
+SQUARE = [Point(46.0, 23.0), Point(47.0, 23.0), Point(47.0, 24.0), Point(46.0, 24.0)]
+# A triangle: the half of the square north-west of its diagonal.
+TRIANGLE = [Point(46.0, 23.0), Point(47.0, 23.0), Point(47.0, 24.0)]
+
+
+def test_a_point_inside_an_outline():
+    assert rules.inside_outline(Point(46.5, 23.5), SQUARE)
+    assert rules.inside_outline(Point(46.9, 23.1), TRIANGLE)
+
+
+def test_a_point_outside_an_outline():
+    assert not rules.inside_outline(Point(45.5, 23.5), SQUARE)
+    assert not rules.inside_outline(Point(46.5, 24.5), SQUARE)
+    # Inside the triangle's bounding box, but on the far side of its diagonal.
+    assert not rules.inside_outline(Point(46.1, 23.9), TRIANGLE)
+
+
+def test_the_margin_keeps_points_away_from_the_edge():
+    # 0.02° of latitude is about 2.2 km from the northern edge.
+    near_edge = Point(46.98, 23.5)
+    assert rules.inside_outline(near_edge, SQUARE)
+    assert rules.inside_outline(near_edge, SQUARE, margin_m=2000)
+    assert not rules.inside_outline(near_edge, SQUARE, margin_m=3000)
+    assert rules.inside_outline(Point(46.5, 23.5), SQUARE, margin_m=30_000)
+
+
 def test_bounds_contain_their_edges_and_nothing_outside():
     bounds = Bounds(south=46.0, west=23.0, north=47.0, east=24.0)
 
