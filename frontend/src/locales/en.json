@@ -69,6 +69,7 @@
     "regionLocked": "You already started today's game in {region}. You can finish it there.",
     "result": {
       "lost": "Try again tomorrow!",
+      "missed": "Not guessed",
       "round": "Round {round}",
       "rounds": "The game's rounds",
       "won": "Well done!"

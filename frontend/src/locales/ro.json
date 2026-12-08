@@ -69,6 +69,7 @@
     "regionLocked": "Ai început deja jocul de azi în {region}. Îl poți termina acolo.",
     "result": {
       "lost": "Mai încearcă mâine!",
+      "missed": "Neghicită",
       "round": "Runda {round}",
       "rounds": "Rundele jocului",
       "won": "Bravo!"
