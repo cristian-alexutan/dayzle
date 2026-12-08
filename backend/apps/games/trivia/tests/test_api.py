@@ -9,6 +9,7 @@ pytestmark = pytest.mark.django_db
 GAME_URL = "/api/v1/games/trivia/today/"
 ANSWER_URL = "/api/v1/games/trivia/today/answer/"
 HINT_URL = "/api/v1/games/trivia/today/hint/"
+GIVE_UP_URL = "/api/v1/games/trivia/today/give-up/"
 
 
 @pytest.fixture(autouse=True)
@@ -156,3 +157,33 @@ def test_a_hinted_correct_answer_is_worth_half_a_point(api_client):
 
     assert response.data["score"] == 4.5
     assert response.data["solved"] is True
+
+
+def test_giving_up_reveals_every_correct_choice_and_keeps_the_points(api_client):
+    questions = [q["id"] for q in api_client.get(GAME_URL).data["questions"]]
+    api_client.post(
+        ANSWER_URL, {"question": questions[0], "choice": correct(questions[0])}, format="json"
+    )
+    in_progress = api_client.get(GAME_URL).data
+    assert in_progress["given_up"] is False
+    assert in_progress["solution"] is None
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 200
+    data = response.data
+    assert data["status"] == "completed"
+    assert data["given_up"] is True
+    assert data["solved"] is False
+    assert data["score"] == 1
+    assert len(data["answers"]) == 1
+    assert data["solution"] == [{"question": q, "correct_choice": correct(q)} for q in questions]
+
+
+def test_giving_up_twice_is_already_played(api_client):
+    api_client.post(GIVE_UP_URL)
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 409
+    assert response.data["error"]["code"] == "already_played"
