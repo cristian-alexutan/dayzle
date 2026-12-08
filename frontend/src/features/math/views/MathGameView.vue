@@ -340,7 +340,7 @@ onBeforeUnmount(() => {
         <AppButton
           class="math-game__finish"
           :label="t('math.finish')"
-          icon="pi pi-flag"
+          icon="pi pi-check"
           :disabled="!canChange"
           data-test="finish"
           @click="finish"
