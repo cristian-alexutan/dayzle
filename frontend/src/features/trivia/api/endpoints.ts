@@ -16,6 +16,11 @@ export function sendHint(day: GameDay) {
   return http.post<TriviaGame>(`/games/trivia/${day}/hint/`)
 }
 
+/** End the quiz unsolved; the response is the finished quiz, with every correct choice. */
+export function sendGiveUp(day: GameDay) {
+  return http.post<TriviaGame>(`/games/trivia/${day}/give-up/`)
+}
+
 export function sendHeartbeat(day: GameDay) {
   return http.post<void>(`/results/trivia/${day}/heartbeat/`)
 }

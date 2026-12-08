@@ -9,10 +9,12 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 
 import {
   errorCode,
   useAnswerMutation,
+  useGiveUpMutation,
   useHintMutation,
   useTriviaGameQuery,
   useTriviaHeartbeat,
@@ -42,6 +44,7 @@ const { t } = useI18n()
 const query = useTriviaGameQuery(DAY)
 const answer = useAnswerMutation(DAY)
 const hint = useHintMutation(DAY)
+const giveUp = useGiveUpMutation(DAY)
 
 const game = computed(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
@@ -53,7 +56,13 @@ const { currentQuestion, currentAnswer, finished } = progress
 /** The hint is for the question waiting for an answer. */
 const canHint = computed(() => inProgress.value && !!currentQuestion.value && !currentAnswer.value)
 
-useTriviaHeartbeat(DAY, inProgress)
+/** A request is on its way, so the quiz takes no other action until it comes back. */
+const busy = computed(() => answer.isPending.value || hint.isPending.value || giveUp.isPending.value)
+
+const giveUpVisible = ref(false)
+
+// The clock doesn't run while the give-up question is open.
+useTriviaHeartbeat(DAY, () => inProgress.value && !giveUpVisible.value)
 
 /** The choice being sent, highlighted until the server answers. */
 const selected = ref<number | null>(null)
@@ -85,9 +94,22 @@ function takeHint() {
 
 onBeforeUnmount(() => clearTimeout(noticeTimer))
 
+function confirmGiveUp() {
+  answerError.value = null
+  giveUp.mutate(undefined, {
+    // Go straight to the result, even from the feedback of a question just answered.
+    onSuccess: () => progress.next(),
+    onError: (error) => {
+      const code = errorCode(error)
+      if (code !== null && RESYNC_CODES.has(code)) query.refetch()
+      else answerError.value = t('trivia.errors.generic')
+    },
+  })
+}
+
 function choose(choiceId: number) {
   const question = currentQuestion.value
-  if (!question || currentAnswer.value || answer.isPending.value || hint.isPending.value) return
+  if (!question || currentAnswer.value || busy.value) return
   selected.value = choiceId
   answerError.value = null
   answer.mutate(
@@ -107,14 +129,21 @@ function choose(choiceId: number) {
 
 <template>
   <GameShell :title="t('trivia.title')" data-test="trivia-game">
-    <template v-if="canHint" #actions>
+    <template v-if="inProgress" #actions>
       <GameActionButton
+        v-if="canHint"
         :label="t('trivia.hint.label')"
         icon="pi pi-lightbulb"
         :loading="hint.isPending.value"
-        :disabled="answer.isPending.value"
+        :disabled="answer.isPending.value || giveUp.isPending.value"
         data-test="hint"
         @click="takeHint"
+      />
+      <GiveUpButton
+        v-model:visible="giveUpVisible"
+        :loading="giveUp.isPending.value"
+        :disabled="answer.isPending.value || hint.isPending.value"
+        @confirm="confirmGiveUp"
       />
     </template>
     <AppSpinner
@@ -144,7 +173,7 @@ function choose(choiceId: number) {
           :question="currentQuestion"
           :choice-state="progress.choiceState"
           :selected="selected"
-          :disabled="!!currentAnswer || answer.isPending.value || hint.isPending.value"
+          :disabled="!!currentAnswer || busy"
           @choose="choose"
         />
         <div class="trivia-game__feedback" aria-live="polite">

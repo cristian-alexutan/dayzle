@@ -261,6 +261,7 @@
     "option": {
       "correct": "Răspuns corect",
       "wrong": "Răspuns greșit",
+      "unanswered": "Fără răspuns",
       "removed": "eliminată de indiciu"
     },
     "outcome": {

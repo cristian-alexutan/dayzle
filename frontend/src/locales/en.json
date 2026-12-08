@@ -261,6 +261,7 @@
     "option": {
       "correct": "Correct answer",
       "wrong": "Wrong answer",
+      "unanswered": "No answer",
       "removed": "removed by the hint"
     },
     "outcome": {
