@@ -24,6 +24,7 @@ function errorResponse(status: number, code: string) {
 const game: MathGame = {
   date: '2026-11-07',
   status: 'in_progress',
+  given_up: false,
   target: 253,
   numbers: [1, 2, 2, 25, 50, 100],
   max_steps: 5,

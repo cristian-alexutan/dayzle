@@ -9,6 +9,7 @@ import type { MathGame } from '../types'
 const exact: MathGame = {
   date: '2026-11-07',
   status: 'completed',
+  given_up: false,
   target: 253,
   numbers: [1, 2, 2, 25, 50, 100],
   max_steps: 5,

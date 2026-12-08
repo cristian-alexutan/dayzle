@@ -5,6 +5,7 @@ export function makeGame(overrides: Partial<LogicGame> = {}): LogicGame {
   return {
     date: '2026-11-05',
     status: 'in_progress',
+  given_up: false,
     size: 2,
     regions: [
       [0, 1],
@@ -18,6 +19,7 @@ export function makeGame(overrides: Partial<LogicGame> = {}): LogicGame {
     solved: null,
     score: null,
     duration_ms: null,
+    solution: null,
     elapsed_ms: 0,
     ...overrides,
   }
