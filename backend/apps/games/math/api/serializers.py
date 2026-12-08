@@ -46,11 +46,13 @@ class MathGameSerializer(serializers.Serializer):
     """The player's board. Results and the puzzle's secrets stay null until the game ends.
 
     ``solution``, ``min_operations`` and ``difficulty`` are secret while playing, since they
-    hint at the answer.
+    hint at the answer. ``given_up``: the player gave up (completed, unsolved, score 0, and no
+    ``final_result``, ``distance`` or ``operations``).
     """
 
     date = serializers.DateField(source="math_puzzle.daily_puzzle.date")
     status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
+    given_up = serializers.BooleanField(source="result.given_up")
     target = serializers.IntegerField(source="math_puzzle.target")
     numbers = serializers.ListField(child=serializers.IntegerField(), source="math_puzzle.numbers")
     max_steps = serializers.SerializerMethodField()

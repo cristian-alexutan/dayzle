@@ -12,6 +12,7 @@ from apps.puzzles.models import DailyPuzzle
 from apps.results.exceptions import AlreadyPlayedError
 from apps.results.models import GameResult
 from apps.results.services import complete, save_progress, start_or_resume
+from apps.results.services import give_up as give_up_result
 
 from . import rules
 from .exceptions import GenerationFailedError, InvalidNumbersError, NoStepsError
@@ -187,6 +188,17 @@ def submit(guest_id: uuid.UUID, day: date, steps: Sequence[rules.Step]) -> MathG
     if not steps:
         raise NoStepsError()
     return _finish(game, replay)
+
+
+def give_up(guest_id: uuid.UUID, day: date) -> MathGame:
+    """End the game unsolved with score 0; the board then shows the example solution.
+
+    The saved steps and hints are kept as they are.
+    """
+    game = open_game(guest_id, day)
+    with transaction.atomic():
+        result = give_up_result(_lock(game), score=0)
+    return MathGame(result, game.math_puzzle)
 
 
 def hint(

@@ -18,6 +18,7 @@ from apps.results.exceptions import AlreadyPlayedError
 from apps.results.models import GameResult
 from apps.results.selectors import get_result
 from apps.results.services import complete, save_progress, start_or_resume
+from apps.results.services import give_up as give_up_result
 
 from . import rules, streetview
 from .exceptions import (
@@ -225,6 +226,21 @@ def guess(
             result = complete(result, solved=rules.is_solved(total), score=total, details=details)
         else:
             result = save_progress(result, details)
+    return GeoGame(result, game.puzzle, game.locations)
+
+
+def give_up(guest_id: uuid.UUID, region_key: str | None, day: date) -> GeoGame:
+    """End the game unsolved; the rounds not guessed yet score 0.
+
+    The guessed rounds keep their points, and the game then reveals every round's location.
+    """
+    game = open_game(guest_id, region_key, day)
+    with transaction.atomic():
+        result = GameResult.objects.select_for_update().get(pk=game.result.pk)
+        if result.status == GameResult.Status.COMPLETED:
+            raise AlreadyPlayedError()
+        total = rules.total_score(given["score"] for given in result.details.get("guesses", []))
+        result = give_up_result(result, score=total)
     return GeoGame(result, game.puzzle, game.locations)
 
 

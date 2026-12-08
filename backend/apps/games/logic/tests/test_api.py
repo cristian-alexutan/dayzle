@@ -10,6 +10,7 @@ GAME_URL = "/api/v1/games/logic/today/"
 CELL_URL = "/api/v1/games/logic/today/cell/"
 CLEAR_URL = "/api/v1/games/logic/today/clear/"
 HINT_URL = "/api/v1/games/logic/today/hint/"
+GIVE_UP_URL = "/api/v1/games/logic/today/give-up/"
 SOLUTION_CELLS = list(enumerate(rules.DEMO_SOLUTION))
 
 
@@ -34,7 +35,7 @@ def test_board_shows_the_grid_without_the_solution(api_client):
     assert data["mistakes"] == 0
     assert data["score"] is None
     assert data["elapsed_ms"] == 0
-    assert "solution" not in data
+    assert data["solution"] is None
 
 
 def test_accepted_and_rejected_suns(api_client):
@@ -63,7 +64,7 @@ def test_a_cell_can_be_emptied(api_client):
     assert response.data["game"]["suns"] == []
 
 
-def test_finishing_returns_the_score_and_duration_but_never_the_solution(api_client):
+def test_finishing_returns_the_score_duration_and_solution(api_client):
     response = None
     for row, col in SOLUTION_CELLS:
         response = set_cell(api_client, row, col)
@@ -74,8 +75,8 @@ def test_finishing_returns_the_score_and_duration_but_never_the_solution(api_cli
     assert 900 <= game["score"] <= 1000
     assert game["duration_ms"] is not None
     assert game["elapsed_ms"] == game["duration_ms"]
-    assert "solution" not in game
-    assert "solution" not in api_client.get(GAME_URL).data
+    assert game["solution"] == [list(cell) for cell in SOLUTION_CELLS]
+    assert game["given_up"] is False
 
 
 def test_clear_empties_the_board(api_client):
@@ -141,3 +142,29 @@ def test_hint_when_every_row_is_known_is_nothing_to_hint(api_client):
 
     assert response.status_code == 409
     assert response.data["error"]["code"] == "nothing_to_hint"
+
+
+def test_giving_up_reveals_the_solution_without_a_solve_time(api_client):
+    set_cell(api_client, *SOLUTION_CELLS[0])
+    assert api_client.get(GAME_URL).data["given_up"] is False
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 200
+    data = response.data
+    assert data["status"] == "completed"
+    assert data["given_up"] is True
+    assert data["solved"] is False
+    assert data["score"] == 0
+    assert data["duration_ms"] is None
+    assert data["solution"] == [list(cell) for cell in SOLUTION_CELLS]
+    assert data["suns"] == [list(SOLUTION_CELLS[0])]
+
+
+def test_giving_up_twice_is_already_played(api_client):
+    api_client.post(GIVE_UP_URL)
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 409
+    assert response.data["error"]["code"] == "already_played"

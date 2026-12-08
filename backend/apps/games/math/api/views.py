@@ -50,6 +50,14 @@ def submit(request: Request, day: date) -> Response:
     return Response(MathGameSerializer(math_game).data)
 
 
+@extend_schema(request=None, responses=MathGameSerializer)
+@api_view(["POST"])
+def give_up(request: Request, day: date) -> Response:
+    """End the game as failed with score 0; the board comes back with the example solution."""
+    math_game = services.give_up(get_guest_id(request), day)
+    return Response(MathGameSerializer(math_game).data)
+
+
 @extend_schema(request=StepsInputSerializer, responses=HintResultSerializer)
 @api_view(["POST"])
 def hint(request: Request, day: date) -> Response:

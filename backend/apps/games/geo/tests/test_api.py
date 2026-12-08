@@ -13,6 +13,7 @@ pytestmark = pytest.mark.django_db
 GAME_URL = "/api/v1/games/geo/today/"
 GUESS_URL = "/api/v1/games/geo/today/guess/"
 HINT_URL = "/api/v1/games/geo/today/hint/"
+GIVE_UP_URL = "/api/v1/games/geo/today/give-up/"
 
 
 @pytest.fixture
@@ -232,3 +233,35 @@ def test_a_second_hint_in_a_round_is_nothing_to_hint(api_client, locations):
 
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "nothing_to_hint"
+
+
+def test_giving_up_reveals_the_rounds_not_guessed(api_client, locations):
+    guess(api_client, 1, locations[0].latitude, locations[0].longitude)
+    in_progress = api_client.get(GAME_URL).json()
+    assert in_progress["given_up"] is False
+    assert in_progress["missed_rounds"] == []
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "completed"
+    assert data["given_up"] is True
+    assert data["solved"] is False
+    assert data["total_score"] == 1000
+    assert data["current_round"] is None
+    assert data["panorama_id"] is None
+    assert len(data["results"]) == 1
+    assert data["missed_rounds"] == [
+        {"round": number, "location": {"lat": location.latitude, "lng": location.longitude}}
+        for number, location in enumerate(locations[1:], start=2)
+    ]
+
+
+def test_giving_up_twice_is_already_played(api_client, puzzle):
+    api_client.post(GIVE_UP_URL)
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "already_played"

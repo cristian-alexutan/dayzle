@@ -8,6 +8,7 @@ GAME_URL = "/api/v1/games/math/today/"
 PROGRESS_URL = "/api/v1/games/math/today/progress/"
 SUBMIT_URL = "/api/v1/games/math/today/submit/"
 HINT_URL = "/api/v1/games/math/today/hint/"
+GIVE_UP_URL = "/api/v1/games/math/today/give-up/"
 
 SECRETS = ("solution", "min_operations", "difficulty")
 RESULTS = ("final_result", "distance", "operations", "solved", "score", "duration_ms")
@@ -150,3 +151,28 @@ def test_hint_on_a_dead_end_returns_the_first_step(api_client):
 
     assert response.data["pair"] is None
     assert response.data["restart"] == {"left": 100, "op": "*", "right": 2}
+
+
+def test_giving_up_reveals_the_solution_with_score_zero(api_client):
+    api_client.post(PROGRESS_URL, body((100, "*", 2)), format="json")
+    assert api_client.get(GAME_URL).data["given_up"] is False
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 200
+    data = response.data
+    assert data["status"] == "completed"
+    assert data["given_up"] is True
+    assert data["solved"] is False
+    assert data["score"] == 0
+    assert data["solution"][-1]["result"] == 253
+    assert data["steps"] == [{"left": 100, "op": "*", "right": 2, "result": 200}]
+
+
+def test_giving_up_twice_is_already_played(api_client):
+    api_client.post(GIVE_UP_URL)
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 409
+    assert response.data["error"]["code"] == "already_played"
