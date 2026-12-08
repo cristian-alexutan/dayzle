@@ -25,3 +25,54 @@ class StreaksSerializer(serializers.Serializer):
 
     platform = StreakSerializer()
     games = GameStreaksSerializer()
+
+
+class WordStatsSerializer(serializers.Serializer):
+    played = serializers.IntegerField(help_text="Games finished, given-up ones included.")
+    win_rate = serializers.IntegerField(
+        allow_null=True, help_text="Percent of games won, 0 to 100; given-up games are losses."
+    )
+    avg_attempts = serializers.FloatField(
+        allow_null=True, help_text="Average guesses of the games won."
+    )
+
+
+class LogicStatsSerializer(serializers.Serializer):
+    played = serializers.IntegerField(help_text="Games finished, given-up ones included.")
+    avg_solve_ms = serializers.IntegerField(
+        allow_null=True, help_text="Average solve time in ms; given-up games have none."
+    )
+    best_solve_ms = serializers.IntegerField(allow_null=True, help_text="Fastest solve in ms.")
+
+
+class MathStatsSerializer(serializers.Serializer):
+    played = serializers.IntegerField(help_text="Games finished, given-up ones included.")
+    avg_score = serializers.FloatField(
+        allow_null=True, help_text="Average score; a given-up game scores 0."
+    )
+    exact_solves = serializers.IntegerField(help_text="Games that reached the target exactly.")
+
+
+class TriviaStatsSerializer(serializers.Serializer):
+    played = serializers.IntegerField(help_text="Quizzes finished, given-up ones included.")
+    avg_score = serializers.FloatField(allow_null=True, help_text="Average score out of 5.")
+    perfect_quizzes = serializers.IntegerField(help_text="Quizzes with all 5 answers right.")
+
+
+class GeoStatsSerializer(serializers.Serializer):
+    played = serializers.IntegerField(help_text="Games finished, given-up ones included.")
+    avg_score = serializers.FloatField(allow_null=True, help_text="Average total score.")
+    best_score = serializers.IntegerField(allow_null=True, help_text="Best total score.")
+
+
+class GameStatsSerializer(serializers.Serializer):
+    """The signed-in user's stats per game, over daily and archive games.
+
+    Averages and bests are null until there is something to average.
+    """
+
+    word = WordStatsSerializer()
+    logic = LogicStatsSerializer()
+    math = MathStatsSerializer()
+    trivia = TriviaStatsSerializer()
+    geo = GeoStatsSerializer()

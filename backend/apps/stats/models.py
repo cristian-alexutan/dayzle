@@ -34,3 +34,39 @@ class Streak(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.user} {self.game}: {self.current} (best {self.best})"
+
+
+class GameStats(TimeStampedModel):
+    """A signed-in user's running totals for one game, over every finished game.
+
+    Daily and archive games both count, and so do failed and given-up ones. The totals are
+    shared by all games; each game reads the ones it needs (``selectors.get_user_game_stats``):
+
+    - ``solved``: games with ``GameResult.solved``: Word wins, Math exact solves, Trivia perfect
+      quizzes.
+    - ``score_total`` / ``score_best``: sums and best of ``GameResult.score`` (Trivia's in half
+      points).
+    - ``measure_*``: a number measured on solved games only: the attempts of a won Word game,
+      the solve time in ms of a Logic game. ``measure_best`` is the smallest.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="game_stats"
+    )
+    game = models.CharField(max_length=16)
+    played = models.PositiveIntegerField(default=0)
+    solved = models.PositiveIntegerField(default=0)
+    score_total = models.BigIntegerField(default=0)
+    score_best = models.IntegerField(null=True, blank=True)
+    measure_total = models.BigIntegerField(default=0)
+    measure_count = models.PositiveIntegerField(default=0)
+    measure_best = models.BigIntegerField(null=True, blank=True)
+
+    class Meta:
+        verbose_name_plural = "game stats"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "game"], name="one_stats_per_user_and_game"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} {self.game}: {self.played} played"

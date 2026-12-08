@@ -7,9 +7,10 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.common.time import ROMANIA_TZ
+from apps.puzzles.models import Game
 from apps.results.models import GameResult
 
-from .models import PLATFORM, Streak
+from .models import PLATFORM, GameStats, Streak
 
 
 def counts_for_streaks(result: GameResult) -> bool:
@@ -68,6 +69,50 @@ def record_finished_game(result: GameResult) -> None:
     _extend(user, PLATFORM, day)
 
 
+def _solved_measure(result: GameResult) -> int | None:
+    """The number a solved game adds to ``GameStats.measure_*``, if its game keeps one.
+
+    Word: the attempts it took. Logic: the solve time in ms. A game that isn't solved (lost or
+    given up) adds none, so a lost Word game doesn't count toward the average attempts and a
+    given-up Logic game, which has no solve time, toward the solve times.
+    """
+    if not result.solved:
+        return None
+    game = result.daily_puzzle.game
+    if game == Game.WORD:
+        return len(result.details.get("guesses", []))
+    if game == Game.LOGIC:
+        return result.duration_ms
+    return None
+
+
+@transaction.atomic
+def record_game_stats(result: GameResult) -> None:
+    """Add a finished game to the player's stats for its game.
+
+    Only signed-in players have stats. Daily and archive games both count, and so do failed
+    and given-up games, with the score and ``solved`` their game gave them.
+    """
+    if result.status != GameResult.Status.COMPLETED:
+        return
+    user = _signed_in_player(result)
+    if user is None:
+        return
+    stats, _ = GameStats.objects.get_or_create(user=user, game=result.daily_puzzle.game)
+    stats = GameStats.objects.select_for_update().get(pk=stats.pk)
+    stats.played += 1
+    stats.solved += int(result.solved)
+    stats.score_total += result.score
+    stats.score_best = max(stats.score_best or 0, result.score)
+    measure = _solved_measure(result)
+    if measure is not None:
+        stats.measure_total += measure
+        stats.measure_count += 1
+        stats.measure_best = min(stats.measure_best or measure, measure)
+    stats.save()
+
+
 def on_game_finished(sender, result: GameResult, **kwargs) -> None:
-    """Receiver of ``results.signals.game_finished``."""
+    """Receiver of ``results.signals.game_finished``: streaks and stats."""
     record_finished_game(result)
+    record_game_stats(result)
