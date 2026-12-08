@@ -10,7 +10,16 @@ from rest_framework.response import Response
 
 from apps.common.players import get_guest_id
 
-from .. import services
+from .. import selectors, services
+from .serializers import DailyStatusSerializer
+
+
+@extend_schema(responses=DailyStatusSerializer)
+@api_view(["GET"])
+def daily_status(request: Request, game: str, day: date) -> Response:
+    """The player's status for a game's daily puzzle. Reading it doesn't start the game."""
+    daily = selectors.get_daily_status(get_guest_id(request), game, day)
+    return Response(DailyStatusSerializer(daily).data)
 
 
 @extend_schema(request=None, responses={204: None})

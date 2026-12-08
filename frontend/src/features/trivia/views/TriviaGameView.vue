@@ -9,6 +9,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import HowToPlay from '@/shared/components/HowToPlay.vue'
 
 import {
   errorCode,
@@ -53,7 +54,9 @@ const { currentQuestion, currentAnswer, finished } = progress
 /** The hint is for the question waiting for an answer. */
 const canHint = computed(() => inProgress.value && !!currentQuestion.value && !currentAnswer.value)
 
-useTriviaHeartbeat(DAY, inProgress)
+// The clock doesn't run while the rules ("?") are open.
+const rulesVisible = ref(false)
+useTriviaHeartbeat(DAY, () => inProgress.value && !rulesVisible.value)
 
 /** The choice being sent, highlighted until the server answers. */
 const selected = ref<number | null>(null)
@@ -107,8 +110,9 @@ function choose(choiceId: number) {
 
 <template>
   <GameShell :title="t('trivia.title')" data-test="trivia-game">
-    <template v-if="canHint" #actions>
+    <template #actions>
       <GameActionButton
+        v-if="canHint"
         :label="t('trivia.hint.label')"
         icon="pi pi-lightbulb"
         :loading="hint.isPending.value"
@@ -116,6 +120,7 @@ function choose(choiceId: number) {
         data-test="hint"
         @click="takeHint"
       />
+      <HowToPlay v-model:visible="rulesVisible" game="trivia" />
     </template>
     <AppSpinner
       v-if="query.isPending.value"

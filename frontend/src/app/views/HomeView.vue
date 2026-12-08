@@ -3,20 +3,10 @@
 import { useI18n } from 'vue-i18n'
 
 import AppCard from '@/shared/components/AppCard.vue'
+import { GAME_ICONS, GAME_KEYS } from '@/shared/games'
 
-interface GameItem {
-  key: 'word' | 'logic' | 'math' | 'trivia' | 'geo'
-  path: string
-  icon: string
-}
-
-const GAMES: readonly GameItem[] = [
-  { key: 'word', path: '/games/word', icon: 'pi pi-align-left' },
-  { key: 'logic', path: '/games/logic', icon: 'pi pi-sun' },
-  { key: 'math', path: '/games/math', icon: 'pi pi-calculator' },
-  { key: 'trivia', path: '/games/trivia', icon: 'pi pi-question-circle' },
-  { key: 'geo', path: '/games/geo', icon: 'pi pi-map-marker' },
-]
+// Each card opens the game's landing page (rules, Start, Practice), not the game itself.
+const GAMES = GAME_KEYS.map((key) => ({ key, path: `/games/${key}`, icon: GAME_ICONS[key] }))
 
 const { t } = useI18n()
 </script>

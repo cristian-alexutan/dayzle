@@ -54,9 +54,9 @@ play Geo in the browser, `frontend/.env` also needs `VITE_GOOGLE_MAPS_BROWSER_KE
 key for the Maps JavaScript API (Street View and maps). Google's terms don't allow Street View
 next to a non-Google map, so Geo uses Google Maps, not Leaflet.
 
-URLs: frontend http://localhost:5173 (the game is at `/games/word`), API
-http://localhost:8000/api/v1/, OpenAPI docs http://localhost:8000/api/docs/, admin
-http://localhost:8000/admin/.
+URLs: frontend http://localhost:5173 (a game's landing page is at `/games/word`, the game at
+`/games/word/play`), API http://localhost:8000/api/v1/, OpenAPI docs
+http://localhost:8000/api/docs/, admin http://localhost:8000/admin/.
 
 CI runs on every PR: `.github/workflows/backend.yml` (job `test`: ruff check, ruff format --check,
 migrate, pytest against a Postgres service) and `.github/workflows/frontend.yml` (job `check`:
@@ -120,7 +120,9 @@ Each app's `api/urls.py` is mounted by `config/urls.py` under `/api/v1/<app>/` (
 - `results`: `GameResult`, `start_or_resume`, `save_progress`, `complete` (`AlreadyPlayedError`
   409). `save_progress` and `complete` count active time, so games never compute a duration.
   `POST /api/v1/results/<game>/<game_day:day>/heartbeat/` is shared by all games
-  (`NotStartedError` 404 before the game is opened).
+  (`NotStartedError` 404 before the game is opened). `GET /api/v1/results/<game>/today/` reads
+  the player's status (not started, in progress, or the result) without starting the game; the
+  landing pages use it.
 - Frontend: see the Frontend section.
 - Step-by-step for a new game: CONTRIBUTING "How to build a game".
 
@@ -161,7 +163,11 @@ Run frontend tools with Node 24: on the host, or in the `frontend` compose servi
 - `src/api/http.ts`: `http` and `ApiError`.
 - `src/shared/components`: `AppButton`, `AppCard`, `AppDialog`, `AppMessage`, `AppSpinner` wrap
   PrimeVue; use them instead of PrimeVue, and add a wrapper for any other component you need.
-  Also `GameShell`, `ResultCard`, `ErrorState`. `ShareButton` and `Timer` are still placeholders.
+  Also `GameShell`, `ResultCard`, `ErrorState`, `GameRules` (a game's rules) and `HowToPlay`
+  (the "?" button in a game's top row that opens them). `ShareButton` and `Timer` are still
+  placeholders.
+- `src/shared/games.ts`: the game keys, icons and rules. The rules' numbers mirror each game's
+  `rules.py`; change both together.
 - `src/shared/composables/useHeartbeat.ts`: beats every 15 s while active and the page is visible.
 - `src/shared/stores/theme.ts`: light, dark or auto, remembered in the browser.
 - `src/app/layouts/AppHeader.vue`: only the theme and RO/EN controls.

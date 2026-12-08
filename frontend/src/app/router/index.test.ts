@@ -52,11 +52,12 @@ describe('app router and layout', () => {
     expect(paths).toEqual([
       '/',
       '/login',
-      '/games/word',
-      '/games/math',
-      '/games/logic',
-      '/games/trivia',
-      '/games/geo',
+      '/games/:game(word|logic|math|trivia|geo)',
+      '/games/word/play',
+      '/games/math/play',
+      '/games/logic/play',
+      '/games/trivia/play',
+      '/games/geo/play',
     ])
   })
 
@@ -82,6 +83,10 @@ describe('app router and layout', () => {
     // The game's first request never settles here: only the page itself is checked.
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => {}))
     await router.push('/games/trivia')
+    await flushPromises()
+    expect(wrapper.find('[data-test="landing-trivia"]').exists()).toBe(true)
+
+    await router.push('/games/trivia/play')
     await flushPromises()
     expect(wrapper.find('[data-test="trivia-game"]').exists()).toBe(true)
     fetchSpy.mockRestore()

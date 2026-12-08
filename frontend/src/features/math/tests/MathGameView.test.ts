@@ -641,7 +641,8 @@ describe('MathGameView', () => {
     const wrapper = await mountView(errorResponse(404, 'no_puzzle'))
 
     expect(wrapper.find('[data-test="no-puzzle"]').text()).toContain('Revino mâine')
-    expect(wrapper.find('button').exists()).toBe(false)
+    // Only the rules ("?") are left to open.
+    expect(wrapper.find('button:not([data-test="how-to-play"])').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -667,7 +668,7 @@ describe('MathGameView', () => {
     expect(wrapper.text()).toContain('Ceva nu a mers')
 
     fetchMock.mockResolvedValueOnce(jsonResponse(200, game))
-    await wrapper.find('button').trigger('click')
+    await wrapper.find('button:not([data-test="how-to-play"])').trigger('click')
     await flushPromises()
 
     expect(fetchMock).toHaveBeenCalledTimes(2)

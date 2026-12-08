@@ -9,6 +9,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import HowToPlay from '@/shared/components/HowToPlay.vue'
 import { useTimer } from '@/shared/composables/useTimer'
 
 import {
@@ -22,7 +23,6 @@ import {
 import LogicBoard from '../components/LogicBoard.vue'
 import LogicResult from '../components/LogicResult.vue'
 import LogicToolbar from '../components/LogicToolbar.vue'
-import LogicTutorial from '../components/LogicTutorial.vue'
 import { sameCell } from '../board'
 import { useBoardState } from '../composables/useBoardState'
 import { useConflicts } from '../composables/useConflicts'
@@ -32,44 +32,19 @@ const ERROR_MS = 2500
 const NOTICE_MS = 3000
 /** A moment to see the last sun on the board before the result opens. */
 const RESULT_DELAY_MS = 600
-const TUTORIAL_SEEN_KEY = 'dayzle.logic.tutorialSeen'
 
 const { t } = useI18n()
 
-function tutorialSeen(): boolean {
-  try {
-    return localStorage.getItem(TUTORIAL_SEEN_KEY) === 'yes'
-  } catch {
-    return true
-  }
-}
+// The rules ("?") open from the button; the landing page shows them before the game starts.
+const rulesVisible = ref(false)
 
-function rememberTutorialSeen() {
-  try {
-    localStorage.setItem(TUTORIAL_SEEN_KEY, 'yes')
-  } catch {
-    // Not remembered, e.g. in a private window: the tutorial just opens again next time.
-  }
-}
-
-// The first time, the rules open before the game is loaded: loading it starts the clock, so
-// reading them doesn't count as play time.
-const started = ref(tutorialSeen())
-const tutorialVisible = ref(!started.value)
-
-watch(tutorialVisible, (visible) => {
-  if (visible || started.value) return
-  started.value = true
-  rememberTutorialSeen()
-})
-
-const query = useLogicGameQuery(DAY, started)
+const query = useLogicGameQuery(DAY)
 const game = computed(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
 const finished = computed(() => game.value?.status === 'completed')
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
-// Reading the rules again in the middle of a game pauses the clock too.
-const playing = computed(() => inProgress.value && !tutorialVisible.value)
+// Reading the rules in the middle of a game pauses the clock.
+const playing = computed(() => inProgress.value && !rulesVisible.value)
 
 useLogicHeartbeat(DAY, playing)
 const elapsedMs = useTimer(() => game.value?.elapsed_ms ?? 0, playing)
@@ -146,14 +121,16 @@ onBeforeUnmount(() => {
 
 <template>
   <GameShell :title="t('logic.title')">
-    <template v-if="inProgress" #actions>
+    <template #actions>
       <GameActionButton
+        v-if="inProgress"
         :label="t('logic.hint.label')"
         icon="pi pi-lightbulb"
         :loading="hintMutation.isPending.value"
         data-test="hint"
         @click="hintMutation.mutate()"
       />
+      <HowToPlay v-model:visible="rulesVisible" game="logic" />
     </template>
     <AppSpinner v-if="query.isPending.value" :aria-label="t('logic.loading')" />
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
@@ -174,7 +151,6 @@ onBeforeUnmount(() => {
         :playing="inProgress"
         @undo="board.undo"
         @clear="clearBoard"
-        @help="tutorialVisible = true"
       />
       <div class="logic-game__message" aria-live="polite">
         <AppMessage v-if="errorMessage" severity="error" size="small" data-test="error">
@@ -207,7 +183,6 @@ onBeforeUnmount(() => {
         <LogicResult v-model:visible="resultVisible" :game="game" />
       </template>
     </template>
-    <LogicTutorial v-model:visible="tutorialVisible" />
   </GameShell>
 </template>
 

@@ -1,6 +1,6 @@
 // TanStack Query hooks for the Logic feature.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, toValue, type MaybeRefOrGetter } from 'vue'
+import type { MaybeRefOrGetter } from 'vue'
 
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
@@ -13,13 +13,8 @@ export { errorCode } from '@/api/http'
 const gameKey = (day: GameDay) => ['logic', 'game', day]
 const boardKey = (day: GameDay) => ['logic', 'board', day]
 
-/** The day's game. With `enabled` false it isn't fetched yet, so the clock doesn't start. */
-export function useLogicGameQuery(day: GameDay, enabled: MaybeRefOrGetter<boolean> = true) {
-  return useQuery({
-    queryKey: gameKey(day),
-    queryFn: () => fetchGame(day),
-    enabled: computed(() => toValue(enabled)),
-  })
+export function useLogicGameQuery(day: GameDay) {
+  return useQuery({ queryKey: gameKey(day), queryFn: () => fetchGame(day) })
 }
 
 interface BoardCallbacks {

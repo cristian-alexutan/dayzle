@@ -9,6 +9,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import HowToPlay from '@/shared/components/HowToPlay.vue'
 import { formatGameDay } from '@/shared/utils/formatGameDay'
 
 import {
@@ -49,7 +50,9 @@ const boardDisabled = computed(
   () => !inProgress.value || save.isPending.value || submit.isPending.value || hint.isPending.value,
 )
 
-useMathHeartbeat(DAY, inProgress)
+// The clock doesn't run while the rules ("?") are open.
+const rulesVisible = ref(false)
+useMathHeartbeat(DAY, () => inProgress.value && !rulesVisible.value)
 
 const steps = computed(() => game.value?.steps ?? [])
 
@@ -226,8 +229,9 @@ onBeforeUnmount(() => {
 
 <template>
   <GameShell :title="t('math.title')">
-    <template v-if="inProgress" #actions>
+    <template #actions>
       <GameActionButton
+        v-if="inProgress"
         :label="t('math.hint.label')"
         icon="pi pi-lightbulb"
         :loading="hint.isPending.value"
@@ -235,6 +239,7 @@ onBeforeUnmount(() => {
         data-test="hint"
         @click="takeHint"
       />
+      <HowToPlay v-model:visible="rulesVisible" game="math" />
     </template>
     <AppSpinner v-if="query.isPending.value" :aria-label="t('math.loading')" />
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">

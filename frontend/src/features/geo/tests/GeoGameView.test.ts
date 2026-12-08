@@ -319,7 +319,8 @@ describe('GeoGameView', () => {
 
     expect(wrapper.find('[data-test="no-puzzle"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('GeoGuesser nu este disponibil acum.')
-    expect(wrapper.find('button').exists()).toBe(false)
+    // Only the rules ("?") are left to open.
+    expect(wrapper.find('button:not([data-test="how-to-play"])').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -360,7 +361,7 @@ describe('GeoGameView', () => {
     const wrapper = await mountView(errorResponse(500, 'server_error'))
     fetchMock.mockResolvedValueOnce(jsonResponse(200, afterFirstGuess))
 
-    await click(wrapper, 'button')
+    await click(wrapper, 'button:not([data-test="how-to-play"])')
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(wrapper.find('[data-test="round"]').exists()).toBe(true)

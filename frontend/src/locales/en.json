@@ -20,7 +20,8 @@
       "close": "Got it",
       "rulesHeading": "Rules",
       "scoringHeading": "Score",
-      "title": "How to play"
+      "title": "How to play",
+      "controlsHeading": "How you play"
     },
     "retry": "Try again",
     "time": "Time"
@@ -109,6 +110,27 @@
     "subtitle": "Five fresh daily puzzles every day. Pick a game and start playing!",
     "title": "Today's games"
   },
+  "landing": {
+    "back": "All games",
+    "loading": "Loading the game",
+    "start": "Start",
+    "continue": "Continue",
+    "practice": "Practice",
+    "practiceLocked": "Practice is for subscribers",
+    "rulesTitle": "How to play",
+    "played": "You've played today's puzzle",
+    "nextIn": "Next puzzle in",
+    "newPuzzle": "A new puzzle is ready!",
+    "statusError": "Today's progress can't be loaded right now.",
+    "result": {
+      "solved": "Solved",
+      "notSolved": "Not solved",
+      "points": "{score} points",
+      "pointsOf": "{score} / {max} points",
+      "tries": "Guessed in {count}/{max} tries",
+      "time": "Time: {time}"
+    }
+  },
   "logic": {
     "board": "Game grid",
     "cell": {
@@ -136,25 +158,7 @@
     "title": "Sunspots",
     "toolbar": {
       "undo": "Undo",
-      "clear": "Clear board",
-      "help": "Rules"
-    },
-    "tutorial": {
-      "title": "How to play",
-      "rulesHeading": "Rules",
-      "controlsHeading": "How you play",
-      "rules": {
-        "oneSun": "Place exactly one sun in every row and every column.",
-        "regions": "Every colored region also gets exactly one sun.",
-        "noTouching": "No two suns can touch, not even diagonally."
-      },
-      "controls": {
-        "mark": "Tap a cell once to put an X where you know there's no sun. X marks are just your notes.",
-        "sun": "Tap it again for a sun, and once more to empty it. A sun that breaks a rule is rejected and counts as a mistake.",
-        "score": "Your score starts at 1000 and goes down with time, and each mistake costs 50 points. Once every sun is placed, the puzzle is solved.",
-        "hint": "Stuck? A hint shows a cell where a sun goes, for 100 points. You place the sun yourself: first remove your suns that clash with it, or it counts as a mistake."
-      },
-      "start": "Got it"
+      "clear": "Clear board"
     }
   },
   "login": {
@@ -225,6 +229,42 @@
     },
     "title": "Numărăl",
     "undo": "Undo step"
+  },
+  "rules": {
+    "word": {
+      "colors": "After each guess the letters change color: green is in the word and in the right place, yellow is in the word but elsewhere, gray is not in the word.",
+      "guess": "Guess the 5-letter word in at most 6 tries. Every guess must be a word from the list.",
+      "hint": "Stuck? A hint reveals a letter of the word you haven't found yet. Each hint costs {points} points.",
+      "score": "Solving on the first try is worth 6 points, and each extra guess costs 1. A solved word always gets at least 1 point."
+    },
+    "logic": {
+      "oneSun": "Place exactly one sun in every row and every column.",
+      "regions": "Every colored region also gets exactly one sun.",
+      "noTouching": "No two suns can touch, not even diagonally.",
+      "mark": "Tap a cell once to put an X where you know there's no sun. X marks are just your notes.",
+      "sun": "Tap it again for a sun, and once more to empty it. A sun that breaks a rule is rejected and counts as a mistake.",
+      "score": "Your score starts at {max} and goes down with time, and each mistake costs {mistake} points. Once every sun is placed, the puzzle is solved.",
+      "hint": "Stuck? A hint shows a cell where a sun goes, for {points} points. You place the sun yourself: first remove your suns that clash with it, or it counts as a mistake."
+    },
+    "math": {
+      "target": "Reach the target number using the 6 numbers you get. You don't have to use all of them.",
+      "operations": "Pick a number, an operation (+, −, ×, ÷) and a second number: the result becomes a new number you can use. Every result must be a positive whole number.",
+      "undo": "You can undo a step or reset at any time. Can't hit the target exactly? Finish with the closest number.",
+      "score": "Hitting the target exactly is worth {exact} points. Otherwise you get {near} points, minus {step} for every unit you are away from it.",
+      "hint": "Stuck? A hint suggests a step to start with. Each hint costs {points} points."
+    },
+    "trivia": {
+      "questions": "{questions} questions a day from different topics, from easy to hard, each with {choices} choices.",
+      "answer": "Pick an answer to see right away whether it is correct. Each question can be answered only once.",
+      "score": "Each correct answer is worth 1 point, so the best score is {questions} out of {questions}.",
+      "hint": "Stuck? A 50/50 hint removes two wrong choices. A correct answer with a hint is worth half a point."
+    },
+    "geo": {
+      "rounds": "{rounds} rounds, each with a Street View image from somewhere in Romania. You can look around and walk through the image.",
+      "pin": "Open the map, put your pin where you think the place is and confirm it.",
+      "score": "The closer your pin, the more points: up to {round} a round, all of them within {metres} m. The best score is {max}.",
+      "hint": "Stuck? A hint draws a circle the place is in. It costs {points} points of that round."
+    }
   },
   "trivia": {
     "categories": {
@@ -297,12 +337,6 @@
       "lost": "Try again tomorrow!",
       "see": "See result",
       "won": "Congratulations!"
-    },
-    "rules": {
-      "colors": "After each guess the letters change color: green is in the word and in the right place, yellow is in the word but elsewhere, gray is not in the word.",
-      "guess": "Guess the 5-letter word in at most 6 tries. Every guess must be a word from the list.",
-      "hint": "Stuck? A hint reveals a letter of the word you haven't found yet. Each hint costs {points} points.",
-      "score": "Solving on the first try is worth 6 points, and each extra guess costs 1. A solved word always gets at least 1 point."
     },
     "title": "Cuvântăl"
   }

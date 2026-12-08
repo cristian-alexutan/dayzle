@@ -1,4 +1,4 @@
-import { flushPromises } from '@vue/test-utils'
+import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { mountWithPlugins } from '@/tests/utils'
@@ -41,17 +41,20 @@ const tunel = {
   colors: ['present', 'absent', 'absent', 'present', 'absent'],
 } as WordGame['guesses'][number]
 
-/** Close the rules that open with an unfinished game, so tests can play. */
+async function openRules(wrapper: VueWrapper) {
+  await wrapper.find('[data-test="how-to-play"]').trigger('click')
+  await flushPromises()
+}
+
 async function closeRules() {
   document.body.querySelector<HTMLElement>('[data-test="how-to-play-close"]')?.click()
   await flushPromises()
 }
 
-async function mountView(firstResponse: Response, { keepRules = false } = {}) {
+async function mountView(firstResponse: Response) {
   fetchMock.mockResolvedValueOnce(firstResponse)
   const wrapper = mountWithPlugins(WordGameView, { attachTo: document.body })
   await flushPromises()
-  if (!keepRules) await closeRules()
   return wrapper
 }
 
@@ -229,39 +232,20 @@ describe('WordGameView', () => {
     wrapper.unmount()
   })
 
-  it('opens the rules by themselves only the first time, then from the info button', async () => {
-    const first = await mountView(jsonResponse(200, makeGame()), { keepRules: true })
+  it('goes straight to the board: the rules open only from the ? button', async () => {
+    // The landing page shows the rules before the game starts.
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
     const rules = () => document.body.querySelector('[data-test="how-to-play-rules"]')
-    expect(rules()?.textContent).toContain('Fiecare indiciu costă 2 puncte')
-    await closeRules()
-    expect(localStorage.getItem('dayzle.word.rulesSeen')).toBe('yes')
-    first.unmount()
-    document.body.innerHTML = ''
-
-    // A reload mid-game, or a later visit: straight to the board.
-    const again = await mountView(jsonResponse(200, makeGame({ guesses: [tunel] })), {
-      keepRules: true,
-    })
     expect(rules()).toBeNull()
-    await again.find('[data-test="how-to-play"]').trigger('click')
-    await flushPromises()
-    expect(rules()).not.toBeNull()
-    again.unmount()
-  })
 
-  it('shows the rules every time when the browser blocks storage', async () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('blocked')
-    })
-    const wrapper = await mountView(jsonResponse(200, makeGame()), { keepRules: true })
-
-    expect(document.body.querySelector('[data-test="how-to-play-rules"]')).not.toBeNull()
+    await openRules(wrapper)
+    expect(rules()?.textContent).toContain('Fiecare indiciu costă 2 puncte')
     wrapper.unmount()
-    vi.restoreAllMocks()
   })
 
   it('ignores typing while the rules are open', async () => {
-    const wrapper = await mountView(jsonResponse(200, makeGame()), { keepRules: true })
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    await openRules(wrapper)
 
     typeWord('carte')
     pressEnter()
@@ -274,7 +258,8 @@ describe('WordGameView', () => {
 
   it('pauses the clock while the rules are open', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
-    const wrapper = await mountView(jsonResponse(200, makeGame()), { keepRules: true })
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    await openRules(wrapper)
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
 
     vi.advanceTimersByTime(30_000)
@@ -290,7 +275,6 @@ describe('WordGameView', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const wrapper = await mountView(
       jsonResponse(200, makeGame({ status: 'completed', answer: 'carte', solved: true })),
-      { keepRules: true },
     )
     vi.advanceTimersByTime(0)
     await flushPromises()

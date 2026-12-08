@@ -9,6 +9,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import HowToPlay from '@/shared/components/HowToPlay.vue'
 
 import {
   errorCode,
@@ -68,7 +69,9 @@ function continueInLockedRegion() {
   region.value = lockedKey.value ?? undefined
 }
 
-useGeoHeartbeat(DAY, inProgress)
+// The clock doesn't run while the rules ("?") are open.
+const rulesVisible = ref(false)
+useGeoHeartbeat(DAY, () => inProgress.value && !rulesVisible.value)
 
 const { pin, outside, place, clear } = usePinPlacement({
   bounds: () => game.value?.region.bounds,
@@ -209,8 +212,9 @@ const titleParts = computed(() => {
       </span>
       <template v-else>{{ t('geo.title') }}</template>
     </template>
-    <template v-if="game && phase === 'guess'" #actions>
+    <template #actions>
       <GameActionButton
+        v-if="game && phase === 'guess'"
         :label="t('geo.hint.label')"
         icon="pi pi-lightbulb"
         :loading="hintMutation.isPending.value"
@@ -218,6 +222,7 @@ const titleParts = computed(() => {
         data-test="hint"
         @click="takeHint"
       />
+      <HowToPlay v-model:visible="rulesVisible" game="geo" />
     </template>
     <AppSpinner v-if="query.isPending.value" :aria-label="t('geo.loading')" />
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">

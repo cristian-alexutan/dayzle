@@ -3,7 +3,8 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const triviaRoutes: RouteRecordRaw[] = [
   {
-    path: '/games/trivia',
+    // The game's landing page (rules, Start, Practice) is at /games/trivia.
+    path: '/games/trivia/play',
     name: 'trivia',
     component: () => import('./views/TriviaGameView.vue'),
   },

@@ -381,6 +381,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/{game}/{day}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The player's status for a game's daily puzzle. Reading it doesn't start the game. */
+        get: operations["v1_results_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/{game}/{day}/heartbeat/": {
         parameters: {
             query?: never;
@@ -458,6 +475,31 @@ export interface components {
          */
         ContentEnum: "empty" | "mark" | "sun";
         /**
+         * @description A game's daily puzzle as its landing page shows it. Result fields are null until the
+         *     game is completed.
+         */
+        DailyStatus: {
+            status: components["schemas"]["DailyStatusStatusEnum"];
+            /**
+             * Format: date-time
+             * @description When the next daily puzzle starts.
+             */
+            next_puzzle_at: string;
+            readonly solved: boolean | null;
+            /** @description The stored score (Trivia keeps half points: 0 to 10). */
+            readonly score: number | null;
+            readonly duration_ms: number | null;
+            /** @description How many guesses the game took, for games that keep them (Word, GeoGuesser). */
+            readonly guesses: number | null;
+        };
+        /**
+         * @description * `not_started` - not_started
+         *     * `in_progress` - in_progress
+         *     * `completed` - completed
+         * @enum {string}
+         */
+        DailyStatusStatusEnum: "not_started" | "in_progress" | "completed";
+        /**
          * @description * `easy` - Easy
          *     * `medium` - Medium
          *     * `hard` - Hard
@@ -474,7 +516,7 @@ export interface components {
             /** Format: date */
             date: string;
             region: components["schemas"]["Region"];
-            status: components["schemas"]["StatusEnum"];
+            status: components["schemas"]["StatusB80Enum"];
             readonly rounds: number;
             readonly current_round: number | null;
             readonly panorama_id: string | null;
@@ -530,7 +572,7 @@ export interface components {
         LogicGame: {
             /** Format: date */
             date: string;
-            status: components["schemas"]["StatusEnum"];
+            status: components["schemas"]["StatusB80Enum"];
             size: number;
             regions: number[][];
             readonly suns: number[][];
@@ -553,7 +595,7 @@ export interface components {
         MathGame: {
             /** Format: date */
             date: string;
-            status: components["schemas"]["StatusEnum"];
+            status: components["schemas"]["StatusB80Enum"];
             target: number;
             numbers: number[];
             readonly max_steps: number;
@@ -628,7 +670,7 @@ export interface components {
          *     * `completed` - Completed
          * @enum {string}
          */
-        StatusEnum: "in_progress" | "completed";
+        StatusB80Enum: "in_progress" | "completed";
         Step: {
             left: number;
             op: components["schemas"]["OpEnum"];
@@ -656,7 +698,7 @@ export interface components {
         TriviaGame: {
             /** Format: date */
             date: string;
-            status: components["schemas"]["StatusEnum"];
+            status: components["schemas"]["StatusB80Enum"];
             questions: components["schemas"]["Question"][];
             readonly answers: components["schemas"]["Answer"][];
             readonly hints: components["schemas"]["Hint"][];
@@ -693,7 +735,7 @@ export interface components {
         WordGame: {
             /** Format: date */
             date: string;
-            status: components["schemas"]["StatusEnum"];
+            status: components["schemas"]["StatusB80Enum"];
             readonly word_length: number;
             readonly max_attempts: number;
             readonly guesses: {
@@ -1201,6 +1243,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WordGame"];
+                };
+            };
+        };
+    };
+    v1_results_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyStatus"];
                 };
             };
         };
