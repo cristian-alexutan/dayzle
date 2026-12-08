@@ -33,7 +33,12 @@ const GAMES: readonly GameItem[] = [
     icon: 'pi pi-question-circle',
     practicePath: '/games/trivia/practice',
   },
-  { key: 'geo', path: '/games/geo', icon: 'pi pi-map-marker' },
+  {
+    key: 'geo',
+    path: '/games/geo',
+    icon: 'pi pi-map-marker',
+    practicePath: '/games/geo/practice',
+  },
 ]
 
 const { t } = useI18n()

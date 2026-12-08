@@ -1,35 +1,48 @@
-<!-- GeoResult: the end of the game: the score out of 5000, the time and every round on a map. -->
+<!-- GeoResult: the end of the game: the score out of 5000, the time and every round on a map.
+     In practice there's no time, and a button to play again. -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AppButton from '@/shared/components/AppButton.vue'
 import EarnedBadges from '@/shared/components/EarnedBadges.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
 import { useGameDay } from '@/shared/composables/useGameDay'
 
 import { useDistanceFormat } from '../composables/useDistanceFormat'
 import { useEarnedBadges } from '../api/queries'
-import type { GeoGame } from '../types'
+import type { GeoBoardGame } from '../types'
 import GeoMap from './GeoMap.vue'
 
-const props = defineProps<{ game: GeoGame }>()
+const props = defineProps<{ game: GeoBoardGame; practice?: boolean; starting?: boolean }>()
+const emit = defineEmits<{ playAgain: [] }>()
 
 const { t } = useI18n()
-const { badges, signedOut } = useEarnedBadges(useGameDay())
+const { badges, signedOut } = useEarnedBadges(useGameDay(), () => !props.practice)
 const formatDistance = useDistanceFormat()
 
 const result = computed(() => `${props.game.total_score}/${props.game.max_score}`)
 const title = computed(() => {
   if (props.game.given_up) return t('common.giveUp.result')
-  return t(props.game.solved ? 'geo.result.won' : 'geo.result.lost')
+  if (props.game.solved) return t('geo.result.won')
+  return t(props.practice ? 'geo.practice.lost' : 'geo.result.lost')
 })
+const durationMs = computed(() => ('duration_ms' in props.game ? props.game.duration_ms : null))
 </script>
 
 <template>
   <section class="geo-result" data-test="result">
     <h2 class="geo-result__title">{{ title }}</h2>
-    <ResultCard game="geo" :result="result" :duration-ms="game.duration_ms" />
-    <EarnedBadges :badges="badges()" :signed-out="signedOut()" />
+    <ResultCard :game="practice ? undefined : 'geo'" :result="result" :duration-ms="durationMs" />
+    <AppButton
+      v-if="practice"
+      :label="t('geo.practice.playAgain')"
+      icon="pi pi-refresh"
+      :loading="starting"
+      data-test="play-again"
+      @click="emit('playAgain')"
+    />
+    <EarnedBadges v-if="!practice" :badges="badges()" :signed-out="signedOut()" />
     <GeoMap
       :bounds="game.region.bounds"
       :results="game.results"

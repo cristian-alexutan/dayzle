@@ -23,6 +23,7 @@ function mountHome() {
       { path: '/games/math/practice', component: { template: '<div />' } },
       { path: '/games/trivia', component: { template: '<div />' } },
       { path: '/games/trivia/practice', component: { template: '<div />' } },
+      { path: '/games/geo/practice', component: { template: '<div />' } },
       { path: '/games/geo', component: { template: '<div />' } },
     ],
   })
@@ -106,6 +107,7 @@ describe('HomeView', () => {
     if (shown) expect(link.attributes('href')).toBe('/games/word/practice')
     expect(wrapper.find('[data-test="game-practice-math"]').exists()).toBe(shown)
     expect(wrapper.find('[data-test="game-practice-trivia"]').exists()).toBe(shown)
+    expect(wrapper.find('[data-test="game-practice-geo"]').exists()).toBe(shown)
     expect(wrapper.find('[data-test="game-practice-logic"]').exists()).toBe(false)
   })
 })

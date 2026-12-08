@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from django.db.models import Count, Max, Prefetch, QuerySet
 from django.utils import timezone
 
+from apps.common.time import today_in_romania
 from apps.puzzles.models import DailyPuzzle, Game
 from apps.results.models import GameResult
 
@@ -25,9 +26,15 @@ def active_regions() -> QuerySet[Region]:
     return Region.objects.filter(is_active=True)
 
 
-def get_active_region(key: str | None = None) -> Region:
-    """The region with this key, or the default region when no key is given."""
-    regions = active_regions()
+def daily_regions() -> QuerySet[Region]:
+    """The active regions with daily games, the default one first."""
+    return active_regions().filter(has_daily_game=True)
+
+
+def get_active_region(key: str | None = None, *, daily: bool = False) -> Region:
+    """The region with this key, or the default region when no key is given. With ``daily``,
+    only a region with daily games."""
+    regions = daily_regions() if daily else active_regions()
     region = regions.filter(key=key).first() if key else regions.filter(is_default=True).first()
     if region is None:
         raise UnknownRegionError()
@@ -68,16 +75,26 @@ def active_location_count(region: Region) -> int:
     return Location.objects.filter(region=region, is_active=True).count()
 
 
-def pick_locations(region: Region, rng: random.Random, count: int = rules.ROUNDS) -> list[Location]:
-    """A day's worth of locations: least used first, at least ``min_spacing_m`` apart.
+def pick_locations(
+    region: Region,
+    rng: random.Random,
+    count: int = rules.ROUNDS,
+    *,
+    exclude: Iterable[int] = (),
+    least_used_first: bool = True,
+) -> list[Location]:
+    """A game's worth of locations, at least ``min_spacing_m`` apart: for a day, least used
+    first; for practice (``least_used_first=False``), in random order.
 
-    Only usable locations (see ``usable_locations``). Fewer than ``count`` only if the bank is
-    too small, too clustered or not rechecked recently.
+    Only usable locations (see ``usable_locations``), leaving out the ids in ``exclude``. Fewer
+    than ``count`` only if the bank is too small, too clustered or not rechecked recently.
     """
-    candidates = list(usable_locations(region).annotate(uses=Count("entries", distinct=True)))
+    usable = usable_locations(region).exclude(pk__in=list(exclude))
+    candidates = list(usable.annotate(uses=Count("entries", distinct=True)))
     # Random order within each usage count, so equally used locations are picked fairly.
     rng.shuffle(candidates)
-    candidates.sort(key=lambda location: location.uses)
+    if least_used_first:
+        candidates.sort(key=lambda location: location.uses)
     picked: list[Location] = []
     for location in candidates:
         if rules.is_spaced([*(p.point for p in picked), location.point], region.min_spacing_m):
@@ -98,3 +115,23 @@ def locations_on_days(days: Iterable[date]) -> QuerySet[Location]:
         entries__puzzle__daily_puzzle__game=Game.GEO,
         entries__puzzle__daily_puzzle__date__in=list(days),
     ).distinct()
+
+
+def upcoming_location_ids() -> set[int]:
+    """The locations of the daily games from today on, which practice must not give away.
+
+    Only games of regions with daily games count: the others can't be played as a day.
+    """
+    return set(
+        Location.objects.filter(
+            entries__puzzle__daily_puzzle__game=Game.GEO,
+            entries__puzzle__daily_puzzle__date__gte=today_in_romania(),
+            entries__puzzle__region__has_daily_game=True,
+        ).values_list("pk", flat=True)
+    )
+
+
+def locations_in_order(ids: list[int]) -> list[Location]:
+    """These locations, in this order."""
+    by_id = Location.objects.in_bulk(ids)
+    return [by_id[pk] for pk in ids]

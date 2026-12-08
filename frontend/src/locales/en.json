@@ -154,6 +154,15 @@
     "panorama": "The round's Street View image",
     "placePin": "Tap the map where you think this place is.",
     "points": "{score} points",
+    "practice": {
+      "chooseRegion": "Choose a region",
+      "lost": "Try again!",
+      "newGame": "New game",
+      "playAgain": "Play again",
+      "region": "Region",
+      "title": "GeoGuesser · Practice",
+      "tooFew": "This region doesn't have enough places yet. Pick another one."
+    },
     "regionLocked": "You already started today's game in {region}. You can finish it there.",
     "result": {
       "lost": "Try again tomorrow!",
