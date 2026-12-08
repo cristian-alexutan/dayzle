@@ -2,7 +2,13 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { guestResponse, jsonResponse, makeStreaks } from '@/tests/streaks'
+import {
+  guestResponse,
+  jsonResponse,
+  makeGameStats,
+  makeStreaks,
+  statsFetch,
+} from '@/tests/streaks'
 import { mountWithPlugins } from '@/tests/utils'
 
 import HomeView from './HomeView.vue'
@@ -78,7 +84,12 @@ describe('HomeView', () => {
   })
 
   it("shows a signed-in player's daily streak and each game's streak", async () => {
-    fetchMock.mockImplementation(async () => jsonResponse(200, makeStreaks()))
+    fetchMock.mockImplementation(
+      statsFetch({
+        streaks: () => jsonResponse(200, makeStreaks()),
+        games: () => jsonResponse(200, makeGameStats()),
+      }),
+    )
     const { wrapper, router } = mountHome()
     await router.isReady()
     await flushPromises()
@@ -97,5 +108,39 @@ describe('HomeView', () => {
     expect(wrapper.find('[data-test="sign-in-prompt"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="platform-streak"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="game-streak-word"]').exists()).toBe(false)
+  })
+
+  it("opens a panel with the game's stats from its card", async () => {
+    fetchMock.mockImplementation(
+      statsFetch({
+        streaks: () => jsonResponse(200, makeStreaks()),
+        games: () => jsonResponse(200, makeGameStats()),
+      }),
+    )
+    const { wrapper, router } = mountHome()
+    await router.isReady()
+    await flushPromises()
+    expect(wrapper.find('[data-test="game-stats-word"]').exists()).toBe(false)
+
+    const toggle = wrapper.find('[data-test="game-stats-toggle-word"]')
+    await toggle.trigger('click')
+
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find('[data-test="game-stats-word"]').text()).toContain('75%')
+    expect(wrapper.find('[data-test="game-stats-logic"]').exists()).toBe(false)
+  })
+
+  it("asks a guest to sign in to see a game's stats", async () => {
+    const { wrapper, router } = mountHome()
+    await router.isReady()
+    await flushPromises()
+
+    await wrapper.find('[data-test="game-stats-toggle-math"]').trigger('click')
+
+    const card = wrapper.find('[data-test="game-card-math"]')
+    expect(card.find('[data-test="sign-in-prompt"]').text()).toBe(
+      'Conectează-te ca să-ți vezi statisticile',
+    )
+    expect(card.find('[data-test="game-stats-math"]').exists()).toBe(false)
   })
 })

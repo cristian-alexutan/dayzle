@@ -1,4 +1,7 @@
-<!-- ProfileView: the player's streaks: the daily streak and one per game, current and best. -->
+<!--
+  ProfileView: the player's streaks (the daily streak and one per game, current and best) and
+  the stats of all five games. Guests are asked to sign in instead of each.
+-->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -10,13 +13,16 @@ import GameShell from '@/shared/components/GameShell.vue'
 import SignInPrompt from '@/shared/components/SignInPrompt.vue'
 import StreakBadge from '@/shared/components/StreakBadge.vue'
 
-import { useStreaksQuery } from '../api/queries'
+import { useGameStatsQuery, useStreaksQuery } from '../api/queries'
+import GameStatsList from '../components/GameStatsList.vue'
 import { GAME_KEYS } from '../types'
 
 const { t } = useI18n()
 
 const query = useStreaksQuery()
 const streaks = computed(() => query.data.value)
+const statsQuery = useGameStatsQuery()
+const stats = computed(() => statsQuery.data.value)
 </script>
 
 <template>
@@ -57,10 +63,56 @@ const streaks = computed(() => query.data.value)
         </table>
       </template>
     </AppCard>
+
+    <section class="profile-stats" :aria-label="t('stats.title')">
+      <h2 class="profile-stats__title">{{ t('stats.title') }}</h2>
+      <AppSpinner v-if="statsQuery.isPending.value" :aria-label="t('stats.loading')" />
+      <ErrorState
+        v-else-if="statsQuery.isError.value"
+        :message="t('stats.error')"
+        retryable
+        @retry="statsQuery.refetch()"
+      />
+      <SignInPrompt v-else-if="stats === null" :message="t('stats.signIn')" />
+      <div v-else-if="stats" class="profile-stats__grid" data-test="profile-stats">
+        <AppCard v-for="game in GAME_KEYS" :key="game" class="profile-stats__card">
+          <template #title>{{ t(`home.games.${game}.title`) }}</template>
+          <template #content>
+            <GameStatsList :game="game" :stats="stats" />
+          </template>
+        </AppCard>
+      </div>
+    </section>
   </GameShell>
 </template>
 
 <style scoped>
+.profile-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+.profile-stats__title {
+  align-self: flex-start;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.profile-stats__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  width: 100%;
+}
+
+.profile-stats__card {
+  border: 1px solid var(--dz-border);
+}
+
 .profile-streaks {
   width: 100%;
   border: 1px solid var(--dz-border);

@@ -1,5 +1,6 @@
-// The signed-in player's streaks. Several features show them (the home page, the profile and
-// every game's result), so the request and its cache live here, next to the HTTP client.
+// The signed-in player's streaks and game stats. Several features show them (the home page,
+// the profile and every game's result), so the requests and their cache live here, next to
+// the HTTP client.
 import { useQuery } from '@tanstack/vue-query'
 
 import type { components } from './generated/schema'
@@ -10,16 +11,27 @@ export type Streaks = components['schemas']['Streaks']
 /** A game's key, as the backend names it. */
 export type GameKey = keyof Streaks['games']
 
-export const streaksKey = ['stats', 'streaks'] as const
+export type GameStats = components['schemas']['GameStats']
 
-/** Only signed-in players have streaks: a guest's 403 means "no streaks", not an error. */
-export async function fetchStreaks(): Promise<Streaks | null> {
+export const streaksKey = ['stats', 'streaks'] as const
+export const gameStatsKey = ['stats', 'games'] as const
+
+/** Only signed-in players have streaks and stats: a guest's 403 means "none", not an error. */
+async function getSignedIn<T>(path: string): Promise<T | null> {
   try {
-    return await http.get<Streaks>('/stats/streaks/')
+    return await http.get<T>(path)
   } catch (error) {
     if (error instanceof ApiError && error.status === 403) return null
     throw error
   }
+}
+
+export function fetchStreaks(): Promise<Streaks | null> {
+  return getSignedIn<Streaks>('/stats/streaks/')
+}
+
+export function fetchGameStats(): Promise<GameStats | null> {
+  return getSignedIn<GameStats>('/stats/games/')
 }
 
 /**
@@ -29,4 +41,9 @@ export async function fetchStreaks(): Promise<Streaks | null> {
  */
 export function useStreaksQuery() {
   return useQuery({ queryKey: streaksKey, queryFn: fetchStreaks })
+}
+
+/** The player's stats for all five games: `null` for a guest. Loaded like the streaks. */
+export function useGameStatsQuery() {
+  return useQuery({ queryKey: gameStatsKey, queryFn: fetchGameStats })
 }

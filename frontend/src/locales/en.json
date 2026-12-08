@@ -243,6 +243,26 @@
     "streaks": "Streaks",
     "title": "Profile"
   },
+  "stats": {
+    "avgAttempts": "Avg attempts",
+    "avgScore": "Average score",
+    "avgScoreOutOf5": "Avg score",
+    "avgSolveTime": "Avg solve time",
+    "avgTotal": "Avg total score",
+    "bestSolveTime": "Best solve time",
+    "bestTotal": "Best total",
+    "error": "Your stats couldn't be loaded.",
+    "exactSolves": "Exact solves",
+    "hide": "Hide stats",
+    "loading": "Loading your stats",
+    "none": "—",
+    "perfectQuizzes": "Perfect quizzes",
+    "played": "Games played",
+    "show": "Stats",
+    "signIn": "Sign in to see your stats",
+    "title": "Stats",
+    "winRate": "Win rate"
+  },
   "trivia": {
     "categories": {
       "culture": "Culture",

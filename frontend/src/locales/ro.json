@@ -243,6 +243,26 @@
     "streaks": "Serii",
     "title": "Profil"
   },
+  "stats": {
+    "avgAttempts": "Încercări în medie",
+    "avgScore": "Scor mediu",
+    "avgScoreOutOf5": "Scor mediu",
+    "avgSolveTime": "Timp mediu",
+    "avgTotal": "Scor total mediu",
+    "bestSolveTime": "Cel mai bun timp",
+    "bestTotal": "Cel mai bun total",
+    "error": "Statisticile nu au putut fi încărcate.",
+    "exactSolves": "Rezolvări exacte",
+    "hide": "Ascunde statisticile",
+    "loading": "Se încarcă statisticile",
+    "none": "—",
+    "perfectQuizzes": "Chestionare perfecte",
+    "played": "Jocuri jucate",
+    "show": "Statistici",
+    "signIn": "Conectează-te ca să-ți vezi statisticile",
+    "title": "Statistici",
+    "winRate": "Rată de câștig"
+  },
   "trivia": {
     "categories": {
       "culture": "Cultură",

@@ -1,5 +1,5 @@
-// Streak responses for tests of the screens that show streaks.
-import type { Streaks } from '@/api/stats'
+// Streak and stats responses for tests of the screens that show them.
+import type { GameStats, Streaks } from '@/api/stats'
 
 const zero = { current: 0, best: 0 }
 
@@ -10,6 +10,24 @@ export function makeStreaks(overrides: Partial<Streaks> = {}): Streaks {
     games: { word: { current: 3, best: 5 }, logic: zero, math: zero, trivia: zero, geo: zero },
     ...overrides,
   }
+}
+
+/** The stats of a signed-in player who played some Word, Logic and Trivia, no Math or Geo. */
+export function makeGameStats(overrides: Partial<GameStats> = {}): GameStats {
+  return {
+    word: { played: 4, win_rate: 75, avg_attempts: 3.7 },
+    logic: { played: 2, avg_solve_ms: 95_000, best_solve_ms: 61_000 },
+    math: { played: 0, avg_score: null, exact_solves: 0 },
+    trivia: { played: 3, avg_score: 3.5, perfect_quizzes: 1 },
+    geo: { played: 0, avg_score: null, best_score: null },
+    ...overrides,
+  }
+}
+
+/** A fetch mock: each request to the streaks or stats endpoint gets a new response. */
+export function statsFetch(responses: { streaks: () => Response; games: () => Response }) {
+  return async (url: string) =>
+    url.includes('/stats/games/') ? responses.games() : responses.streaks()
 }
 
 export function jsonResponse(status: number, body: unknown) {

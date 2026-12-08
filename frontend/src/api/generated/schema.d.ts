@@ -489,6 +489,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stats/games/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The signed-in user's stats for all five games (403 for guests: no stats). */
+        get: operations["v1_stats_games_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stats/streaks/": {
         parameters: {
             query?: never;
@@ -576,6 +593,18 @@ export interface components {
          * @enum {string}
          */
         DifficultyEnum: "easy" | "medium" | "hard";
+        /**
+         * @description The signed-in user's stats per game, over daily and archive games.
+         *
+         *     Averages and bests are null until there is something to average.
+         */
+        GameStats: {
+            word: components["schemas"]["WordStats"];
+            logic: components["schemas"]["LogicStats"];
+            math: components["schemas"]["MathStats"];
+            trivia: components["schemas"]["TriviaStats"];
+            geo: components["schemas"]["GeoStats"];
+        };
         /** @description One streak per game: days in a row that game was finished on its own puzzle day. */
         GameStreaks: {
             word: components["schemas"]["Streak"];
@@ -615,6 +644,17 @@ export interface components {
             lat: number;
             /** Format: double */
             lng: number;
+        };
+        GeoStats: {
+            /** @description Games finished, given-up ones included. */
+            played: number;
+            /**
+             * Format: double
+             * @description Average total score.
+             */
+            avg_score: number | null;
+            /** @description Best total score. */
+            best_score: number | null;
         };
         GoogleLoginInput: {
             credential: string;
@@ -670,6 +710,14 @@ export interface components {
             readonly elapsed_ms: number;
             readonly solution: number[][] | null;
         };
+        LogicStats: {
+            /** @description Games finished, given-up ones included. */
+            played: number;
+            /** @description Average solve time in ms; given-up games have none. */
+            avg_solve_ms: number | null;
+            /** @description Fastest solve in ms. */
+            best_solve_ms: number | null;
+        };
         /**
          * @description The player's board. Results and the puzzle's secrets stay null until the game ends.
          *
@@ -698,6 +746,17 @@ export interface components {
             /** @description How many hints the player took; each costs ``hint_penalty`` points at the end. */
             readonly hints: number;
             readonly hint_penalty: number;
+        };
+        MathStats: {
+            /** @description Games finished, given-up ones included. */
+            played: number;
+            /**
+             * Format: double
+             * @description Average score; a given-up game scores 0.
+             */
+            avg_score: number | null;
+            /** @description Games that reached the target exactly. */
+            exact_solves: number;
         };
         /** @description A round the player didn't guess because they gave up, with its real location. */
         MissedRound: {
@@ -814,6 +873,17 @@ export interface components {
             readonly duration_ms: number | null;
             readonly solution: components["schemas"]["CorrectChoice"][] | null;
         };
+        TriviaStats: {
+            /** @description Quizzes finished, given-up ones included. */
+            played: number;
+            /**
+             * Format: double
+             * @description Average score out of 5.
+             */
+            avg_score: number | null;
+            /** @description Quizzes with all 5 answers right. */
+            perfect_quizzes: number;
+        };
         UserProfile: {
             readonly id: number;
             /**
@@ -855,6 +925,17 @@ export interface components {
             readonly solved: boolean | null;
             readonly score: number | null;
             readonly duration_ms: number | null;
+        };
+        WordStats: {
+            /** @description Games finished, given-up ones included. */
+            played: number;
+            /** @description Percent of games won, 0 to 100; given-up games are losses. */
+            win_rate: number | null;
+            /**
+             * Format: double
+             * @description Average guesses of the games won.
+             */
+            avg_attempts: number | null;
         };
     };
     responses: never;
@@ -1481,6 +1562,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    v1_stats_games_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameStats"];
+                };
             };
         };
     };

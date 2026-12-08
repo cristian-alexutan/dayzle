@@ -1,12 +1,14 @@
 <!--
   HomeView: Landing page displaying cards for the five daily puzzle games, with the player's
-  daily streak and each game's streak (guests are asked to sign in instead).
+  daily streak, each game's streak and a panel with each game's stats (guests are asked to
+  sign in instead).
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useStreaksQuery } from '@/api/stats'
+import { GameStatsPanel } from '@/features/stats'
 import AppCard from '@/shared/components/AppCard.vue'
 import SignInPrompt from '@/shared/components/SignInPrompt.vue'
 import StreakBadge from '@/shared/components/StreakBadge.vue'
@@ -72,6 +74,7 @@ const streaks = computed(() => streaksQuery.data.value)
           <p class="game-card__description" :data-test="`game-description-${game.key}`">
             {{ t(`home.games.${game.key}.description`) }}
           </p>
+          <GameStatsPanel :game="game.key" />
         </template>
 
         <template #footer>
