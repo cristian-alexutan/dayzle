@@ -472,6 +472,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leaderboards/{game}/{day}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description A game's leaderboard for today (``today`` or today's date): signed-in players only, open
+         *     to everyone, guests included.
+         *
+         *     It starts empty every day with the new puzzle. 404 ``unknown_game`` for a game that doesn't
+         *     exist, 403 ``archive_unavailable`` for any other day.
+         */
+        get: operations["v1_leaderboards_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/{game}/{day}/heartbeat/": {
         parameters: {
             query?: never;
@@ -560,6 +583,15 @@ export interface components {
          */
         DifficultyEnum: "easy" | "medium" | "hard";
         /**
+         * @description * `word` - Word
+         *     * `logic` - Logic
+         *     * `math` - Math
+         *     * `trivia` - Trivia
+         *     * `geo` - GeoGuesser
+         * @enum {string}
+         */
+        GameEnum: "word" | "logic" | "math" | "trivia" | "geo";
+        /**
          * @description The player's game. Only the current round's panorama is sent, never its coordinates.
          *
          *     A location's coordinates appear only in ``results``, after its round is guessed, or in
@@ -619,6 +651,34 @@ export interface components {
             pair: number[] | null;
             restart: components["schemas"]["Step"] | null;
             game: components["schemas"]["MathGame"];
+        };
+        Leaderboard: {
+            game: components["schemas"]["GameEnum"];
+            /** Format: date */
+            date: string;
+            /** @description Whether the viewer is signed in, so on the board once they finish the game. */
+            readonly signed_in: boolean;
+            /** @description Players ranked, including those past the top. */
+            total: number;
+            entries: components["schemas"]["LeaderboardRow"][];
+            /** @description The viewer's own row, also when it's below the top. Null for guests and for players who haven't finished today's game. */
+            me: components["schemas"]["LeaderboardRow"] | null;
+        };
+        /** @description One ranked player. Player ids are never sent: ``is_me`` marks the viewer's row. */
+        LeaderboardRow: {
+            rank: number;
+            name: string;
+            solved: boolean;
+            /**
+             * Format: double
+             * @description The score as the game's result screen shows it: Trivia's can be a half, e.g. 3.5.
+             */
+            readonly score: number;
+            /** @description Null for a given-up Logic game, which has no solve time. */
+            duration_ms: number | null;
+            /** @description The player gave up: ranked below finished games with the same score. */
+            given_up: boolean;
+            readonly is_me: boolean;
         };
         /**
          * @description The player's board. ``solved``, ``score`` and ``duration_ms`` stay null until the game
@@ -1423,6 +1483,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WordGame"];
+                };
+            };
+        };
+    };
+    v1_leaderboards_retrieve: {
+        parameters: {
+            query?: {
+                /** @description How many of the top players to return. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                day: string;
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Leaderboard"];
                 };
             };
         };

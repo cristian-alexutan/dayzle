@@ -31,7 +31,8 @@
       "title": "How to play"
     },
     "retry": "Try again",
-    "time": "Time"
+    "time": "Time",
+    "seeLeaderboard": "See the leaderboard"
   },
   "geo": {
     "backToPanorama": "Back to the image",
@@ -89,7 +90,8 @@
       "auto": "Theme: automatic",
       "dark": "Theme: dark",
       "light": "Theme: light"
-    }
+    },
+    "leaderboards": "Leaderboards"
   },
   "home": {
     "games": {
@@ -117,6 +119,29 @@
     "play": "Play",
     "subtitle": "Five fresh daily puzzles every day. Pick a game and start playing!",
     "title": "Today's games"
+  },
+  "leaderboards": {
+    "title": "Leaderboards",
+    "gaveUp": "gave up",
+    "games": "Games",
+    "scope": "Leaderboard",
+    "scopes": {
+      "global": "Global",
+      "friends": "Friends"
+    },
+    "today": "Today's game. It resets with tomorrow's puzzle.",
+    "rank": "#",
+    "player": "Player",
+    "result": "Result",
+    "you": "(you)",
+    "points": "{points} point | {points} points",
+    "empty": "Nobody has finished today's game yet.",
+    "guestNote": "Sign in to appear on the leaderboard.",
+    "friendsSignIn": "Sign in to see how you rank against your friends.",
+    "friendsSoon": "The friends leaderboard is coming soon.",
+    "errors": {
+      "generic": "The leaderboard couldn't be loaded."
+    }
   },
   "logic": {
     "board": "Game grid",

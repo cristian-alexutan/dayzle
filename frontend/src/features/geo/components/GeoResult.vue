@@ -24,7 +24,7 @@ const title = computed(() => {
 <template>
   <section class="geo-result" data-test="result">
     <h2 class="geo-result__title">{{ title }}</h2>
-    <ResultCard :result="result" :duration-ms="game.duration_ms" />
+    <ResultCard game="geo" :result="result" :duration-ms="game.duration_ms" />
     <GeoMap
       :bounds="game.region.bounds"
       :results="game.results"
