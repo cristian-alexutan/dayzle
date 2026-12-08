@@ -320,6 +320,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/logic/practice/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The subscriber's current practice board (subscribers and admins only). */
+        get: operations["v1_games_logic_practice_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/logic/practice/cell/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_games_logic_practice_cell_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/logic/practice/clear/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_games_logic_practice_clear_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/logic/practice/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description End the practice as failed, with no solve time; the board shows the solution. */
+        post: operations["v1_games_logic_practice_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/logic/practice/hint/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_games_logic_practice_hint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/logic/practice/new/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Start a practice on a newly generated grid of the chosen size, finished or not. */
+        post: operations["v1_games_logic_practice_new_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/math/{day}/": {
         parameters: {
             query?: never;
@@ -861,6 +960,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/{game}/practice/heartbeat/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Count the subscriber as active in their current practice of the game, every 15 s while
+         *     it's visible (404 ``not_started`` without one, 409 once it's finished).
+         */
+        post: operations["v1_results_practice_heartbeat_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stats/badges/": {
         parameters: {
             query?: never;
@@ -1159,16 +1278,29 @@ export interface components {
             given_up: boolean;
             readonly is_me: boolean;
         };
-        /**
-         * @description The player's board. ``solved``, ``score`` and ``duration_ms`` stay null until the game
-         *     ends. ``elapsed_ms`` is only for display. The solution is sent only once the game is
-         *     finished (``solution``, the sun of every row); before that, only the cells the player paid
-         *     for: ``hints``, each costing ``hint_penalty`` points. ``given_up``: the player gave up.
-         */
+        /** @description The player's daily board. */
         LogicGame: {
+            readonly status: components["schemas"]["StatusB80Enum"];
+            given_up: boolean;
+            size: number;
+            regions: number[][];
+            readonly suns: number[][];
+            readonly marks: number[][];
+            readonly mistakes: number;
+            readonly hints: number[][];
+            readonly hint_penalty: number;
+            readonly solved: boolean | null;
+            readonly score: number | null;
+            readonly duration_ms: number | null;
+            /** @description Active play time so far, so the on-screen timer continues after a refresh. */
+            readonly elapsed_ms: number;
+            readonly solution: number[][] | null;
             /** Format: date */
             date: string;
-            status: components["schemas"]["StatusB80Enum"];
+        };
+        /** @description The player's practice board: a generated grid, timed like the daily. */
+        LogicPractice: {
+            readonly status: components["schemas"]["StatusB80Enum"];
             given_up: boolean;
             size: number;
             regions: number[][];
@@ -1255,6 +1387,12 @@ export interface components {
             lat: number;
             /** Format: double */
             lng: number;
+        };
+        /** @description Whether a new sun was rejected, the suns it conflicts with, and the updated board. */
+        PracticeCellResult: {
+            rejected: boolean;
+            conflicts: number[][];
+            game: components["schemas"]["LogicPractice"];
         };
         PracticeInput: {
             /** @description The region's key. Defaults to the region of the last practice, or the default region. */
@@ -1809,6 +1947,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LogicGame"];
+                };
+            };
+        };
+    };
+    v1_games_logic_practice_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogicPractice"];
+                };
+            };
+        };
+    };
+    v1_games_logic_practice_cell_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CellInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CellInput"];
+                "multipart/form-data": components["schemas"]["CellInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeCellResult"];
+                };
+            };
+        };
+    };
+    v1_games_logic_practice_clear_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogicPractice"];
+                };
+            };
+        };
+    };
+    v1_games_logic_practice_give_up_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogicPractice"];
+                };
+            };
+        };
+    };
+    v1_games_logic_practice_hint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogicPractice"];
+                };
+            };
+        };
+    };
+    v1_games_logic_practice_new_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PracticeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PracticeInput"];
+                "multipart/form-data": components["schemas"]["PracticeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogicPractice"];
                 };
             };
         };
@@ -2469,6 +2733,26 @@ export interface operations {
             header?: never;
             path: {
                 day: string;
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_results_practice_heartbeat_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
                 game: string;
             };
             cookie?: never;

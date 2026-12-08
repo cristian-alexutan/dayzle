@@ -20,7 +20,12 @@ const GAMES: readonly GameItem[] = [
     icon: 'pi pi-align-left',
     practicePath: '/games/word/practice',
   },
-  { key: 'logic', path: '/games/logic', icon: 'pi pi-sun' },
+  {
+    key: 'logic',
+    path: '/games/logic',
+    icon: 'pi pi-sun',
+    practicePath: '/games/logic/practice',
+  },
   {
     key: 'math',
     path: '/games/math',

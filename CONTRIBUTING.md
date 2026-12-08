@@ -212,7 +212,8 @@ on the shared pieces described in the README (Shared building blocks for games).
    `start_practice` (they take a function that makes the content, and lock per player so two
    requests at once start only one), then `lock_practice_in_progress` inside a transaction
    before `save_practice_progress`, `complete_practice` or `give_up_practice`. Word (a bank)
-   and Math (a generator) are examples.
+   and Math (a generator) are examples. Practice time is counted like a daily's; a timed game
+   (Logic) beats `POST /api/v1/results/<game>/practice/heartbeat/`.
 
 ### Frontend
 
@@ -231,10 +232,10 @@ on the shared pieces described in the README (Shared building blocks for games).
    call `POST /results/<game>/today/heartbeat/` every 15 s. Stop when the page is hidden or the
    game is finished. The timer on screen only displays time; the backend measures it.
 7. **Tests** in `tests/`, mounting components with `mountWithPlugins` from `@/tests/utils`.
-8. **Practice:** the game view with a `practice` prop on `/games/<game>/practice`, no clock, a
-   "play again" button, and `LockedPage` with the practice message when `lockedVariantFor`
-   (`shared/utils/lockedVariant.ts`) says the request was refused. Add `practicePath` to the
-   game's card in `app/views/HomeView.vue`.
+8. **Practice:** the game view with a `practice` prop on `/games/<game>/practice`, no clock (unless
+   the score depends on time, like Logic's), a "play again" button, and `LockedPage` with the
+   practice message when `lockedVariantFor` (`shared/utils/lockedVariant.ts`) says the request was
+   refused. Add `practicePath` to the game's card in `app/views/HomeView.vue`.
 
 ## Dependencies
 

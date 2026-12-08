@@ -260,6 +260,14 @@
     "loading": "Se încarcă jocul",
     "mistakes": "Greșeli",
     "noPuzzle": "Nu există un puzzle pentru astăzi. Revino mâine!",
+    "practice": {
+      "newGrid": "Grilă nouă",
+      "noGrid": "Nu am putut face o grilă acum. Încearcă din nou.",
+      "playAgain": "Joacă din nou",
+      "size": "Mărime",
+      "sizeOption": "{size} × {size}",
+      "title": "Sunspots · Antrenament"
+    },
     "result": {
       "mistakes": "Nicio greșeală | O greșeală | {count} greșeli",
       "see": "Vezi rezultatul",

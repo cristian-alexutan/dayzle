@@ -13,14 +13,8 @@ export interface CellChange {
   content: CellContent
 }
 
-/**
- * The player's game. `solved`, `score` and `duration_ms` are null until it ends. `hints` are the
- * cells where hints showed a sun goes; each costs `hint_penalty` points at the end.
- */
-export type LogicGame = Omit<
-  components['schemas']['LogicGame'],
-  'suns' | 'marks' | 'hints' | 'solution'
-> & {
+/** A board from the API, with its cells typed as `Cell`. */
+type WithCells<Board> = Omit<Board, 'suns' | 'marks' | 'hints' | 'solution'> & {
   suns: Cell[]
   marks: Cell[]
   hints: Cell[]
@@ -28,10 +22,22 @@ export type LogicGame = Omit<
   solution: Cell[] | null
 }
 
+/**
+ * The player's game. `solved`, `score` and `duration_ms` are null until it ends. `hints` are the
+ * cells where hints showed a sun goes; each costs `hint_penalty` points at the end.
+ */
+export type LogicGame = WithCells<components['schemas']['LogicGame']>
+
+/** A subscriber's practice game: a generated grid with no date, timed like the daily. */
+export type LogicPractice = WithCells<components['schemas']['LogicPractice']>
+
+/** A game the view can show: the daily one or a practice. */
+export type LogicBoardGame = LogicGame | LogicPractice
+
 /** The server's answer to a cell change: whether a new sun was rejected, and the new board. */
 export type CellResult = Omit<components['schemas']['CellResult'], 'conflicts' | 'game'> & {
   conflicts: Cell[]
-  game: LogicGame
+  game: LogicBoardGame
 }
 
 /** The day in the URL: `today` or a date such as `2026-11-05`. */

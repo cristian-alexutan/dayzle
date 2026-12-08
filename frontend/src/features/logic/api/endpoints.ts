@@ -1,7 +1,7 @@
 // Thin wrappers over the HTTP client for the Logic feature.
 import { http } from '@/api/http'
 
-import type { CellChange, CellResult, GameDay, LogicGame } from '../types'
+import type { CellChange, CellResult, GameDay, LogicGame, LogicPractice } from '../types'
 
 export function fetchGame(day: GameDay) {
   return http.get<LogicGame>(`/games/logic/${day}/`)
@@ -27,4 +27,33 @@ export function sendGiveUp(day: GameDay) {
 
 export function sendHeartbeat(day: GameDay) {
   return http.post<void>(`/results/logic/${day}/heartbeat/`)
+}
+
+export function fetchPractice() {
+  return http.get<LogicPractice>('/games/logic/practice/')
+}
+
+/** A new practice grid of `size`, or of the last practice's size when undefined. */
+export function startPractice(size?: number) {
+  return http.post<LogicPractice>('/games/logic/practice/new/', size ? { size } : {})
+}
+
+export function setPracticeCell({ cell: [row, col], content }: CellChange) {
+  return http.post<CellResult>('/games/logic/practice/cell/', { row, col, content })
+}
+
+export function clearPractice() {
+  return http.post<LogicPractice>('/games/logic/practice/clear/')
+}
+
+export function sendPracticeHint() {
+  return http.post<LogicPractice>('/games/logic/practice/hint/')
+}
+
+export function sendPracticeGiveUp() {
+  return http.post<LogicPractice>('/games/logic/practice/give-up/')
+}
+
+export function sendPracticeHeartbeat() {
+  return http.post<void>('/results/logic/practice/heartbeat/')
 }

@@ -236,11 +236,12 @@ The first demo only needs the five games playable. Decisions for the MVP:
   submit.
 - **Practice for subscribers.** A signed-in user subscribes or cancels on their profile page, and
   an admin can tick `is_subscriber` on a user in Django admin (no payments yet). Subscribers and
-  admins can practice a game as often as they like (`/games/<game>/practice`; Word, Math, Trivia
-  and Geo so far) with a random puzzle that is never a daily one from today on (Math generates a
-  fresh one, of a random difficulty; a Trivia practice uses no question of today's or a coming
-  day's quiz; Geo is played in a region the player picks: Romania, the default, or one of seven
-  cities). Practice is kept in `PracticeGame`, apart from `GameResult`, so it never uses up or
+  admins can practice a game as often as they like (`/games/<game>/practice`, for all five games)
+  with a random puzzle that is never a daily one from today on (Math generates a fresh one, of a
+  random difficulty; a Trivia practice uses no question of today's or a coming day's quiz; Geo is
+  played in a region the player picks: Romania, the default, or one of seven cities; Sunspots
+  generates a grid with one solution, 5 × 5 to 8 × 8 as the player picks, timed and scored like
+  the daily). Practice is kept in `PracticeGame`, apart from `GameResult`, so it never uses up or
   blocks the daily game and never counts for leaderboards, stats or streaks.
 - **UI library: PrimeVue** (Aura theme).
 
