@@ -301,6 +301,59 @@ describe('WordGameView', () => {
     wrapper.unmount()
   })
 
+  it('gives up after the confirmation and shows the word in the result', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame({ guesses: [tunel] })))
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        200,
+        makeGame({
+          status: 'completed',
+          given_up: true,
+          guesses: [tunel],
+          answer: 'carte',
+          solved: false,
+          score: 0,
+          duration_ms: 40_000,
+        }),
+      ),
+    )
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    document.body.querySelector<HTMLElement>('[data-test="give-up-confirm"]')!.click()
+    await flushPromises()
+    vi.advanceTimersByTime(0)
+    await flushPromises()
+
+    const [url, init] = fetchMock.mock.calls[1]!
+    expect(url).toBe('/api/v1/games/word/today/give-up/')
+    expect(init.method).toBe('POST')
+    expect(wrapper.find('[data-test="give-up"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="enter"]').exists()).toBe(false)
+    const dialog = document.body.querySelector('[role="dialog"]')!.textContent
+    expect(dialog).toContain('Ai renunțat')
+    expect(dialog).toContain('carte')
+    wrapper.unmount()
+  })
+
+  it('ignores typing and stops the clock while the give-up question is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    typeWord('tunel')
+    vi.advanceTimersByTime(30_000)
+    await flushPromises()
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(wrapper.findAll('[data-test="tile"]')[0]!.text()).toBe('')
+    wrapper.unmount()
+  })
+
   it('opens the rules from the info button, also once the game is finished', async () => {
     const wrapper = await mountView(
       jsonResponse(200, makeGame({ status: 'completed', answer: 'carte' })),

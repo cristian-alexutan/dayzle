@@ -20,6 +20,7 @@
       "cancel": "Keep playing",
       "confirm": "Give up",
       "label": "Give up",
+      "result": "You gave up",
       "text": "The game ends here and you see the solution. You can't play it again today.",
       "title": "Give up?"
     },
