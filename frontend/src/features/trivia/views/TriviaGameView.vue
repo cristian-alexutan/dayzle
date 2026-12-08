@@ -9,6 +9,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 
 import {
   errorCode,
@@ -22,7 +23,7 @@ import TriviaProgress from '../components/TriviaProgress.vue'
 import TriviaResult from '../components/TriviaResult.vue'
 import { useQuizProgress } from '../composables/useQuizProgress'
 
-const DAY = 'today'
+const DAY = useGameDay()
 const NOTICE_MS = 3000
 /**
  * Errors after which the server knows better than this page: reload the quiz from it. `invalid`

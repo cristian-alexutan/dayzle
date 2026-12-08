@@ -7,4 +7,10 @@ export const geoRoutes: RouteRecordRaw[] = [
     name: 'geo',
     component: () => import('./views/GeoGameView.vue'),
   },
+  {
+    // A past puzzle from the archive, e.g. /games/geo/archive/2026-11-07.
+    path: '/games/geo/archive/:day(\\d{4}-\\d{2}-\\d{2})',
+    name: 'geo-archive',
+    component: () => import('./views/GeoGameView.vue'),
+  },
 ]

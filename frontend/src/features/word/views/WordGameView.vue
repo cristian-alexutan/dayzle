@@ -9,6 +9,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 import HowToPlay from '@/shared/components/HowToPlay.vue'
 
 import {
@@ -25,7 +26,7 @@ import WordTile from '../components/WordTile.vue'
 import { useGuessInput } from '../composables/useGuessInput'
 import { useKeyboardState } from '../composables/useKeyboardState'
 
-const DAY = 'today'
+const DAY = useGameDay()
 const REJECTION_MS = 2000
 const NOTICE_MS = 3000
 const SHAKE_MS = 400

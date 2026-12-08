@@ -13,6 +13,7 @@ import {
   type SessionReader,
   type SessionState,
 } from '@/features/auth'
+import { archiveRoutes } from '@/features/archive'
 import { geoRoutes } from '@/features/geo'
 import { logicRoutes } from '@/features/logic'
 import { mathRoutes } from '@/features/math'
@@ -33,6 +34,7 @@ export const appRoutes: RouteRecordRaw[] = [
     component: () => import('../views/ProfileView.vue'),
   },
   ...authRoutes,
+  ...archiveRoutes,
   ...wordRoutes,
   ...mathRoutes,
   ...logicRoutes,

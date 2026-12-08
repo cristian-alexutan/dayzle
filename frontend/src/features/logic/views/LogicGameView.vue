@@ -9,6 +9,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 import { useTimer } from '@/shared/composables/useTimer'
 
 import {
@@ -27,7 +28,7 @@ import { sameCell } from '../board'
 import { useBoardState } from '../composables/useBoardState'
 import { useConflicts } from '../composables/useConflicts'
 
-const DAY = 'today'
+const DAY = useGameDay()
 const ERROR_MS = 2500
 const NOTICE_MS = 3000
 /** A moment to see the last sun on the board before the result opens. */

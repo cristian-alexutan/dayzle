@@ -9,6 +9,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 import { formatGameDay } from '@/shared/utils/formatGameDay'
 
 import {
@@ -31,7 +32,7 @@ import { useEasterEggs } from '../composables/useEasterEggs'
 import { closestSoFar, useMathBoard } from '../composables/useMathBoard'
 import { OPERATOR_SYMBOLS, type StepInput } from '../types'
 
-const DAY = 'today'
+const DAY = useGameDay()
 const SHAKE_MS = 400
 
 const { t, locale } = useI18n()

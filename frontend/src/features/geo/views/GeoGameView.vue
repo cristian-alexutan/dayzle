@@ -9,6 +9,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 
 import {
   errorCode,
@@ -27,7 +28,7 @@ import { useDistanceFormat } from '../composables/useDistanceFormat'
 import { usePinPlacement } from '../composables/usePinPlacement'
 import type { RegionKey, RoundResult } from '../types'
 
-const DAY = 'today'
+const DAY = useGameDay()
 /** Errors that mean the saved game moved on (another tab, a double click): reload it. */
 const STALE_CODES = new Set(['already_answered', 'already_played', 'region_locked', 'invalid'])
 /** A guess closer than this to the real spot is celebrated with confetti. */

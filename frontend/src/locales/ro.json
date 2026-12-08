@@ -1,4 +1,23 @@
 {
+  "archive": {
+    "title": "Arhivă",
+    "subtitle": "Joacă puzzle-urile pe care le-ai ratat. Fiecare se poate juca o singură dată.",
+    "signIn": "Autentifică-te ca să vezi arhiva",
+    "filter": "Filtrează după joc",
+    "all": "Toate jocurile",
+    "loading": "Se încarcă arhiva",
+    "empty": "Încă nu există puzzle-uri din zilele trecute.",
+    "play": "Joacă",
+    "continue": "Continuă",
+    "errors": {
+      "generic": "Arhiva nu a putut fi încărcată."
+    },
+    "status": {
+      "not_played": "Nejucat",
+      "in_progress": "În desfășurare",
+      "completed": "Jucat"
+    }
+  },
   "auth": {
     "backHome": "Înapoi la jocuri",
     "continueAsGuest": "Continuă ca vizitator",
@@ -81,6 +100,7 @@
     "title": "GeoGuesser"
   },
   "header": {
+    "archive": "Arhivă",
     "home": "Acasă",
     "language": "Limbă",
     "login": "Autentificare",
@@ -93,6 +113,7 @@
     }
   },
   "home": {
+    "archive": "Arhivă",
     "games": {
       "geo": {
         "description": "Recunoaște 5 locuri din România după fotografie și plasează pinul cât mai aproape.",
