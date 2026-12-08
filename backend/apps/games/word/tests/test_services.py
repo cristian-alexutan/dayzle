@@ -183,3 +183,29 @@ def test_no_hint_after_the_game_is_finished(today):
 
     with pytest.raises(AlreadyPlayedError):
         services.hint(guest_id, today)
+
+
+def test_giving_up_fails_the_game_with_score_zero(today):
+    guest_id = uuid.uuid4()
+    services.guess(guest_id, today, "tunel")
+
+    game = services.give_up(guest_id, today)
+
+    assert game.result.status == GameResult.Status.COMPLETED
+    assert game.result.given_up is True
+    assert game.result.solved is False
+    assert game.result.score == 0
+    assert game.result.duration_ms is not None
+    assert len(game.result.details["guesses"]) == 1
+
+
+def test_a_given_up_game_cannot_be_played_again(today):
+    guest_id = uuid.uuid4()
+    services.give_up(guest_id, today)
+
+    with pytest.raises(AlreadyPlayedError):
+        services.guess(guest_id, today, "carte")
+    with pytest.raises(AlreadyPlayedError):
+        services.hint(guest_id, today)
+    with pytest.raises(AlreadyPlayedError):
+        services.give_up(guest_id, today)

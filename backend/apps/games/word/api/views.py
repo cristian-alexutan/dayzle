@@ -37,3 +37,11 @@ def hint(request: Request, day: date) -> Response:
     """Reveal a letter of the word not discovered yet (409 ``nothing_to_hint`` if none is left)."""
     word_game = services.hint(get_guest_id(request), day)
     return Response(WordGameSerializer(word_game).data)
+
+
+@extend_schema(request=None, responses=WordGameSerializer)
+@api_view(["POST"])
+def give_up(request: Request, day: date) -> Response:
+    """End the game as failed; the board comes back with the word (409 if already finished)."""
+    word_game = services.give_up(get_guest_id(request), day)
+    return Response(WordGameSerializer(word_game).data)
