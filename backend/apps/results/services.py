@@ -14,6 +14,7 @@ from apps.puzzles.selectors import get_playable_puzzle
 from .exceptions import AlreadyPlayedError, NotStartedError
 from .models import GameResult
 from .selectors import get_result
+from .signals import game_finished
 
 # Only active time counts towards a result's duration. While a game is visible, the frontend
 # sends a heartbeat every 15 seconds; a longer gap between two activities means the player left
@@ -99,6 +100,7 @@ def complete(
     """Finish the game. The duration is the active play time measured on the server."""
     locked = _finish(result, solved=solved, score=score, details=details)
     locked.save()
+    game_finished.send(sender=GameResult, result=locked)
     return locked
 
 
@@ -122,4 +124,5 @@ def give_up(
     if not record_duration:
         locked.duration_ms = None
     locked.save()
+    game_finished.send(sender=GameResult, result=locked)
     return locked
