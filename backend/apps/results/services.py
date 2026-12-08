@@ -1,5 +1,6 @@
 """Write operations and business rules for the results app."""
 
+import logging
 import uuid
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -14,6 +15,9 @@ from apps.puzzles.selectors import get_playable_puzzle
 from .exceptions import AlreadyPlayedError, NotStartedError
 from .models import GameResult
 from .selectors import get_result
+from .signals import game_completed
+
+logger = logging.getLogger(__name__)
 
 # Only active time counts towards a result's duration. While a game is visible, the frontend
 # sends a heartbeat every 15 seconds; a longer gap between two activities means the player left
@@ -92,4 +96,12 @@ def complete(
     if details is not None:
         locked.details = details
     locked.save()
+    transaction.on_commit(lambda: _announce_completed(locked))
     return locked
+
+
+def _announce_completed(result: GameResult) -> None:
+    """Tell the other apps the game is finished, once the result is safely saved."""
+    for receiver, outcome in game_completed.send_robust(sender=GameResult, result=result):
+        if isinstance(outcome, Exception):
+            logger.error("%r failed on a finished game", receiver, exc_info=outcome)

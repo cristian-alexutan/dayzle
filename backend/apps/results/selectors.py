@@ -2,7 +2,7 @@
 
 import uuid
 
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 
 from apps.puzzles.models import DailyPuzzle
 
@@ -20,3 +20,12 @@ def daily_results() -> QuerySet[GameResult]:
     them. Stats use ``GameResult.objects`` as is: archive games count there.
     """
     return GameResult.objects.filter(is_archive=False)
+
+
+def user_results(user) -> QuerySet[GameResult]:
+    """Every result of a signed-in user.
+
+    A game played while signed in is stored under the account's ``player_id``, and only linked
+    to the user later (see ``accounts.services.claim_guest_results``), so both count.
+    """
+    return GameResult.objects.filter(Q(user=user) | Q(guest_id=user.player_id))
