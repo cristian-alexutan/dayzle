@@ -22,6 +22,16 @@
       "scoringHeading": "Score",
       "title": "How to play"
     },
+    "locked": {
+      "signIn": {
+        "message": "Sign in to see this",
+        "button": "Sign in"
+      },
+      "subscribe": {
+        "message": "The archive is for subscribers",
+        "button": "Subscribe"
+      }
+    },
     "retry": "Try again",
     "time": "Time"
   },
