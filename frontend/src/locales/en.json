@@ -23,6 +23,13 @@
       "title": "How to play"
     },
     "retry": "Try again",
+    "streak": {
+      "best": "Best: {days}",
+      "current": "Current streak",
+      "days": "{count} day | {count} days",
+      "platform": "Daily streak",
+      "signIn": "Sign in to keep your streak"
+    },
     "time": "Time"
   },
   "geo": {
@@ -80,7 +87,8 @@
       "auto": "Theme: automatic",
       "dark": "Theme: dark",
       "light": "Theme: light"
-    }
+    },
+    "profile": "Profile"
   },
   "home": {
     "games": {
@@ -225,6 +233,15 @@
     },
     "title": "Numărăl",
     "undo": "Undo step"
+  },
+  "profile": {
+    "best": "Best",
+    "current": "Current",
+    "error": "Your profile couldn't be loaded.",
+    "game": "Game",
+    "loading": "Loading your profile",
+    "streaks": "Streaks",
+    "title": "Profile"
   },
   "trivia": {
     "categories": {

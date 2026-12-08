@@ -3,11 +3,20 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import GameStreak from '@/shared/components/GameStreak.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
 
+import { useStreaksQuery } from '../api/queries'
 import type { TriviaGame } from '../types'
 
 const props = defineProps<{ game: TriviaGame }>()
+
+const streaks = useStreaksQuery()
+/** This game's streak, now that the game is finished: null for a guest, undefined while loading. */
+const streak = computed(() => {
+  const data = streaks.data.value
+  return data === undefined ? undefined : (data?.games.trivia ?? null)
+})
 
 const { t, locale } = useI18n()
 
@@ -68,6 +77,7 @@ const rows = computed(() =>
         {{ t('trivia.result.hints', { count: hintsUsed }, hintsUsed) }}
       </p>
       <p class="trivia-result__comeback">{{ t('trivia.result.comeback') }}</p>
+      <GameStreak :streak="streak" />
     </ResultCard>
   </section>
 </template>

@@ -4,13 +4,22 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppDialog from '@/shared/components/AppDialog.vue'
+import GameStreak from '@/shared/components/GameStreak.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
 
+import { useStreaksQuery } from '../api/queries'
 import type { WordGame } from '../types'
 import WordTile from './WordTile.vue'
 
 const props = defineProps<{ game: WordGame }>()
 const visible = defineModel<boolean>('visible', { required: true })
+
+const streaks = useStreaksQuery()
+/** This game's streak, now that the game is finished: null for a guest, undefined while loading. */
+const streak = computed(() => {
+  const data = streaks.data.value
+  return data === undefined ? undefined : (data?.games.word ?? null)
+})
 
 const { t } = useI18n()
 
@@ -45,6 +54,7 @@ const summary = computed(() => {
           data-test="answer-tile"
         />
       </div>
+      <GameStreak :streak="streak" />
     </ResultCard>
   </AppDialog>
 </template>

@@ -36,3 +36,6 @@ export function useHintMutation(day: GameDay) {
 export function useWordHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolean>) {
   useHeartbeat(() => sendHeartbeat(day), active)
 }
+
+/** The player's streaks (null for a guest), shared with the rest of the app. */
+export { useStreaksQuery } from '@/api/stats'

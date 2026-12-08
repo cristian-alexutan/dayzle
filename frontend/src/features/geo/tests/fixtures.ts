@@ -10,6 +10,8 @@ export const newGame: GeoGame = {
   date: '2026-11-08',
   region: cluj,
   status: 'in_progress',
+  given_up: false,
+  missed_rounds: [],
   rounds: 5,
   current_round: 1,
   panorama_id: 'pano-1',

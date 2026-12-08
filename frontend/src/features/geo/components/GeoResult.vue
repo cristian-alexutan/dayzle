@@ -3,8 +3,10 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import GameStreak from '@/shared/components/GameStreak.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
 
+import { useStreaksQuery } from '../api/queries'
 import { useDistanceFormat } from '../composables/useDistanceFormat'
 import type { GeoGame } from '../types'
 import GeoMap from './GeoMap.vue'
@@ -12,6 +14,12 @@ import GeoMap from './GeoMap.vue'
 const props = defineProps<{ game: GeoGame }>()
 
 const { t } = useI18n()
+const streaks = useStreaksQuery()
+/** This game's streak, now that the game is finished: null for a guest, undefined while loading. */
+const streak = computed(() => {
+  const data = streaks.data.value
+  return data === undefined ? undefined : (data?.games.geo ?? null)
+})
 const formatDistance = useDistanceFormat()
 
 const result = computed(() => `${props.game.total_score}/${props.game.max_score}`)
@@ -22,6 +30,7 @@ const title = computed(() => t(props.game.solved ? 'geo.result.won' : 'geo.resul
   <section class="geo-result" data-test="result">
     <h2 class="geo-result__title">{{ title }}</h2>
     <ResultCard :result="result" :duration-ms="game.duration_ms" />
+    <GameStreak :streak="streak" />
     <GeoMap :bounds="game.region.bounds" :results="game.results" numbered />
     <ol class="geo-result__rounds" :aria-label="t('geo.result.rounds')">
       <li v-for="round in game.results" :key="round.round" data-test="result-round">

@@ -23,6 +23,13 @@
       "title": "Cum se joacă"
     },
     "retry": "Încearcă din nou",
+    "streak": {
+      "best": "Record: {days}",
+      "current": "Seria curentă",
+      "days": "{count} zi | {count} zile",
+      "platform": "Seria zilnică",
+      "signIn": "Conectează-te ca să-ți păstrezi seria"
+    },
     "time": "Timp"
   },
   "geo": {
@@ -80,7 +87,8 @@
       "auto": "Temă: automată",
       "dark": "Temă: închisă",
       "light": "Temă: deschisă"
-    }
+    },
+    "profile": "Profil"
   },
   "home": {
     "games": {
@@ -225,6 +233,15 @@
     },
     "title": "Numărăl",
     "undo": "Anulează pasul"
+  },
+  "profile": {
+    "best": "Record",
+    "current": "Curentă",
+    "error": "Profilul nu a putut fi încărcat.",
+    "game": "Joc",
+    "loading": "Se încarcă profilul",
+    "streaks": "Serii",
+    "title": "Profil"
   },
   "trivia": {
     "categories": {

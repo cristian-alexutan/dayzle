@@ -57,10 +57,16 @@ function handleLogout() {
 
       <div class="app-header__actions">
         <template v-if="isSignedIn && session?.user">
-          <span class="app-header__user" data-test="user-chip">
+          <RouterLink
+            to="/profile"
+            class="app-header__user"
+            :aria-label="t('header.profile')"
+            :title="t('header.profile')"
+            data-test="user-chip"
+          >
             <i class="pi pi-user" aria-hidden="true" />
             <span class="app-header__user-name">{{ session.user.display_name }}</span>
-          </span>
+          </RouterLink>
           <AppButton
             :label="t('header.logout')"
             :aria-label="t('header.logout')"
@@ -180,6 +186,11 @@ function handleLogout() {
   color: var(--dz-text);
   font-size: 0.9rem;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.app-header__user:hover {
+  background: var(--dz-border);
 }
 
 @media (max-width: 30rem) {

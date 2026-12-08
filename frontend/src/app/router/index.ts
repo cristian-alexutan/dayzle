@@ -16,6 +16,7 @@ import {
 import { geoRoutes } from '@/features/geo'
 import { logicRoutes } from '@/features/logic'
 import { mathRoutes } from '@/features/math'
+import { statsRoutes } from '@/features/stats'
 import { triviaRoutes } from '@/features/trivia'
 import { wordRoutes } from '@/features/word'
 
@@ -33,6 +34,7 @@ export const appRoutes: RouteRecordRaw[] = [
   ...logicRoutes,
   ...triviaRoutes,
   ...geoRoutes,
+  ...statsRoutes,
 ]
 
 export function createAppRouter(

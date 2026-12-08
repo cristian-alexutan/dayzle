@@ -1,8 +1,15 @@
-<!-- HomeView: Landing page displaying cards for the five daily puzzle games. -->
+<!--
+  HomeView: Landing page displaying cards for the five daily puzzle games, with the player's
+  daily streak and each game's streak (guests are asked to sign in instead).
+-->
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { useStreaksQuery } from '@/api/stats'
 import AppCard from '@/shared/components/AppCard.vue'
+import SignInPrompt from '@/shared/components/SignInPrompt.vue'
+import StreakBadge from '@/shared/components/StreakBadge.vue'
 
 interface GameItem {
   key: 'word' | 'logic' | 'math' | 'trivia' | 'geo'
@@ -19,6 +26,10 @@ const GAMES: readonly GameItem[] = [
 ]
 
 const { t } = useI18n()
+
+/** The player's streaks: null for a guest, undefined while loading or when they can't load. */
+const streaksQuery = useStreaksQuery()
+const streaks = computed(() => streaksQuery.data.value)
 </script>
 
 <template>
@@ -26,6 +37,13 @@ const { t } = useI18n()
     <section class="home-page__hero">
       <h1 class="home-page__title" data-test="home-title">{{ t('home.title') }}</h1>
       <p class="home-page__subtitle">{{ t('home.subtitle') }}</p>
+      <p v-if="streaks" class="home-page__streak" data-test="platform-streak">
+        <span>{{ t('common.streak.platform') }}</span>
+        <StreakBadge :count="streaks.platform.current" size="large" />
+      </p>
+      <p v-else-if="streaks === null" class="home-page__streak">
+        <SignInPrompt :message="t('common.streak.signIn')" />
+      </p>
     </section>
 
     <section class="home-page__grid" :aria-label="t('home.title')">
@@ -58,6 +76,11 @@ const { t } = useI18n()
 
         <template #footer>
           <div class="game-card__footer">
+            <StreakBadge
+              v-if="streaks"
+              :count="streaks.games[game.key].current"
+              :data-test="`game-streak-${game.key}`"
+            />
             <RouterLink
               :to="game.path"
               class="game-card__play-link"
@@ -100,6 +123,20 @@ const { t } = useI18n()
   max-width: 36rem;
   font-size: 1.05rem;
   color: var(--dz-text-muted);
+}
+
+.home-page__streak {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  color: var(--dz-text-muted);
+}
+
+/* Without a streak badge, the play button stays on the right. */
+.game-card__play-link {
+  margin-left: auto;
 }
 
 .home-page__grid {
@@ -172,7 +209,8 @@ const { t } = useI18n()
 
 .game-card__footer {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   padding-top: 0.25rem;
 }
 

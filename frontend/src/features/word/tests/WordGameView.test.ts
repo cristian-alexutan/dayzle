@@ -23,6 +23,7 @@ function makeGame(overrides: Partial<WordGame> = {}): WordGame {
   return {
     date: '2026-11-04',
     status: 'in_progress',
+    given_up: false,
     word_length: 5,
     max_attempts: 6,
     guesses: [],
@@ -156,7 +157,9 @@ describe('WordGameView', () => {
     pressEnter()
     await flushPromises()
 
-    expect(fetchMock).toHaveBeenCalledTimes(3)
+    // The game, the refused guess and the reload; the result then loads the streaks too.
+    const gameCalls = fetchMock.mock.calls.filter(([url]) => !String(url).includes('/stats/'))
+    expect(gameCalls).toHaveLength(3)
     expect(wrapper.find('[data-test="rejection"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="enter"]').exists()).toBe(false)
     wrapper.unmount()
