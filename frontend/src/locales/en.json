@@ -16,6 +16,13 @@
     "unconfigured": "Set VITE_GOOGLE_CLIENT_ID in frontend/.env to enable the Google Sign-In button. You can continue playing as a guest."
   },
   "common": {
+    "giveUp": {
+      "cancel": "Keep playing",
+      "confirm": "Give up",
+      "label": "Give up",
+      "text": "The game ends here and you see the solution. You can't play it again today.",
+      "title": "Give up?"
+    },
     "howToPlay": {
       "close": "Got it",
       "rulesHeading": "Rules",

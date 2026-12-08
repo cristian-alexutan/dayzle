@@ -16,6 +16,13 @@
     "unconfigured": "Setează VITE_GOOGLE_CLIENT_ID în frontend/.env pentru a activa butonul Google Sign-In. Poți continua ca vizitator."
   },
   "common": {
+    "giveUp": {
+      "cancel": "Continui jocul",
+      "confirm": "Renunț",
+      "label": "Renunță",
+      "text": "Jocul se termină aici și vezi soluția. Nu-l mai poți relua azi.",
+      "title": "Renunți?"
+    },
     "howToPlay": {
       "close": "Am înțeles",
       "rulesHeading": "Reguli",
