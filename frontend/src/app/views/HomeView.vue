@@ -113,6 +113,7 @@ const { t } = useI18n()
   flex-direction: column;
   height: 100%;
   border: 1px solid var(--dz-border);
+  border-top: 3px solid var(--dz-accent);
   background: var(--dz-surface);
   transition:
     transform 0.15s ease,
@@ -131,7 +132,7 @@ const { t } = useI18n()
 
 .game-card:hover {
   transform: translateY(-2px);
-  border-color: var(--dz-border-strong);
+  border-color: var(--dz-accent-strong);
 }
 
 .game-card__header {
@@ -147,8 +148,8 @@ const { t } = useI18n()
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 0.75rem;
-  background: var(--dz-primary);
-  color: var(--dz-on-primary);
+  background: var(--dz-accent);
+  color: var(--dz-on-accent);
   font-size: 1.2rem;
   flex-shrink: 0;
 }
@@ -161,6 +162,7 @@ const { t } = useI18n()
 }
 
 .game-card__title-link:hover {
+  color: var(--dz-accent-strong);
   text-decoration: underline;
 }
 

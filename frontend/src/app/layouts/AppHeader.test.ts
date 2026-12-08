@@ -45,6 +45,7 @@ function mountHeader() {
     history: createMemoryHistory(),
     routes: [
       { path: '/', component: { template: '<div />' } },
+      { path: '/leaderboards', component: { template: '<div />' } },
       { path: '/login', component: { template: '<div />' } },
     ],
   })
@@ -67,6 +68,7 @@ describe('AppHeader', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-test="brand-link"]').text()).toContain('Dayzle')
+    expect(wrapper.find('[data-test="brand-link"] .pi-sparkles').exists()).toBe(false)
     expect(wrapper.find('[data-test="home-link"]').text()).toContain('Acasă')
     expect(wrapper.find('[data-test="login-link"]').text()).toContain('Autentificare')
   })

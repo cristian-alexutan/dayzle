@@ -41,7 +41,6 @@ function handleLogout() {
     <nav class="app-header__nav" :aria-label="t('header.nav')">
       <div class="app-header__left">
         <RouterLink to="/" class="app-header__brand" data-test="brand-link">
-          <i class="pi pi-sparkles app-header__brand-icon" aria-hidden="true" />
           <span>Dayzle</span>
         </RouterLink>
         <RouterLink
@@ -117,7 +116,7 @@ function handleLogout() {
 
 <style scoped>
 .app-header {
-  border-bottom: 1px solid var(--dz-border);
+  border-bottom: 2px solid var(--dz-accent);
   background: var(--dz-surface);
 }
 
@@ -140,16 +139,11 @@ function handleLogout() {
 .app-header__brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: 0.02em;
-  color: var(--dz-text);
+  color: var(--dz-accent-strong);
   text-decoration: none;
-}
-
-.app-header__brand-icon {
-  color: var(--dz-primary-strong);
 }
 
 .app-header__link {
@@ -169,8 +163,8 @@ function handleLogout() {
 
 .app-header__link:hover,
 .app-header__link.router-link-exact-active {
-  color: var(--dz-text);
-  background: var(--dz-page);
+  color: var(--dz-accent-strong);
+  background: color-mix(in srgb, var(--dz-accent) 16%, transparent);
 }
 
 .app-header__actions {
@@ -184,6 +178,7 @@ function handleLogout() {
   align-items: center;
   gap: 0.4rem;
   padding: 0.35rem 0.7rem;
+  border: 1px solid var(--dz-accent);
   border-radius: 999px;
   background: var(--dz-page);
   color: var(--dz-text);
