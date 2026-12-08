@@ -23,7 +23,7 @@ function makeGame(overrides: Partial<WordGame> = {}): WordGame {
   return {
     date: '2026-11-04',
     status: 'in_progress',
-  given_up: false,
+    given_up: false,
     word_length: 5,
     max_attempts: 6,
     guesses: [],

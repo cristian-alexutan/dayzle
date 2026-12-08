@@ -9,8 +9,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-const inBody = (test: string) =>
-  document.body.querySelector<HTMLElement>(`[data-test="${test}"]`)
+const inBody = (test: string) => document.body.querySelector<HTMLElement>(`[data-test="${test}"]`)
 
 async function openDialog() {
   const wrapper = mountWithPlugins(GiveUpButton, { attachTo: document.body })

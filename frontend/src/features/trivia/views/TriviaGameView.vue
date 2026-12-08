@@ -57,7 +57,9 @@ const { currentQuestion, currentAnswer, finished } = progress
 const canHint = computed(() => inProgress.value && !!currentQuestion.value && !currentAnswer.value)
 
 /** A request is on its way, so the quiz takes no other action until it comes back. */
-const busy = computed(() => answer.isPending.value || hint.isPending.value || giveUp.isPending.value)
+const busy = computed(
+  () => answer.isPending.value || hint.isPending.value || giveUp.isPending.value,
+)
 
 const giveUpVisible = ref(false)
 

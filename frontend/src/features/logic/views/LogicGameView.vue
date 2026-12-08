@@ -74,9 +74,7 @@ const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 const giveUpVisible = ref(false)
 // Reading the rules again in the middle of a game pauses the clock too, and so does the
 // give-up question.
-const playing = computed(
-  () => inProgress.value && !tutorialVisible.value && !giveUpVisible.value,
-)
+const playing = computed(() => inProgress.value && !tutorialVisible.value && !giveUpVisible.value)
 
 useLogicHeartbeat(DAY, playing)
 const elapsedMs = useTimer(() => game.value?.elapsed_ms ?? 0, playing)

@@ -14,9 +14,7 @@ const visible = defineModel<boolean>('visible', { required: true })
 const { t } = useI18n()
 
 const result = computed(() => `${props.game.score ?? 0}/1000`)
-const title = computed(() =>
-  t(props.game.given_up ? 'common.giveUp.result' : 'logic.result.title'),
-)
+const title = computed(() => t(props.game.given_up ? 'common.giveUp.result' : 'logic.result.title'))
 </script>
 
 <template>
