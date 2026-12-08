@@ -20,7 +20,7 @@ from apps.games.geo.exceptions import (
 )
 from apps.games.geo.models import GeoPuzzle, Location, Region
 from apps.games.geo.selectors import ordered_locations, pick_locations
-from apps.puzzles.exceptions import ArchiveUnavailableError, NoPuzzleError
+from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import DailyPuzzle, Game
 from apps.puzzles.tests.factories import DailyPuzzleFactory
 from apps.results.exceptions import AlreadyPlayedError
@@ -116,8 +116,8 @@ def test_inactive_locations_are_never_picked(guest):
         services.open_game(guest, CLUJ, today())
 
 
-def test_past_days_are_archive_and_future_days_have_no_puzzle(guest, bank):
-    with pytest.raises(ArchiveUnavailableError):
+def test_past_and_future_days_without_a_game_have_no_puzzle(guest, bank):
+    with pytest.raises(NoPuzzleError):
         services.open_game(guest, CLUJ, today() - timedelta(days=1))
     with pytest.raises(NoPuzzleError):
         services.open_game(guest, CLUJ, today() + timedelta(days=1))

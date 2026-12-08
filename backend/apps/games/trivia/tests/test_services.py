@@ -14,7 +14,7 @@ from apps.games.trivia.exceptions import (
 )
 from apps.games.trivia.models import Category, Question, TriviaPuzzle
 from apps.games.trivia.selectors import pick_questions
-from apps.puzzles.exceptions import ArchiveUnavailableError, NoPuzzleError
+from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import Game
 from apps.puzzles.tests.factories import DailyPuzzleFactory
 from apps.results.exceptions import AlreadyPlayedError
@@ -168,12 +168,13 @@ def test_an_incomplete_quiz_is_no_puzzle():
         services.open_game(uuid.uuid4(), today_in_romania())
 
 
-def test_yesterdays_quiz_is_not_playable():
+def test_yesterdays_quiz_opens_as_an_archive_game():
     yesterday = today_in_romania() - timedelta(days=1)
     TriviaPuzzleFactory(daily_puzzle=DailyPuzzleFactory(game=Game.TRIVIA, date=yesterday))
 
-    with pytest.raises(ArchiveUnavailableError):
-        services.open_game(uuid.uuid4(), yesterday)
+    game = services.open_game(uuid.uuid4(), yesterday)
+
+    assert game.result.is_archive is True
 
 
 def test_picking_prefers_unused_questions_and_different_categories():

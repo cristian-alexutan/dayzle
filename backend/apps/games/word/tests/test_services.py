@@ -7,7 +7,7 @@ from apps.common.time import today_in_romania
 from apps.games.word import services
 from apps.games.word.exceptions import InvalidGuessError, NotAWordError, NothingToHintError
 from apps.games.word.models import Word, WordPuzzle
-from apps.puzzles.exceptions import ArchiveUnavailableError, NoPuzzleError
+from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import Game
 from apps.puzzles.tests.factories import DailyPuzzleFactory
 from apps.results.exceptions import AlreadyPlayedError
@@ -100,8 +100,8 @@ def test_a_day_without_a_word_has_no_puzzle():
         services.open_game(uuid.uuid4(), today_in_romania())
 
 
-def test_only_todays_word_is_playable(today):
-    with pytest.raises(ArchiveUnavailableError):
+def test_a_past_day_without_a_word_has_no_puzzle(today):
+    with pytest.raises(NoPuzzleError):
         services.open_game(uuid.uuid4(), today - timedelta(days=1))
 
 
