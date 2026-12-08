@@ -56,6 +56,8 @@ def test_google_login_signs_in_and_claims_guest_results(api_client, monkeypatch)
         "first_name": "Andrei",
         "last_name": "Maxim",
         "display_name": "Andrei Maxim",
+        "is_subscriber": False,
+        "tier": "user",
     }
 
     result.refresh_from_db()
