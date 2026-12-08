@@ -16,6 +16,14 @@
     "unconfigured": "Set VITE_GOOGLE_CLIENT_ID in frontend/.env to enable the Google Sign-In button. You can continue playing as a guest."
   },
   "common": {
+    "giveUp": {
+      "cancel": "Keep playing",
+      "confirm": "Give up",
+      "label": "Give up",
+      "result": "You gave up",
+      "text": "The game ends here and you see the solution. You can't play it again today.",
+      "title": "Give up?"
+    },
     "howToPlay": {
       "close": "Got it",
       "rulesHeading": "Rules",
@@ -61,6 +69,7 @@
     "regionLocked": "You already started today's game in {region}. You can finish it there.",
     "result": {
       "lost": "Try again tomorrow!",
+      "missed": "Not guessed",
       "round": "Round {round}",
       "rounds": "The game's rounds",
       "won": "Well done!"
@@ -253,6 +262,7 @@
     "option": {
       "correct": "Correct answer",
       "wrong": "Wrong answer",
+      "unanswered": "No answer",
       "removed": "removed by the hint"
     },
     "outcome": {

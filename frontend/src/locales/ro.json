@@ -16,6 +16,14 @@
     "unconfigured": "Setează VITE_GOOGLE_CLIENT_ID în frontend/.env pentru a activa butonul Google Sign-In. Poți continua ca vizitator."
   },
   "common": {
+    "giveUp": {
+      "cancel": "Continui jocul",
+      "confirm": "Renunț",
+      "label": "Renunță",
+      "result": "Ai renunțat",
+      "text": "Jocul se termină aici și vezi soluția. Nu-l mai poți relua azi.",
+      "title": "Renunți?"
+    },
     "howToPlay": {
       "close": "Am înțeles",
       "rulesHeading": "Reguli",
@@ -61,6 +69,7 @@
     "regionLocked": "Ai început deja jocul de azi în {region}. Îl poți termina acolo.",
     "result": {
       "lost": "Mai încearcă mâine!",
+      "missed": "Neghicită",
       "round": "Runda {round}",
       "rounds": "Rundele jocului",
       "won": "Bravo!"
@@ -253,6 +262,7 @@
     "option": {
       "correct": "Răspuns corect",
       "wrong": "Răspuns greșit",
+      "unanswered": "Fără răspuns",
       "removed": "eliminată de indiciu"
     },
     "outcome": {

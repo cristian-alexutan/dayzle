@@ -5,7 +5,14 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import type { GameDay, GuessInput, RegionKey } from '../types'
-import { fetchGame, fetchRegions, sendGuess, sendHeartbeat, sendHint } from './endpoints'
+import {
+  fetchGame,
+  fetchRegions,
+  sendGiveUp,
+  sendGuess,
+  sendHeartbeat,
+  sendHint,
+} from './endpoints'
 
 const gameKey = (day: GameDay, region: RegionKey) => ['geo', 'game', day, region ?? 'default']
 
@@ -64,6 +71,23 @@ export function useGuessMutation(day: GameDay, region?: MaybeRefOrGetter<RegionK
     },
     onSuccess: async (game, _input, context) => {
       // The key the guess was sent with, even if the region changed meanwhile.
+      const key = context?.key ?? gameKey(day, toValue(region))
+      await queryClient.cancelQueries({ queryKey: key })
+      queryClient.setQueryData(key, game)
+    },
+  })
+}
+
+/** Give up. Like a guess, it replaces the cached game, now finished. */
+export function useGiveUpMutation(day: GameDay, region?: MaybeRefOrGetter<RegionKey>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => sendGiveUp(day, toValue(region)),
+    onMutate: () => {
+      const key = gameKey(day, toValue(region))
+      return queryClient.cancelQueries({ queryKey: key }).then(() => ({ key }))
+    },
+    onSuccess: async (game, _input, context) => {
       const key = context?.key ?? gameKey(day, toValue(region))
       await queryClient.cancelQueries({ queryKey: key })
       queryClient.setQueryData(key, game)

@@ -1,6 +1,7 @@
 <!--
   GeoMap: a Google map of the region. While guessing, a click puts the player's pin. With
   `results`, it shows the guessed rounds instead: the pin, the real spot and a line between.
+  `missed` adds the real spot of each round left unguessed (the player gave up).
   One map serves every round of a game, so Google is loaded once rather than for each reveal.
 -->
 <script setup lang="ts">
@@ -13,7 +14,7 @@ import {
   useRegionMap,
   type RegionMap,
 } from '../composables/useRegionMap'
-import type { Bounds, HintCircle, Point, RoundResult } from '../types'
+import type { Bounds, HintCircle, MissedRound, Point, RoundResult } from '../types'
 import MapsStatusOverlay from './MapsStatusOverlay.vue'
 import './map.css'
 
@@ -23,14 +24,19 @@ const props = withDefaults(
     pin?: Point | null
     /** Guessed rounds to show; while there are any, clicks don't place a pin. */
     results?: RoundResult[]
+    /** Rounds left unguessed: only their real spot is shown. */
+    missed?: MissedRound[]
     /** Write the round number on each real spot, for a map with several rounds. */
     numbered?: boolean
     disabled?: boolean
     /** The round's hint: the spot is somewhere in this circle. */
     hint?: HintCircle | null
   }>(),
-  { pin: null, results: () => [], numbered: false, disabled: false, hint: null },
+  { pin: null, results: () => [], missed: () => [], numbered: false, disabled: false, hint: null },
 )
+
+/** Whether the map shows rounds (guessed or missed) rather than taking a guess. */
+const showsRounds = () => props.results.length > 0 || props.missed.length > 0
 const emit = defineEmits<{ place: [point: Point] }>()
 
 /** Room around the pins, in pixels, when the map zooms to the guessed rounds. */
@@ -92,12 +98,20 @@ function drawResults({ fit }: { fit: boolean }) {
   if (!kit) return
   shapes.forEach((shape) => shape.setMap(null))
   shapes = []
-  if (props.results.length === 0) {
+  if (!showsRounds()) {
     if (fit) kit.map.fitBounds(props.bounds, 0)
     return
   }
 
   const view = new kit.LatLngBounds()
+  for (const missed of props.missed) {
+    view.extend(missed.location)
+    shapes.push(
+      new kit.Marker(
+        pinOptions(kit, 'location', missed.location, props.numbered ? missed.round : undefined),
+      ),
+    )
+  }
   for (const result of props.results) {
     view.extend(result.guess)
     view.extend(result.location)
@@ -139,13 +153,13 @@ watch(instance, (kit) => {
   if (!kit) return
   drawFrame(kit)
   kit.map.addListener('click', (event: google.maps.MapMouseEvent) => {
-    if (props.disabled || props.results.length > 0 || !event.latLng) return
+    if (props.disabled || showsRounds() || !event.latLng) return
     emit('place', { lat: event.latLng.lat(), lng: event.latLng.lng() })
   })
   drawPin()
   // A map made for the end screen starts on its rounds; a guess map starts on the region, or
   // on the hint's circle.
-  if (props.results.length > 0) drawResults({ fit: true })
+  if (showsRounds()) drawResults({ fit: true })
   else drawHint({ fit: true })
 })
 
@@ -155,7 +169,7 @@ watch(
   () => drawHint({ fit: true }),
 )
 watch(
-  () => props.results,
+  () => [props.results, props.missed],
   () => drawResults({ fit: true }),
   { deep: true },
 )

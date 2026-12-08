@@ -25,6 +25,11 @@ export function requestHint(day: GameDay, steps: StepInput[]) {
   return http.post<HintResult>(`/games/math/${day}/hint/`, { steps: toInput(steps) })
 }
 
+/** End the game unsolved; the response is the finished game, with the example solution. */
+export function sendGiveUp(day: GameDay) {
+  return http.post<MathGame>(`/games/math/${day}/give-up/`)
+}
+
 /** Keeps the server's clock running while the game is visible; see useHeartbeat. */
 export function sendHeartbeat(day: GameDay) {
   return http.post<void>(`/results/math/${day}/heartbeat/`)
