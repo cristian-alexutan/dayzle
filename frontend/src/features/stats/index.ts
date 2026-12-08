@@ -1,1 +1,3 @@
-// Public entry of the Stats (profile, streaks, badges) feature: the only file other code may import from.
+// Public entry of the Stats feature: the only file other code may import from.
+export { default as BadgeGrid } from './components/BadgeGrid.vue'
+export type { BadgeStatus } from './types'

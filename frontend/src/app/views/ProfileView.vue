@@ -1,6 +1,6 @@
 <!--
-  ProfileView: the player's page. It puts the sections of the other features together: name and
-  subscription (with its activate/cancel button). A guest sees the "sign in" message.
+  ProfileView: the player's page. It puts the sections of the other features together: name,
+  subscription (with its activate/cancel button) and badges. A guest sees the "sign in" message.
 -->
 <script setup lang="ts">
 import { useQueryClient } from '@tanstack/vue-query'
@@ -8,6 +8,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { sessionKey, useSessionQuery } from '@/features/auth'
+import { BadgeGrid } from '@/features/stats'
 import { SubscriptionPanel } from '@/features/subscription'
 import AppSpinner from '@/shared/components/AppSpinner.vue'
 import GameShell from '@/shared/components/GameShell.vue'
@@ -32,6 +33,7 @@ function refreshSession() {
     <div v-else class="profile" data-test="profile-page">
       <p class="profile__name" data-test="profile-name">{{ user.display_name }}</p>
       <SubscriptionPanel @changed="refreshSession" />
+      <BadgeGrid />
     </div>
   </GameShell>
 </template>

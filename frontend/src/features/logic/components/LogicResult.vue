@@ -4,14 +4,18 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppDialog from '@/shared/components/AppDialog.vue'
+import EarnedBadges from '@/shared/components/EarnedBadges.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 
+import { useEarnedBadges } from '../api/queries'
 import type { LogicGame } from '../types'
 
 const props = defineProps<{ game: LogicGame }>()
 const visible = defineModel<boolean>('visible', { required: true })
 
 const { t } = useI18n()
+const { badges, signedOut } = useEarnedBadges(useGameDay())
 
 const result = computed(() => `${props.game.score ?? 0}/1000`)
 </script>
@@ -32,6 +36,7 @@ const result = computed(() => `${props.game.score ?? 0}/1000`)
         }}
       </p>
     </ResultCard>
+    <EarnedBadges :badges="badges()" :signed-out="signedOut()" />
   </AppDialog>
 </template>
 

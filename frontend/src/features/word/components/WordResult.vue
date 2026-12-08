@@ -4,8 +4,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppDialog from '@/shared/components/AppDialog.vue'
+import EarnedBadges from '@/shared/components/EarnedBadges.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 
+import { useEarnedBadges } from '../api/queries'
 import type { WordGame } from '../types'
 import WordTile from './WordTile.vue'
 
@@ -13,6 +16,7 @@ const props = defineProps<{ game: WordGame }>()
 const visible = defineModel<boolean>('visible', { required: true })
 
 const { t } = useI18n()
+const { badges, signedOut } = useEarnedBadges(useGameDay())
 
 // The guesses it took, Wordle-style: 3 guesses is 3/6. Each hint counts as `hint_penalty`
 // extra guesses (the points it costs), up to 6: 3 guesses and 1 hint is 5/6. A failed game is X/6.
@@ -46,6 +50,7 @@ const summary = computed(() => {
         />
       </div>
     </ResultCard>
+    <EarnedBadges :badges="badges()" :signed-out="signedOut()" />
   </AppDialog>
 </template>
 

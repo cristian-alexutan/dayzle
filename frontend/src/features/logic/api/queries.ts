@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 
+import { useEarnedBadgesQuery } from '@/api/earnedBadges'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import { withChange } from '../board'
@@ -104,4 +105,9 @@ export function useHintMutation(day: GameDay, callbacks: BoardCallbacks = {}) {
 
 export function useLogicHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolean>) {
   useHeartbeat(() => sendHeartbeat(day), active)
+}
+
+/** The badges this finished game earned, for the end-of-game screen. */
+export function useEarnedBadges(day: GameDay) {
+  return useEarnedBadgesQuery('logic', day, true)
 }

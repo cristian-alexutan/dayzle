@@ -43,7 +43,7 @@ afterEach(() => {
 })
 
 describe('ProfileView', () => {
-  it('shows the name and the subscription of a signed-in player', async () => {
+  it('shows the name, the subscription and the badges of a signed-in player', async () => {
     fetchMock.mockImplementation((url: string) =>
       Promise.resolve(
         url.includes('/accounts/me/')
@@ -59,6 +59,7 @@ describe('ProfileView', () => {
 
     expect(wrapper.find('[data-test="profile-name"]').text()).toBe('Ana Pop')
     expect(wrapper.find('[data-test="subscription-panel"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="badge-grid"]').exists()).toBe(true)
   })
 
   it('shows the sign-in message to a guest', async () => {

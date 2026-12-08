@@ -3,13 +3,17 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import EarnedBadges from '@/shared/components/EarnedBadges.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 
+import { useEarnedBadges } from '../api/queries'
 import type { TriviaGame } from '../types'
 
 const props = defineProps<{ game: TriviaGame }>()
 
 const { t, locale } = useI18n()
+const { badges, signedOut } = useEarnedBadges(useGameDay())
 
 const score = computed(() => props.game.score ?? 0)
 // Half points are shown the local way: 3,5/5 in Romanian, 3.5/5 in English.
@@ -69,6 +73,7 @@ const rows = computed(() =>
       </p>
       <p class="trivia-result__comeback">{{ t('trivia.result.comeback') }}</p>
     </ResultCard>
+    <EarnedBadges :badges="badges()" :signed-out="signedOut()" />
   </section>
 </template>
 

@@ -4,8 +4,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppDialog from '@/shared/components/AppDialog.vue'
+import EarnedBadges from '@/shared/components/EarnedBadges.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 
+import { useEarnedBadges } from '../api/queries'
 import { MAX_SCORE, type MathGame } from '../types'
 import StepList from './StepList.vue'
 
@@ -13,6 +16,7 @@ const props = defineProps<{ game: MathGame }>()
 const visible = defineModel<boolean>('visible', { required: true })
 
 const { t } = useI18n()
+const { badges, signedOut } = useEarnedBadges(useGameDay())
 
 const title = computed(() => {
   const { solved, target, final_result, distance } = props.game
@@ -59,6 +63,7 @@ const operations = computed(() => props.game.operations ?? props.game.steps.leng
         <StepList :steps="game.solution" />
       </section>
     </ResultCard>
+    <EarnedBadges :badges="badges()" :signed-out="signedOut()" />
   </AppDialog>
 </template>
 
