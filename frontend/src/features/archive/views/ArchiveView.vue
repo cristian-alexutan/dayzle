@@ -142,11 +142,14 @@ function playPath(entry: ArchiveEntry) {
   width: 100%;
 }
 
+.archive__date::first-letter {
+  text-transform: uppercase;
+}
+
 .archive__date {
   margin: 0.5rem 0;
   font-size: 1.05rem;
   font-weight: 700;
-  text-transform: capitalize;
   color: var(--dz-text);
 }
 

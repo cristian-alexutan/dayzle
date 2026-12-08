@@ -9,7 +9,9 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import LockedPage from '@/shared/components/LockedPage.vue'
 import { useGameDay } from '@/shared/composables/useGameDay'
+import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import { formatGameDay } from '@/shared/utils/formatGameDay'
 
 import {
@@ -45,6 +47,7 @@ const hint = useHintMutation(DAY)
 const game = computed(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
 const finished = computed(() => game.value?.status === 'completed')
+const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 const boardDisabled = computed(
   () => !inProgress.value || save.isPending.value || submit.isPending.value || hint.isPending.value,
@@ -241,6 +244,7 @@ onBeforeUnmount(() => {
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
       {{ t('math.noPuzzle') }}
     </AppMessage>
+    <LockedPage v-else-if="lockedVariant" :variant="lockedVariant" />
     <ErrorState
       v-else-if="query.isError.value"
       :message="t('math.errors.generic')"

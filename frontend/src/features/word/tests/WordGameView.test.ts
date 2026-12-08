@@ -172,6 +172,23 @@ describe('WordGameView', () => {
     wrapper.unmount()
   })
 
+  it('shows the locked message when a past puzzle needs a subscription', async () => {
+    const wrapper = await mountView(errorResponse(403, 'insufficient_tier'), { keepRules: true })
+
+    expect(wrapper.find('[data-test="locked-subscribe"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="load-error"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('asks a guest to sign in when a past puzzle is opened', async () => {
+    const wrapper = await mountView(errorResponse(401, 'authentication_required'), {
+      keepRules: true,
+    })
+
+    expect(wrapper.find('[data-test="locked-signIn"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
   it('sends heartbeats while in progress and none once the game is finished', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
     const wrapper = await mountView(jsonResponse(200, makeGame()))

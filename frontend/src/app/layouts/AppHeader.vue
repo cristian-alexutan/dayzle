@@ -128,8 +128,9 @@ function handleLogout() {
 .app-header__nav {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   max-width: 64rem;
   margin: 0 auto;
   padding: 0.5rem 1rem;
@@ -196,7 +197,7 @@ function handleLogout() {
   text-decoration: none;
 }
 
-@media (max-width: 30rem) {
+@media (max-width: 40rem) {
   .app-header__nav {
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
