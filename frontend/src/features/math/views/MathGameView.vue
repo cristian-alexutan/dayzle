@@ -9,10 +9,12 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import { formatGameDay } from '@/shared/utils/formatGameDay'
 
 import {
   errorCode,
+  useGiveUpMutation,
   useHintMutation,
   useMathGameQuery,
   useMathHeartbeat,
@@ -40,16 +42,25 @@ const query = useMathGameQuery(DAY)
 const save = useSaveProgressMutation(DAY)
 const submit = useSubmitMutation(DAY)
 const hint = useHintMutation(DAY)
+const giveUp = useGiveUpMutation(DAY)
 
 const game = computed(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
 const finished = computed(() => game.value?.status === 'completed')
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 const boardDisabled = computed(
-  () => !inProgress.value || save.isPending.value || submit.isPending.value || hint.isPending.value,
+  () =>
+    !inProgress.value ||
+    save.isPending.value ||
+    submit.isPending.value ||
+    hint.isPending.value ||
+    giveUp.isPending.value,
 )
 
-useMathHeartbeat(DAY, inProgress)
+const giveUpVisible = ref(false)
+
+// The clock doesn't run while the give-up question is open.
+useMathHeartbeat(DAY, () => inProgress.value && !giveUpVisible.value)
 
 const steps = computed(() => game.value?.steps ?? [])
 
@@ -117,6 +128,13 @@ function takeHint() {
       hintRestart.value = restart
     },
     onError: (error) => onRefused(error, 'math.refused.server'),
+  })
+}
+
+function confirmGiveUp() {
+  serverError.value = null
+  giveUp.mutate(undefined, {
+    onError: (error) => onRefused(error, 'math.errors.generic'),
   })
 }
 
@@ -231,9 +249,15 @@ onBeforeUnmount(() => {
         :label="t('math.hint.label')"
         icon="pi pi-lightbulb"
         :loading="hint.isPending.value"
-        :disabled="save.isPending.value || submit.isPending.value"
+        :disabled="save.isPending.value || submit.isPending.value || giveUp.isPending.value"
         data-test="hint"
         @click="takeHint"
+      />
+      <GiveUpButton
+        v-model:visible="giveUpVisible"
+        :loading="giveUp.isPending.value"
+        :disabled="save.isPending.value || submit.isPending.value || hint.isPending.value"
+        @confirm="confirmGiveUp"
       />
     </template>
     <AppSpinner v-if="query.isPending.value" :aria-label="t('math.loading')" />

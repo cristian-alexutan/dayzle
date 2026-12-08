@@ -663,6 +663,51 @@ describe('MathGameView', () => {
     finished.unmount()
   })
 
+  it('gives up after the confirmation and shows the example solution', async () => {
+    const wrapper = await mountView(jsonResponse(200, game))
+    const solution = [
+      { left: 100, op: '*', right: 2, result: 200 },
+      { left: 50, op: '+', right: 2, result: 52 },
+    ]
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        ...game,
+        status: 'completed',
+        given_up: true,
+        solved: false,
+        score: 0,
+        duration_ms: 30_000,
+        solution,
+        min_operations: 2,
+      }),
+    )
+
+    await tap(wrapper, wrapper.find('[data-test="give-up"]'))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    document.body.querySelector<HTMLElement>('[data-test="give-up-confirm"]')!.click()
+    await settle()
+
+    const [url, init] = fetchMock.mock.calls[1]!
+    expect(url).toBe('/api/v1/games/math/today/give-up/')
+    expect(init.method).toBe('POST')
+    expect(wrapper.find('[data-test="give-up"]').exists()).toBe(false)
+    expect(dialogText()).toContain('Ai renunțat')
+    expect(document.querySelector('[data-test="solution"]')!.textContent).toContain('100')
+    wrapper.unmount()
+  })
+
+  it('stops the clock while the give-up question is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const wrapper = await mountView(jsonResponse(200, game))
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await tap(wrapper, wrapper.find('[data-test="give-up"]'))
+    vi.advanceTimersByTime(30_000)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
   it('offers a retry after another error, and loads the game on retry', async () => {
     const wrapper = await mountView(errorResponse(500, 'server_error'))
     expect(wrapper.text()).toContain('Ceva nu a mers')

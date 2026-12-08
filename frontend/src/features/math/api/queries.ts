@@ -5,7 +5,14 @@ import type { MaybeRefOrGetter } from 'vue'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import type { GameDay, MathGame, StepInput } from '../types'
-import { fetchGame, requestHint, saveProgress, sendHeartbeat, submitGame } from './endpoints'
+import {
+  fetchGame,
+  requestHint,
+  saveProgress,
+  sendGiveUp,
+  sendHeartbeat,
+  submitGame,
+} from './endpoints'
 
 const gameKey = (day: GameDay) => ['math', 'game', day]
 
@@ -62,6 +69,20 @@ export function useSaveProgressMutation(day: GameDay) {
 /** Finish the game with the closest number so far. */
 export function useSubmitMutation(day: GameDay) {
   return useBoardMutation(day, submitGame)
+}
+
+/** Give up. Like a step, it cancels reloads on their way and replaces the cached board. */
+export function useGiveUpMutation(day: GameDay) {
+  const queryClient = useQueryClient()
+  const cancelReloads = () => queryClient.cancelQueries({ queryKey: gameKey(day) })
+  return useMutation({
+    mutationFn: () => sendGiveUp(day),
+    onMutate: cancelReloads,
+    onSuccess: async (game) => {
+      await cancelReloads()
+      queryClient.setQueryData(gameKey(day), game)
+    },
+  })
 }
 
 /** Count thinking time as active: a heartbeat every 15 s while `active` and the page is visible. */

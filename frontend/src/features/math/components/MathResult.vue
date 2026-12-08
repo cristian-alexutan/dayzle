@@ -15,7 +15,8 @@ const visible = defineModel<boolean>('visible', { required: true })
 const { t } = useI18n()
 
 const title = computed(() => {
-  const { solved, target, final_result, distance } = props.game
+  const { given_up, solved, target, final_result, distance } = props.game
+  if (given_up) return t('common.giveUp.result')
   if (solved) return t('math.result.exact', { target })
   return t('math.result.close', { result: final_result, distance, target })
 })
