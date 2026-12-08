@@ -27,6 +27,11 @@ export const appRoutes: RouteRecordRaw[] = [
     name: 'home',
     component: () => import('../views/HomeView.vue'),
   },
+  {
+    path: '/profile',
+    name: 'profile',
+    component: () => import('../views/ProfileView.vue'),
+  },
   ...authRoutes,
   ...wordRoutes,
   ...mathRoutes,

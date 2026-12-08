@@ -236,6 +236,22 @@
     "title": "Numărăl",
     "undo": "Undo step"
   },
+  "profile": {
+    "title": "Your profile",
+    "loading": "Loading your profile"
+  },
+  "subscription": {
+    "title": "Subscription",
+    "loading": "Loading your subscription",
+    "active": "Your subscription is active. The archive is open to you.",
+    "inactive": "You are not subscribed. Subscribe to unlock the archive.",
+    "admin": "As an admin you can use everything, the archive included.",
+    "activate": "Subscribe",
+    "cancel": "Cancel subscription",
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    }
+  },
   "trivia": {
     "categories": {
       "culture": "Culture",

@@ -236,6 +236,22 @@
     "title": "Numărăl",
     "undo": "Anulează pasul"
   },
+  "profile": {
+    "title": "Profilul tău",
+    "loading": "Se încarcă profilul"
+  },
+  "subscription": {
+    "title": "Abonament",
+    "loading": "Se încarcă abonamentul",
+    "active": "Abonamentul tău este activ. Arhiva este deschisă pentru tine.",
+    "inactive": "Nu ești abonat. Abonează-te ca să deblochezi arhiva.",
+    "admin": "Ca administrator poți folosi tot, inclusiv arhiva.",
+    "activate": "Abonează-te",
+    "cancel": "Anulează abonamentul",
+    "errors": {
+      "generic": "Ceva nu a mers. Încearcă din nou."
+    }
+  },
   "trivia": {
     "categories": {
       "culture": "Cultură",
