@@ -122,6 +122,7 @@
   },
   "leaderboards": {
     "title": "Leaderboards",
+    "gaveUp": "gave up",
     "games": "Games",
     "scope": "Leaderboard",
     "scopes": {

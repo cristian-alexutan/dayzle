@@ -17,6 +17,11 @@ const meBelow = computed(() => {
   return me && !props.board.entries.some((row) => row.is_me) ? me : null
 })
 
+/** The time, or a dash for a given-up Logic game, which has no solve time. */
+function timeText(row: LeaderboardRow): string {
+  return row.duration_ms === null ? '—' : formatDuration(row.duration_ms)
+}
+
 /** The score the board ranks by, as the game's result screen shows it. */
 function resultText(row: LeaderboardRow): string {
   // Trivia has half points: 3,5 in Romanian, 3.5 in English.
@@ -47,10 +52,13 @@ function resultText(row: LeaderboardRow): string {
           <td>
             {{ row.name }}
             <span v-if="row.is_me" class="leaderboard-table__you">{{ t('leaderboards.you') }}</span>
+            <span v-if="row.given_up" class="leaderboard-table__gave-up" data-test="gave-up">
+              {{ t('leaderboards.gaveUp') }}
+            </span>
           </td>
           <td class="leaderboard-table__number">{{ resultText(row) }}</td>
           <td class="leaderboard-table__number">
-            {{ formatDuration(row.duration_ms) }}
+            {{ timeText(row) }}
           </td>
         </tr>
       </template>
@@ -63,10 +71,13 @@ function resultText(row: LeaderboardRow): string {
           <td>
             {{ meBelow.name }}
             <span class="leaderboard-table__you">{{ t('leaderboards.you') }}</span>
+            <span v-if="meBelow.given_up" class="leaderboard-table__gave-up">
+              {{ t('leaderboards.gaveUp') }}
+            </span>
           </td>
           <td class="leaderboard-table__number">{{ resultText(meBelow) }}</td>
           <td class="leaderboard-table__number">
-            {{ formatDuration(meBelow.duration_ms) }}
+            {{ timeText(meBelow) }}
           </td>
         </tr>
       </template>
@@ -113,6 +124,17 @@ function resultText(row: LeaderboardRow): string {
   margin-left: 0.4rem;
   font-size: 0.8rem;
   font-weight: 600;
+}
+
+.leaderboard-table__gave-up {
+  margin-left: 0.4rem;
+  color: var(--dz-text-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.leaderboard-table__row--me .leaderboard-table__gave-up {
+  color: inherit;
 }
 
 .leaderboard-table__gap td {

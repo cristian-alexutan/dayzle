@@ -1,13 +1,22 @@
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-router'
 
 import { mountWithPlugins } from '@/tests/utils'
 
 import { leaderboardRoutes } from '../routes'
 import type { Leaderboard, LeaderboardRow } from '../types'
+import LeaderboardView from '../views/LeaderboardView.vue'
 
 const fetchMock = vi.fn()
+
+// The real routes (redirect, game names), with the page loaded up front instead of on first
+// visit: loading it lazily inside the first test can take longer than its timeout under load.
+const [redirect, page] = leaderboardRoutes
+const routes: RouteRecordRaw[] = [
+  redirect!,
+  { path: page!.path, name: page!.name, component: LeaderboardView, props: true },
+]
 
 function row(rank: number, name: string, fields: Partial<LeaderboardRow> = {}): LeaderboardRow {
   return {
@@ -16,6 +25,7 @@ function row(rank: number, name: string, fields: Partial<LeaderboardRow> = {}): 
     solved: true,
     score: 0,
     duration_ms: 65_000,
+    given_up: false,
     is_me: false,
     ...fields,
   }
@@ -44,7 +54,7 @@ async function mountAt(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      ...leaderboardRoutes,
+      ...routes,
       { path: '/login', component: { template: '<div data-test="login-page" />' } },
     ],
   })
@@ -148,6 +158,28 @@ describe('LeaderboardView', () => {
       '/api/v1/leaderboards/logic/today/',
       expect.anything(),
     )
+  })
+
+  it('marks given-up games and shows a dash for a missing time', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        200,
+        board({
+          game: 'logic',
+          entries: [
+            row(1, 'Dan', { score: 600 }),
+            row(2, 'Ana', { score: 0, duration_ms: null, given_up: true, solved: false }),
+          ],
+        }),
+      ),
+    )
+
+    const { wrapper } = await mountAt('/leaderboards/logic')
+
+    const rows = wrapper.findAll('[data-test="leaderboard-row"]')
+    expect(rows[0]!.find('[data-test="gave-up"]').exists()).toBe(false)
+    expect(rows[1]!.find('[data-test="gave-up"]').text()).toBe('a renunțat')
+    expect(rows[1]!.text()).toContain('—')
   })
 
   it('tells guests the board is empty and how to get on it', async () => {

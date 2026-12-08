@@ -238,7 +238,9 @@ daily and friends leaderboards, stats and streaks.
 signed-in players; guests can view them but aren't on them, and archive results never count.
 Every game ranks by `score` descending, then less time: each game's score already counts what
 matters to it (guesses, time, mistakes, hints), so the board agrees with the result card. Scores
-are shown as the game shows them (Trivia's half points: 7 → 3.5). See `apps/leaderboards/rules.py`.
+are shown as the game shows them (Trivia's half points: 7 → 3.5). A given-up game stays on the
+board with its score, below finished games with the same score (in Logic, last). See
+`apps/leaderboards/rules.py`.
 
 ## Architecture
 

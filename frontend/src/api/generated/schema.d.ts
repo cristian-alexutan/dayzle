@@ -674,7 +674,10 @@ export interface components {
              * @description The score as the game's result screen shows it: Trivia's can be a half, e.g. 3.5.
              */
             readonly score: number;
-            duration_ms: number;
+            /** @description Null for a given-up Logic game, which has no solve time. */
+            duration_ms: number | null;
+            /** @description The player gave up: ranked below finished games with the same score. */
+            given_up: boolean;
             readonly is_me: boolean;
         };
         /**

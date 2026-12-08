@@ -27,7 +27,12 @@ class LeaderboardRowSerializer(serializers.Serializer):
         help_text="The score as the game's result screen shows it: Trivia's can be a half, "
         "e.g. 3.5."
     )
-    duration_ms = serializers.IntegerField()
+    duration_ms = serializers.IntegerField(
+        allow_null=True, help_text="Null for a given-up Logic game, which has no solve time."
+    )
+    given_up = serializers.BooleanField(
+        help_text="The player gave up: ranked below finished games with the same score."
+    )
     is_me = serializers.SerializerMethodField()
 
     def get_score(self, row) -> float:

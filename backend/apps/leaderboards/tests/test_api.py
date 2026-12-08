@@ -119,6 +119,42 @@ def test_logic_ranks_a_slower_solve_without_hints_above_a_fast_one_with_hints(ap
     assert [row["name"] for row in response.json()["entries"]] == ["Alone", "Hinted"]
 
 
+def test_given_up_games_stay_on_the_board_below_finished_ones(api_client, trivia):
+    finished(trivia, player("ana", "Ana").player_id, score=6)
+    finished(
+        trivia,
+        player("dan", "Dan").player_id,
+        score=6,
+        solved=False,
+        given_up=True,
+        duration_ms=1_000,
+    )
+
+    entries = api_client.get(URL.format(game="trivia")).json()["entries"]
+
+    assert [(row["name"], row["given_up"]) for row in entries] == [("Ana", False), ("Dan", True)]
+
+
+def test_a_given_up_logic_game_comes_last_with_no_time(api_client):
+    logic = DailyPuzzleFactory(game=Game.LOGIC)
+    finished(logic, player("slow", "Slow").player_id, score=0, duration_ms=900_000)
+    finished(
+        logic,
+        player("quit", "Quit").player_id,
+        score=0,
+        solved=False,
+        given_up=True,
+        duration_ms=None,
+    )
+
+    entries = api_client.get(URL.format(game="logic")).json()["entries"]
+
+    assert [(row["name"], row["duration_ms"]) for row in entries] == [
+        ("Slow", 900_000),
+        ("Quit", None),
+    ]
+
+
 def test_trivia_half_points_are_sent_as_the_quiz_shows_them(api_client, trivia):
     # 4 correct answers, one after a hint: stored as 7 half points, shown as 3.5.
     finished(trivia, player("ana", "Ana").player_id, score=7)

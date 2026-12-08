@@ -62,7 +62,7 @@ def _rows(game: str, day: date, among: Iterable[uuid.UUID] | None) -> list[rules
     if not names:
         return []
     results = results.filter(guest_id__in=list(names)).only(
-        "guest_id", "solved", "score", "duration_ms", "completed_at"
+        "guest_id", "solved", "given_up", "score", "duration_ms", "completed_at"
     )
     return [
         rules.Row(
@@ -70,8 +70,9 @@ def _rows(game: str, day: date, among: Iterable[uuid.UUID] | None) -> list[rules
             name=names[result.guest_id],
             solved=result.solved,
             score=result.score,
-            duration_ms=result.duration_ms or 0,
+            duration_ms=result.duration_ms,
             completed_at=result.completed_at,
+            given_up=result.given_up,
         )
         for result in results
     ]
@@ -96,6 +97,6 @@ def get_leaderboard(
         raise UnknownGameError()
     if day != today_in_romania():
         raise ArchiveUnavailableError()
-    ranked = rules.rank(_rows(game, day, among))
+    ranked = rules.rank(game, _rows(game, day, among))
     me = next((row for row in ranked if viewer is not None and row.player_id == viewer), None)
     return Leaderboard(game=game, date=day, total=len(ranked), entries=ranked[:limit], me=me)

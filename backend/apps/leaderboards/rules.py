@@ -6,8 +6,13 @@ holds what matters to it (Word: guesses and hints; Logic: time, mistakes and hin
 and Geo: points after hints), so the board always agrees with the result card, and taking hints
 is never a way up. The earlier finish orders tied rows, and tied players share a rank
 ("1, 2, 2, 4").
+
+A game the player gave up stays on the board with the score it had, below finished games with
+the same score. In Logic, where the score comes from the solve time and a given-up game has
+none, given-up games come last.
 """
 
+import math
 import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
@@ -30,21 +35,27 @@ class Row:
     solved: bool
     # As stored on the result; see ``shown_score`` for what players see.
     score: int
-    duration_ms: int
+    # None for a given-up Logic game, which has no solve time.
+    duration_ms: int | None
     completed_at: datetime
+    given_up: bool = False
     rank: int = 0
 
 
-def _key(row: Row) -> tuple:
-    return (-row.score, row.duration_ms)
+def _key(game: str, row: Row) -> tuple:
+    # No time counts as the slowest, never the fastest.
+    duration = math.inf if row.duration_ms is None else row.duration_ms
+    if game == Game.LOGIC:
+        return (row.given_up, -row.score, duration)
+    return (-row.score, row.given_up, duration)
 
 
-def rank(rows: Iterable[Row]) -> list[Row]:
+def rank(game: str, rows: Iterable[Row]) -> list[Row]:
     """The rows in leaderboard order, each with its rank. Tied players share a rank."""
-    ordered = sorted(rows, key=lambda row: (_key(row), row.completed_at))
+    ordered = sorted(rows, key=lambda row: (_key(game, row), row.completed_at))
     ranked: list[Row] = []
     for position, row in enumerate(ordered, start=1):
-        tied = ranked and _key(ranked[-1]) == _key(row)
+        tied = ranked and _key(game, ranked[-1]) == _key(game, row)
         ranked.append(replace(row, rank=ranked[-1].rank if tied else position))
     return ranked
 

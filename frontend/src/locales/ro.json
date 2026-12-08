@@ -122,6 +122,7 @@
   },
   "leaderboards": {
     "title": "Clasamente",
+    "gaveUp": "a renunțat",
     "games": "Jocuri",
     "scope": "Clasament",
     "scopes": {
