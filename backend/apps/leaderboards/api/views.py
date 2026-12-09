@@ -4,7 +4,8 @@ import uuid
 from datetime import date
 
 from drf_spectacular.utils import extend_schema
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -20,6 +21,7 @@ def _viewer(request: Request) -> uuid.UUID | None:
 
 @extend_schema(parameters=[LeaderboardQuerySerializer], responses=LeaderboardSerializer)
 @api_view(["GET"])
+@permission_classes([AllowAny])  # past days answer with their own 403, not the archive tier
 def global_leaderboard(request: Request, game: str, day: date) -> Response:
     """A game's leaderboard for today (``today`` or today's date): signed-in players only, open
     to everyone, guests included.
