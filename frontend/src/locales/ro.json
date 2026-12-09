@@ -30,6 +30,16 @@
       "scoringHeading": "Punctaj",
       "title": "Cum se joacă"
     },
+    "locked": {
+      "signIn": {
+        "message": "Autentifică-te ca să vezi asta",
+        "button": "Autentifică-te"
+      },
+      "subscribe": {
+        "message": "Arhiva este pentru abonați",
+        "button": "Abonează-te"
+      }
+    },
     "retry": "Încearcă din nou",
     "time": "Timp",
     "seeLeaderboard": "Vezi clasamentul"
