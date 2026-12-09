@@ -73,6 +73,14 @@ def test_logic_given_up_counts_as_played_without_a_solve_time(user, finish):
     assert logic == selectors.LogicStats(played=3, avg_solve_ms=75_000, best_solve_ms=60_000)
 
 
+def test_logic_keeps_a_best_solve_time_of_0(user, finish):
+    # A best of 0 is a best, not "none yet": a slower solve after it doesn't replace it.
+    finish(user.player_id, Game.LOGIC, solved=True, active_ms=0)
+    finish(user.player_id, Game.LOGIC, solved=True, active_ms=40_000)
+
+    assert selectors.get_user_game_stats(user).logic.best_solve_ms == 0
+
+
 def test_math_averages_scores_and_counts_exact_solves(user, finish):
     finish(user.player_id, Game.MATH, solved=True, score=1000)
     finish(user.player_id, Game.MATH, solved=False, score=800)

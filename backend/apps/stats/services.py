@@ -108,7 +108,9 @@ def record_game_stats(result: GameResult) -> None:
     if measure is not None:
         stats.measure_total += measure
         stats.measure_count += 1
-        stats.measure_best = min(stats.measure_best or measure, measure)
+        stats.measure_best = (
+            measure if stats.measure_best is None else min(stats.measure_best, measure)
+        )
     stats.save()
 
 
