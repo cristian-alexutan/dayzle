@@ -1,14 +1,15 @@
 """API views for the subscriptions app."""
 
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from apps.common.permissions import IsUser, get_tier
+from apps.common.permissions import IsSubscriber, IsUser, get_tier
+from apps.common.players import get_guest_id
 
 from .. import selectors, services
-from .serializers import SubscriptionStatusSerializer
+from .serializers import ArchiveEntrySerializer, SubscriptionStatusSerializer
 
 
 def _status(user) -> Response:
@@ -42,3 +43,15 @@ def activate(request: Request) -> Response:
 def cancel(request: Request) -> Response:
     """Cancel the subscription. The archive locks again; archive results stay saved."""
     return _status(services.cancel(request.user))
+
+
+@extend_schema(
+    parameters=[OpenApiParameter("game", str, required=False)],
+    responses=ArchiveEntrySerializer(many=True),
+)
+@api_view(["GET"])
+@permission_classes([IsSubscriber])
+def archive_list(request: Request) -> Response:
+    """Past puzzles of all games, or of one with ``?game=``, for subscribers and admins."""
+    entries = selectors.list_archive(get_guest_id(request), request.query_params.get("game"))
+    return Response(ArchiveEntrySerializer(entries, many=True).data)

@@ -15,7 +15,7 @@ from apps.games.math.exceptions import (
 )
 from apps.games.math.models import MathPuzzle
 from apps.games.math.rules import Difficulty, Operator, Step
-from apps.puzzles.exceptions import ArchiveUnavailableError, NoPuzzleError
+from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import Game
 from apps.puzzles.tests.factories import DailyPuzzleFactory
 from apps.results.exceptions import AlreadyPlayedError
@@ -237,8 +237,8 @@ def test_a_day_without_content_has_no_puzzle():
         services.open_game(uuid.uuid4(), today_in_romania())
 
 
-def test_only_todays_puzzle_is_playable(today):
-    with pytest.raises(ArchiveUnavailableError):
+def test_a_past_day_without_a_puzzle_has_no_puzzle(today):
+    with pytest.raises(NoPuzzleError):
         services.open_game(uuid.uuid4(), today - timedelta(days=1))
 
 

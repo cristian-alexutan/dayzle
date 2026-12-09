@@ -96,6 +96,12 @@ def ensure_daily_game(
     others load its game.
     """
     puzzle = get_geo_puzzle(daily_puzzle, region)
+    if daily_puzzle.date < today_in_romania():
+        # A past day (archive) only opens a game that was already made: it is never made now,
+        # so it can't become a second game nobody played that day or use up locations.
+        if puzzle is None or len(puzzle.entries.all()) != rules.ROUNDS:
+            raise NoPuzzleError()
+        return puzzle
     if puzzle is not None and any(not loc.is_active for loc in ordered_locations(puzzle)):
         puzzle = _replace_if_unplayed(puzzle, rng or random.Random())
     if puzzle is None:
@@ -135,7 +141,7 @@ def _replace_if_unplayed(puzzle: GeoPuzzle, rng: random.Random) -> GeoPuzzle | N
 def get_playable_day(day: date) -> DailyPuzzle:
     """The Geo calendar entry for a playable day, made for today if it doesn't exist yet.
 
-    Other days follow the shared rules (``archive_unavailable``, ``no_puzzle``).
+    Other days follow the shared rules (past days need a subscriber, future days are ``no_puzzle``).
     """
     if day == today_in_romania():
         DailyPuzzle.objects.get_or_create(game=Game.GEO, date=day)
