@@ -1,16 +1,12 @@
-from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 
-from apps.common.time import today_in_romania
-from apps.games.logic import rules, services
+from apps.games.logic import rules
 from apps.games.logic.admin import LogicPuzzleAdmin
 from apps.games.logic.models import LogicPuzzle
-from apps.games.logic.selectors import get_playable_logic_puzzle
-from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import Game
 from apps.puzzles.registry import get_games
 from apps.puzzles.tests.factories import DailyPuzzleFactory
@@ -95,36 +91,7 @@ def test_the_admin_locks_a_played_puzzle():
     }
 
 
-def test_the_game_is_registered():
-    assert "logic" in [game.key for game in get_games()]
-
-
-def test_seed_gives_a_day_the_demo_level():
-    daily_puzzle = DailyPuzzleFactory(game=Game.LOGIC)
-
-    services.seed_puzzle(daily_puzzle)
-
-    puzzle = LogicPuzzle.objects.get(daily_puzzle=daily_puzzle)
-    assert puzzle.regions == rules.DEMO_REGIONS
-    assert puzzle.solution == rules.DEMO_SOLUTION
-
-
-def test_todays_puzzle_is_playable():
-    puzzle = LogicPuzzleFactory()
-
-    assert get_playable_logic_puzzle(today_in_romania()) == puzzle
-
-
-def test_a_day_without_a_grid_has_no_puzzle():
-    DailyPuzzleFactory(game=Game.LOGIC)
-
-    with pytest.raises(NoPuzzleError):
-        get_playable_logic_puzzle(today_in_romania())
-
-
-def test_a_future_puzzle_is_not_playable():
-    tomorrow = today_in_romania() + timedelta(days=1)
-    LogicPuzzleFactory(daily_puzzle__date=tomorrow)
-
-    with pytest.raises(NoPuzzleError):
-        get_playable_logic_puzzle(tomorrow)
+def test_the_game_is_registered_without_admin_scheduling():
+    game = next(game for game in get_games() if game.key == "logic")
+    # Its grids are generated when a day is first opened, so the admin doesn't warn about days.
+    assert game.scheduled_by_admin is False

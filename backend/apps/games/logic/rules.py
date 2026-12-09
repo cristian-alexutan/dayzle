@@ -7,6 +7,10 @@ A cell is a ``(row, col)`` pair, counted from 0. ``regions[row][col]`` is the re
 cell (0 to size - 1), and ``solution[row]`` is the column of the sun on that row.
 """
 
+import random
+from dataclasses import dataclass
+from datetime import date
+
 Cell = tuple[int, int]
 Regions = list[list[int]]
 
@@ -14,8 +18,8 @@ Regions = list[list[int]]
 MIN_SIZE = 4
 MAX_SIZE = 9
 
-# The hand-made level used until the generator exists. It has exactly one solution
-# (``tests/test_rules.py`` checks it with ``count_solutions``).
+# A hand-made level with exactly one solution (``tests/test_rules.py`` checks it), used by the
+# tests and when the generator fails.
 DEMO_SIZE = 6
 DEMO_REGIONS: Regions = [
     [1, 0, 0, 0, 2, 2],
@@ -26,6 +30,15 @@ DEMO_REGIONS: Regions = [
     [5, 5, 5, 5, 5, 5],
 ]
 DEMO_SOLUTION = [2, 0, 4, 1, 3, 5]
+
+
+# The grid grows over the week, so Monday is the easiest day and Sunday the hardest.
+SIZE_BY_WEEKDAY = (6, 6, 7, 7, 8, 8, 9)  # Monday to Sunday
+
+
+def size_for(day: date) -> int:
+    """The grid size of a day's puzzle."""
+    return SIZE_BY_WEEKDAY[day.weekday()]
 
 
 def is_in_grid(cell: Cell, size: int) -> bool:
@@ -88,21 +101,22 @@ def hint_candidates(solution: list[int], suns: list[Cell], hints: list[Cell]) ->
     return [(row, col) for row, col in enumerate(solution) if (row, col) not in known]
 
 
-def count_solutions(regions: Regions, limit: int = 2) -> int:
-    """Count the solutions of a grid with backtracking, stopping at ``limit``.
+def find_solutions(regions: Regions, limit: int = 2) -> list[list[int]]:
+    """Find the solutions of a grid with backtracking, stopping after ``limit`` of them.
 
-    A puzzle is valid only when this returns 1. The search fills one row at a time and keeps
-    the columns and regions already used, so each row only tries the cells that are still free.
+    Each solution gives the column of the sun on every row. A puzzle is valid only when there
+    is exactly one. The search fills one row at a time and keeps the columns and regions
+    already used, so each row only tries the cells that are still free.
     """
     size = len(regions)
     used_cols: set[int] = set()
     used_regions: set[int] = set()
-    found = 0
+    columns: list[int] = []
+    found: list[list[int]] = []
 
-    def place(row: int, prev_col: int | None) -> None:
-        nonlocal found
+    def place(row: int) -> None:
         if row == size:
-            found += 1
+            found.append(columns[:])
             return
         for col in range(size):
             region = regions[row][col]
@@ -110,18 +124,25 @@ def count_solutions(regions: Regions, limit: int = 2) -> int:
                 continue
             # Only the sun on the row above can touch this one: same row and column are
             # already excluded, and rows further up are too far away.
-            if prev_col is not None and abs(prev_col - col) <= 1:
+            if columns and abs(columns[-1] - col) <= 1:
                 continue
             used_cols.add(col)
             used_regions.add(region)
-            place(row + 1, col)
+            columns.append(col)
+            place(row + 1)
+            columns.pop()
             used_cols.discard(col)
             used_regions.discard(region)
-            if found >= limit:
+            if len(found) >= limit:
                 return
 
-    place(0, None)
+    place(0)
     return found
+
+
+def count_solutions(regions: Regions, limit: int = 2) -> int:
+    """How many solutions a grid has, counting up to ``limit``."""
+    return len(find_solutions(regions, limit))
 
 
 def split_regions(regions: Regions) -> list[int]:
@@ -176,3 +197,151 @@ def validate_puzzle(size: int, regions: Regions, solution: list[int]) -> list[st
     if count_solutions(regions) != 1:
         problems.append("The grid has more than one solution.")
     return problems
+
+
+# Generating a puzzle
+
+
+class GenerationFailedError(Exception):
+    """No puzzle with exactly one solution was found in the allowed attempts."""
+
+
+@dataclass(frozen=True)
+class GeneratedPuzzle:
+    size: int
+    regions: Regions
+    solution: list[int]
+
+
+# When regions grow, the smallest one grows next this often, and a random one otherwise: always
+# the smallest makes look-alike blocks, always random makes one region swallow the grid.
+GROW_SMALLEST_CHANCE = 0.6
+
+
+def _neighbors(cell: Cell, size: int) -> list[Cell]:
+    row, col = cell
+    around = [(row - 1, col), (row + 1, col), (row, col - 1), (row, col + 1)]
+    return [neighbor for neighbor in around if is_in_grid(neighbor, size)]
+
+
+def random_solution(size: int, rng: random.Random) -> list[int]:
+    """A random column for the sun of every row: all columns different, no two suns touching."""
+
+    def fill(columns: list[int]) -> list[int] | None:
+        if len(columns) == size:
+            return columns
+        options = [col for col in range(size) if col not in columns]
+        rng.shuffle(options)
+        for col in options:
+            if columns and abs(columns[-1] - col) <= 1:
+                continue
+            filled = fill([*columns, col])
+            if filled is not None:
+                return filled
+        return None
+
+    solution = fill([])
+    if solution is None:  # only grids smaller than 4 × 4 have no solution at all
+        raise GenerationFailedError(f"A {size} × {size} grid has no valid solution.")
+    return solution
+
+
+def grow_regions(solution: list[int], rng: random.Random) -> Regions:
+    """Color the grid: each region starts at one sun of ``solution`` and grows one free
+    neighboring cell at a time, until every cell belongs to a region.
+
+    Every region is one connected piece and holds exactly one sun of ``solution``.
+    """
+    size = len(solution)
+    regions = [[-1] * size for _ in range(size)]
+    cells: list[list[Cell]] = []
+    for row, col in enumerate(solution):
+        regions[row][col] = row
+        cells.append([(row, col)])
+
+    def free_neighbors(region: int) -> list[Cell]:
+        return [
+            neighbor
+            for cell in cells[region]
+            for neighbor in _neighbors(cell, size)
+            if regions[neighbor[0]][neighbor[1]] == -1
+        ]
+
+    for _ in range(size * size - size):
+        growing = [region for region in range(size) if free_neighbors(region)]
+        if rng.random() < GROW_SMALLEST_CHANCE:
+            smallest = min(len(cells[region]) for region in growing)
+            growing = [region for region in growing if len(cells[region]) == smallest]
+        region = rng.choice(growing)
+        row, col = rng.choice(free_neighbors(region))
+        regions[row][col] = region
+        cells[region].append((row, col))
+    return regions
+
+
+def _reachable(regions: Regions, start: Cell) -> set[Cell]:
+    """The cells of ``start``'s region that can be reached from it, side by side."""
+    size = len(regions)
+    region = regions[start[0]][start[1]]
+    reached = {start}
+    to_visit = [start]
+    while to_visit:
+        for row, col in _neighbors(to_visit.pop(), size):
+            if regions[row][col] == region and (row, col) not in reached:
+                reached.add((row, col))
+                to_visit.append((row, col))
+    return reached
+
+
+def _rule_out(regions: Regions, solution: list[int], other: list[int], rng: random.Random) -> bool:
+    """Change the grid so that ``other`` is no longer a solution, keeping ``solution`` one.
+
+    Moves a sun of ``other`` that isn't in ``solution`` into a neighboring region, which then
+    holds two of ``other``'s suns. If that cuts its old region in two, the piece without the
+    old region's sun of ``solution`` moves along, so every region stays one piece with exactly
+    one sun of ``solution``. Returns False when no sun of ``other`` borders another region.
+
+    Region ``r`` is the one grown around the sun of row ``r`` (see ``grow_regions``).
+    """
+    size = len(regions)
+    cells = [(row, col) for row, col in enumerate(other) if col != solution[row]]
+    rng.shuffle(cells)
+    for row, col in cells:
+        old = regions[row][col]
+        targets = sorted({regions[r][c] for r, c in _neighbors((row, col), size)} - {old})
+        if not targets:
+            continue
+        new = rng.choice(targets)
+        regions[row][col] = new
+        kept = _reachable(regions, (old, solution[old]))
+        for r in range(size):
+            for c in range(size):
+                if regions[r][c] == old and (r, c) not in kept:
+                    regions[r][c] = new
+        return True
+    return False
+
+
+def generate(
+    size: int, rng: random.Random | None = None, attempts: int = 20, fixes: int = 200
+) -> GeneratedPuzzle:
+    """A random puzzle of ``size`` × ``size`` with exactly one solution.
+
+    Picks a random solution and grows a region around each of its suns. While the solver finds
+    another solution, one cell of that solution moves to a neighboring region, which rules it
+    out. If a grid can't be fixed in ``fixes`` moves, it starts again, up to ``attempts`` times.
+    Pass a seeded ``rng`` for repeatable puzzles. Raises ``GenerationFailedError`` otherwise.
+    """
+    if not MIN_SIZE <= size <= MAX_SIZE:
+        raise GenerationFailedError(f"The size must be from {MIN_SIZE} to {MAX_SIZE}.")
+    rng = rng or random.Random()
+    for _ in range(attempts):
+        solution = random_solution(size, rng)
+        regions = grow_regions(solution, rng)
+        for _ in range(fixes):
+            others = [found for found in find_solutions(regions) if found != solution]
+            if not others:
+                return GeneratedPuzzle(size, regions, solution)
+            if not _rule_out(regions, solution, others[0], rng):
+                break
+    raise GenerationFailedError(f"No {size} × {size} puzzle found in {attempts} attempts.")

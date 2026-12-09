@@ -1,3 +1,6 @@
+import random
+from datetime import date
+
 import pytest
 
 from apps.games.logic import rules
@@ -145,3 +148,70 @@ def test_hint_candidates_skip_rows_with_their_sun_or_a_hint():
     hints = [(2, 4)]
 
     assert rules.hint_candidates(solution, suns, hints) == [(1, 0), (3, 1)]
+
+
+# The generator
+
+
+def test_the_grid_grows_over_the_week():
+    monday = date(2026, 12, 7)
+    sizes = [rules.size_for(date.fromordinal(monday.toordinal() + offset)) for offset in range(7)]
+    assert sizes == [6, 6, 7, 7, 8, 8, 9]
+
+
+def test_find_solutions_returns_the_columns_of_each_solution():
+    assert rules.find_solutions(DEMO_REGIONS) == [DEMO_SOLUTION]
+
+
+def test_find_solutions_stops_at_the_limit():
+    regions = [[row] * 5 for row in range(5)]  # one region per row: many solutions
+    assert len(rules.find_solutions(regions, limit=3)) == 3
+
+
+@pytest.mark.parametrize("size", range(4, 10))
+def test_a_random_solution_follows_the_rules(size):
+    solution = rules.random_solution(size, random.Random(size))
+
+    assert sorted(solution) == list(range(size))  # one sun per row and per column
+    assert all(abs(a - b) > 1 for a, b in zip(solution, solution[1:], strict=False))
+
+
+def test_regions_grow_around_the_suns_in_one_piece_each():
+    solution = rules.random_solution(7, random.Random(1))
+
+    regions = rules.grow_regions(solution, random.Random(2))
+
+    assert rules.split_regions(regions) == []
+    assert [regions[row][col] for row, col in enumerate(solution)] == list(range(7))
+    assert {cell for row in regions for cell in row} == set(range(7))
+
+
+@pytest.mark.parametrize("size", range(4, 10))
+def test_generated_puzzles_are_valid_with_exactly_one_solution(size):
+    for seed in range(5):
+        puzzle = rules.generate(size, random.Random(seed))
+
+        assert puzzle.size == size
+        assert rules.validate_puzzle(size, puzzle.regions, puzzle.solution) == []
+        assert rules.find_solutions(puzzle.regions) == [puzzle.solution]
+
+
+def test_the_same_seed_gives_the_same_puzzle():
+    assert rules.generate(8, random.Random(42)) == rules.generate(8, random.Random(42))
+
+
+def test_ruling_out_another_solution_keeps_the_regions_whole():
+    regions = [[row] * 5 for row in range(5)]
+    solution, other = rules.find_solutions(regions, limit=2)
+
+    assert rules._rule_out(regions, solution, other, random.Random(0))
+
+    assert other not in rules.find_solutions(regions, limit=50)
+    assert solution in rules.find_solutions(regions, limit=50)
+    assert rules.split_regions(regions) == []
+
+
+@pytest.mark.parametrize("size", [3, 10])
+def test_generating_an_unsupported_size_fails(size):
+    with pytest.raises(rules.GenerationFailedError):
+        rules.generate(size)

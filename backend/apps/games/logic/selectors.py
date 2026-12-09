@@ -1,18 +1,12 @@
 """Read queries for the Logic game app."""
 
-from datetime import date
-
-from apps.puzzles.exceptions import NoPuzzleError
-from apps.puzzles.models import Game
-from apps.puzzles.selectors import get_playable_puzzle
+from apps.puzzles.models import DailyPuzzle
 
 from .models import LogicPuzzle
 
 
-def get_playable_logic_puzzle(day: date) -> LogicPuzzle:
-    """The day's grid, or ``NoPuzzleError`` if the calendar entry has no grid yet."""
-    puzzle = get_playable_puzzle(Game.LOGIC, day)
-    try:
-        return LogicPuzzle.objects.select_related("daily_puzzle").get(daily_puzzle=puzzle)
-    except LogicPuzzle.DoesNotExist:
-        raise NoPuzzleError() from None
+def get_logic_puzzle(daily_puzzle: DailyPuzzle) -> LogicPuzzle | None:
+    """The grid of this calendar entry, or None if it has none yet."""
+    return (
+        LogicPuzzle.objects.select_related("daily_puzzle").filter(daily_puzzle=daily_puzzle).first()
+    )

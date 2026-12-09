@@ -13,17 +13,24 @@ The player's progress lives in ``GameResult.details``:
 Nothing is checked against the solution while playing, so the game never tells the player where
 a sun belongs, unless they pay for a hint. Every puzzle has exactly one solution, so a full board
 with no rule broken is that solution and finishes the game.
+
+Nobody has to schedule the puzzles: the first time a day's game is opened, its grid is generated
+(``ensure_daily_puzzle``) and every player gets that same grid. An admin can still add a grid
+by hand for a day before anyone opens it.
 """
 
+import logging
 import random
 import uuid
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
-from apps.puzzles.models import DailyPuzzle
+from apps.common.time import today_in_romania
+from apps.puzzles.models import DailyPuzzle, Game
+from apps.puzzles.selectors import get_playable_puzzle
 from apps.results.exceptions import AlreadyPlayedError
 from apps.results.models import GameResult
 from apps.results.services import complete, save_progress, start_or_resume
@@ -32,7 +39,9 @@ from apps.results.services import give_up as give_up_result
 from . import rules
 from .exceptions import InvalidCellError, NothingToHintError
 from .models import LogicPuzzle
-from .selectors import get_playable_logic_puzzle
+from .selectors import get_logic_puzzle
+
+logger = logging.getLogger(__name__)
 
 
 class CellContent(StrEnum):
@@ -59,9 +68,56 @@ class CellOutcome:
     conflicts: list[rules.Cell]
 
 
+def generate_puzzle(size: int, rng: random.Random | None = None) -> rules.GeneratedPuzzle:
+    """A random grid with exactly one solution, or the demo level if the generator fails, so a
+    day is never left without a puzzle."""
+    try:
+        return rules.generate(size, rng)
+    except rules.GenerationFailedError as error:
+        logger.warning(
+            "Logic: generating a %s × %s grid failed (%s); using the demo level.", size, size, error
+        )
+        return rules.GeneratedPuzzle(
+            rules.DEMO_SIZE, [row[:] for row in rules.DEMO_REGIONS], rules.DEMO_SOLUTION[:]
+        )
+
+
+def ensure_daily_puzzle(daily_puzzle: DailyPuzzle, rng: random.Random | None = None) -> LogicPuzzle:
+    """The day's grid, generated the first time it's needed, in the size of its weekday.
+
+    A grid an admin added for the day is used as it is. Safe when several requests make it at
+    once: one wins and the others load its grid.
+    """
+    puzzle = get_logic_puzzle(daily_puzzle)
+    if puzzle is not None:
+        return puzzle
+    generated = generate_puzzle(rules.size_for(daily_puzzle.date), rng)
+    try:
+        with transaction.atomic():
+            LogicPuzzle.objects.create(
+                daily_puzzle=daily_puzzle,
+                size=generated.size,
+                regions=generated.regions,
+                solution=generated.solution,
+            )
+    except IntegrityError:
+        pass  # another request made it first
+    return get_logic_puzzle(daily_puzzle)
+
+
+def get_playable_day(day: date) -> DailyPuzzle:
+    """The Logic calendar entry for a playable day, made for today if it doesn't exist yet.
+
+    Other days follow the shared rules (``archive_unavailable``, ``no_puzzle``).
+    """
+    if day == today_in_romania():
+        DailyPuzzle.objects.get_or_create(game=Game.LOGIC, date=day)
+    return get_playable_puzzle(Game.LOGIC, day)
+
+
 def open_game(guest_id: uuid.UUID, day: date) -> LogicGame:
     """Return the player's game for the day, starting it (and its clock) on first open."""
-    puzzle = get_playable_logic_puzzle(day)
+    puzzle = ensure_daily_puzzle(get_playable_day(day))
     return LogicGame(start_or_resume(guest_id, puzzle.daily_puzzle), puzzle)
 
 
@@ -191,10 +247,5 @@ def give_up(guest_id: uuid.UUID, day: date) -> LogicGame:
 
 
 def seed_puzzle(daily_puzzle: DailyPuzzle) -> None:
-    """``seed_dev`` hook: give a new day the demo level, until the generator exists."""
-    LogicPuzzle.objects.create(
-        daily_puzzle=daily_puzzle,
-        size=rules.DEMO_SIZE,
-        regions=[row[:] for row in rules.DEMO_REGIONS],
-        solution=rules.DEMO_SOLUTION[:],
-    )
+    """``seed_dev`` hook: generate the day's grid ahead of time."""
+    ensure_daily_puzzle(daily_puzzle)
