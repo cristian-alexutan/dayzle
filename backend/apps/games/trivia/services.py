@@ -18,6 +18,7 @@ from apps.results.services import (
     complete,
     complete_practice,
     give_up_practice,
+    lock_practice_in_progress,
     save_practice_progress,
     save_progress,
     start_or_resume,
@@ -82,7 +83,9 @@ def _removed_choices(details: dict, question_id: int) -> list[int]:
 
 def _lock_in_progress(result: GameResult | PracticeGame) -> GameResult | PracticeGame:
     """Lock the result so two simultaneous requests can't both change the same question."""
-    locked = type(result).objects.select_for_update().get(pk=result.pk)
+    if isinstance(result, PracticeGame):
+        return lock_practice_in_progress(result)
+    locked = GameResult.objects.select_for_update().get(pk=result.pk)
     if locked.status == GameResult.Status.COMPLETED:
         raise AlreadyPlayedError()
     return locked

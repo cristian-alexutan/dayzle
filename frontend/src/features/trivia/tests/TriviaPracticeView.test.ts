@@ -91,6 +91,9 @@ describe('TriviaGameView in practice', () => {
 
     await wrapper.find('[data-test="new-quiz"]').trigger('click')
     await flushPromises()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    document.body.querySelector<HTMLElement>('[data-test="new-game-confirm"]')!.click()
+    await flushPromises()
 
     expect(fetchMock.mock.calls[1]![0]).toBe('/api/v1/games/trivia/practice/new/')
     expect(fetchMock.mock.calls[1]![1].method).toBe('POST')
@@ -178,6 +181,18 @@ describe('TriviaGameView in practice', () => {
 
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/badges/'))).toBe(false)
     expect(document.body.querySelector('[data-test="earned-badges"]')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('says so when there are too few questions for a new practice quiz', async () => {
+    const wrapper = await mountPractice(jsonResponse(200, makePractice()))
+    fetchMock.mockResolvedValueOnce(errorResponse(404, 'no_puzzle'))
+
+    await wrapper.find('[data-test="new-quiz"]').trigger('click')
+    await flushPromises()
+
+    expect(urls()).toEqual(['/api/v1/games/trivia/practice/', '/api/v1/games/trivia/practice/new/'])
+    expect(wrapper.find('[data-test="answer-error"]').text()).toContain('destule întrebări')
     wrapper.unmount()
   })
 })

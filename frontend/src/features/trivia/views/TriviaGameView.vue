@@ -11,6 +11,8 @@ import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
+import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
+import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 
@@ -137,7 +139,8 @@ function startNewQuiz() {
     onSuccess: () => progress.next(),
     onError: (error) => {
       const code = errorCode(error)
-      if (code !== null && RESYNC_CODES.has(code)) query.refetch()
+      if (code === 'no_puzzle') answerError.value = t('trivia.practice.tooFew')
+      else if (code !== null && RESYNC_CODES.has(code)) query.refetch()
       else answerError.value = t('trivia.errors.generic')
     },
   })
@@ -161,6 +164,17 @@ function choose(choiceId: number) {
     },
   )
 }
+/** A new game mid-game drops the board, so the player is asked first once they've played. */
+const {
+  visible: newGameVisible,
+  request: requestNewGame,
+  confirm: confirmNewGame,
+} = useConfirmedRestart(
+  () =>
+    inProgress.value &&
+    ((game.value?.answers.length ?? 0) > 0 || (game.value?.hints.length ?? 0) > 0),
+  startNewQuiz,
+)
 </script>
 
 <template>
@@ -171,10 +185,11 @@ function choose(choiceId: number) {
         :label="t('trivia.practice.newQuiz')"
         icon="pi pi-sync"
         :loading="newQuiz.isPending.value"
-        :disabled="answer.isPending.value || hint.isPending.value"
+        :disabled="answer.isPending.value || hint.isPending.value || giveUp.isPending.value"
         data-test="new-quiz"
-        @click="startNewQuiz"
+        @click="requestNewGame()"
       />
+      <NewGameConfirm v-if="practice" v-model:visible="newGameVisible" @confirm="confirmNewGame" />
       <GameActionButton
         v-if="canHint"
         :label="t('trivia.hint.label')"
@@ -198,7 +213,7 @@ function choose(choiceId: number) {
       data-test="loading"
     />
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
-      {{ t('trivia.noPuzzle') }}
+      {{ t(practice ? 'trivia.practice.tooFew' : 'trivia.noPuzzle') }}
     </AppMessage>
     <LockedPage
       v-else-if="lockedVariant"
