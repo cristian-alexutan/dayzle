@@ -3,15 +3,19 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import EarnedBadges from '@/shared/components/EarnedBadges.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 
 import { useDistanceFormat } from '../composables/useDistanceFormat'
+import { useEarnedBadges } from '../api/queries'
 import type { GeoGame } from '../types'
 import GeoMap from './GeoMap.vue'
 
 const props = defineProps<{ game: GeoGame }>()
 
 const { t } = useI18n()
+const { badges, signedOut } = useEarnedBadges(useGameDay())
 const formatDistance = useDistanceFormat()
 
 const result = computed(() => `${props.game.total_score}/${props.game.max_score}`)
@@ -25,6 +29,7 @@ const title = computed(() => {
   <section class="geo-result" data-test="result">
     <h2 class="geo-result__title">{{ title }}</h2>
     <ResultCard game="geo" :result="result" :duration-ms="game.duration_ms" />
+    <EarnedBadges :badges="badges()" :signed-out="signedOut()" />
     <GeoMap
       :bounds="game.region.bounds"
       :results="game.results"

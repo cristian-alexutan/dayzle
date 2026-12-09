@@ -34,6 +34,52 @@
     "title": "Your account",
     "unconfigured": "Set VITE_GOOGLE_CLIENT_ID in frontend/.env to enable the Google Sign-In button. You can continue playing as a guest."
   },
+  "badges": {
+    "title": "Badges",
+    "loading": "Loading your badges",
+    "signIn": "Sign in to see your badges",
+    "errors": {
+      "generic": "Your badges could not be loaded."
+    },
+    "level": "Level {level}",
+    "earned": "Earned",
+    "earnedTitle": "New badge",
+    "signInToEarn": "Sign in to earn badges",
+    "items": {
+      "streak": {
+        "name": "Streak",
+        "rule": "Finish a daily game 7, 30 and 100 days in a row"
+      },
+      "regular": {
+        "name": "Regular",
+        "rule": "Finish 10, 50 and 100 games"
+      },
+      "completionist": {
+        "name": "Completionist",
+        "rule": "Finish all 5 games on the same day"
+      },
+      "first_try": {
+        "name": "First try",
+        "rule": "Solve Cuvântăl with 1 guess"
+      },
+      "perfect_quiz": {
+        "name": "Perfect quiz",
+        "rule": "Score 5 out of 5 in Trivia"
+      },
+      "flawless": {
+        "name": "Flawless",
+        "rule": "Solve Sunspots with 0 mistakes"
+      },
+      "on_target": {
+        "name": "On target",
+        "rule": "Reach the target exactly in Numărăl"
+      },
+      "bullseye": {
+        "name": "Bullseye",
+        "rule": "Score 1000 in a RoGuesser round"
+      }
+    }
+  },
   "common": {
     "giveUp": {
       "cancel": "Keep playing",
