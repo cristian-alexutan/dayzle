@@ -281,8 +281,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * @description Help on from the board these steps make: the two numbers to combine next, or the first
-         *     step of a solution when the board can no longer reach the target. Each hint costs points.
+         * @description Reveal the next step of the solution (``hint_steps``), whatever the board looks like. Each
+         *     costs ``hint_penalty`` points; 409 ``nothing_to_hint`` once every step is shown.
          */
         post: operations["v1_games_math_hint_create"];
         delete?: never;
@@ -640,18 +640,6 @@ export interface components {
             center: components["schemas"]["Point"];
             radius_m: number;
         };
-        /**
-         * @description A hint and the updated board. Exactly one of ``pair`` and ``restart`` is set.
-         *
-         *     ``pair``: the two numbers of the board to combine next (the operator stays secret).
-         *     ``restart``: the board can no longer reach the target; the first step of a solution from
-         *     the starting numbers, operator included.
-         */
-        HintResult: {
-            pair: number[] | null;
-            restart: components["schemas"]["Step"] | null;
-            game: components["schemas"]["MathGame"];
-        };
         Leaderboard: {
             game: components["schemas"]["GameEnum"];
             /** Format: date */
@@ -730,8 +718,9 @@ export interface components {
             readonly solution: components["schemas"]["PlayedStep"][] | null;
             readonly min_operations: number | null;
             readonly difficulty: (components["schemas"]["DifficultyEnum"] | components["schemas"]["NullEnum"]) | null;
-            /** @description How many hints the player took; each costs ``hint_penalty`` points at the end. */
+            /** @description How many steps of the solution hints have shown; each costs ``hint_penalty`` points. */
             readonly hints: number;
+            readonly hint_steps: components["schemas"]["PlayedStep"][];
             readonly hint_penalty: number;
         };
         /** @description A round the player didn't guess because they gave up, with its real location. */
@@ -797,11 +786,6 @@ export interface components {
          * @enum {string}
          */
         StatusEnum: "in_progress" | "completed";
-        Step: {
-            left: number;
-            op: components["schemas"]["OpEnum"];
-            right: number;
-        };
         StepInput: {
             left: number;
             op: components["schemas"]["OpEnum"];
@@ -1235,20 +1219,14 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StepsInput"];
-                "application/x-www-form-urlencoded": components["schemas"]["StepsInput"];
-                "multipart/form-data": components["schemas"]["StepsInput"];
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HintResult"];
+                    "application/json": components["schemas"]["MathGame"];
                 };
             };
         };

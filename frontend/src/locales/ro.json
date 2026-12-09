@@ -206,7 +206,8 @@
     "finish": "Termină cu cel mai apropiat număr",
     "hint": {
       "label": "Indiciu",
-      "restart": "Încearcă să începi cu: {step}"
+      "steps": "Pașii soluției",
+      "nothingLeft": "Ai toată soluția. Poți s-o faci!"
     },
     "history": {
       "count": "{count} din {max} pași",
@@ -254,8 +255,7 @@
       "labelPart": "{label}, {part}",
       "new": "NOU",
       "refused": "pas refuzat",
-      "selected": "selectat",
-      "hinted": "indiciu"
+      "selected": "selectat"
     },
     "title": "Numărăl",
     "undo": "Anulează pasul"

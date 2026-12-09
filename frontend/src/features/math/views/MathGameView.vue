@@ -29,6 +29,7 @@ import MathTarget from '../components/MathTarget.vue'
 import NumberTile from '../components/NumberTile.vue'
 import OperatorPicker from '../components/OperatorPicker.vue'
 import StepHistory from '../components/StepHistory.vue'
+import StepList from '../components/StepList.vue'
 import { useEasterEggs } from '../composables/useEasterEggs'
 import { closestSoFar, useMathBoard } from '../composables/useMathBoard'
 import { OPERATOR_SYMBOLS, type StepInput } from '../types'
@@ -95,39 +96,20 @@ function onRefused(error: Error, refusedMessage: string) {
   query.refetch()
 }
 
-/**
- * What the last hint said, until the next step, undo or reset: the two numbers to combine
- * (`pair`), or the first step of a solution when the board can't reach the target (`restart`).
- */
-const hintPair = ref<[number, number] | null>(null)
-const hintRestart = ref<StepInput | null>(null)
+/** The steps of the solution that hints have shown so far, saved with the game. */
+const hintSteps = computed(() => game.value?.hint_steps ?? [])
 
-/** The tiles of the hinted pair. Two equal numbers light up two different tiles. */
-const hintedTileIds = computed(() => {
-  const ids = new Set<string>()
-  for (const value of hintPair.value ?? []) {
-    const tile = tiles.value.find((tile) => tile.value === value && !ids.has(tile.id))
-    if (tile) ids.add(tile.id)
-  }
-  return ids
-})
-
-const hintText = computed(() => {
-  const step = hintRestart.value
-  if (!step) return ''
-  return t('math.hint.restart', {
-    step: `${step.left} ${OPERATOR_SYMBOLS[step.op]} ${step.right}`,
-  })
-})
+/** A friendly message, such as when the whole solution is already shown. */
+const hintNotice = ref<string | null>(null)
 
 function takeHint() {
   serverError.value = null
-  hint.mutate(steps.value, {
-    onSuccess: ({ pair, restart }) => {
-      hintPair.value = pair ? [pair[0]!, pair[1]!] : null
-      hintRestart.value = restart
+  hintNotice.value = null
+  hint.mutate(undefined, {
+    onError: (error) => {
+      if (errorCode(error) === 'nothing_to_hint') hintNotice.value = t('math.hint.nothingLeft')
+      else onRefused(error, 'math.refused.server')
     },
-    onError: (error) => onRefused(error, 'math.refused.server'),
   })
 }
 
@@ -137,12 +119,6 @@ function confirmGiveUp() {
     onError: (error) => onRefused(error, 'math.errors.generic'),
   })
 }
-
-// A step, undo or reset changes the board, so the hint no longer applies.
-watch(steps, () => {
-  hintPair.value = null
-  hintRestart.value = null
-})
 
 const eggs = useEasterEggs()
 
@@ -286,7 +262,6 @@ onBeforeUnmount(() => {
             :tile="tile"
             :selected="firstId === tile.id"
             :refused="refusal?.tileId === tile.id"
-            :hinted="hintedTileIds.has(tile.id)"
             :shake="shake?.tileId === tile.id ? shake.count : 0"
             :disabled="boardDisabled"
             @select="selectTile(tile.id)"
@@ -306,10 +281,21 @@ onBeforeUnmount(() => {
         <i class="pi pi-exclamation-circle" aria-hidden="true" />
         <span>{{ message }}</span>
       </p>
-      <p v-if="hintText" class="math-game__hint" role="status" data-test="hint-restart">
+      <p v-if="hintNotice" class="math-game__hint" role="status" data-test="hint-notice">
         <i class="pi pi-lightbulb" aria-hidden="true" />
-        <span>{{ hintText }}</span>
+        <span>{{ hintNotice }}</span>
       </p>
+      <section
+        v-if="inProgress && hintSteps.length"
+        class="math-game__hint-steps"
+        data-test="hint-steps"
+      >
+        <h3 class="math-game__hint-heading">
+          <i class="pi pi-lightbulb" aria-hidden="true" />
+          {{ t('math.hint.steps') }}
+        </h3>
+        <StepList :steps="hintSteps" />
+      </section>
       <p v-if="closestText" class="math-game__closest" aria-hidden="true" data-test="closest">
         {{ closestText }}
       </p>
@@ -413,7 +399,20 @@ onBeforeUnmount(() => {
   }
 }
 
-/* The hint's advice: the theme's green, like other notices. */
+.math-game__hint-steps {
+  width: 100%;
+}
+
+.math-game__hint-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.4rem;
+  color: var(--dz-primary-strong);
+  font-size: 0.95rem;
+}
+
+/* The hint's notice: the theme's green, like other notices. */
 .math-game__hint {
   display: flex;
   align-items: center;

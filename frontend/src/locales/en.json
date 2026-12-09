@@ -206,7 +206,8 @@
     "finish": "Finish with the closest number",
     "hint": {
       "label": "Hint",
-      "restart": "Try starting with: {step}"
+      "steps": "Steps of the solution",
+      "nothingLeft": "You have the whole solution. You can do it!"
     },
     "history": {
       "count": "{count} of {max} steps",
@@ -254,8 +255,7 @@
       "labelPart": "{label}, {part}",
       "new": "NEW",
       "refused": "step refused",
-      "selected": "selected",
-      "hinted": "hint"
+      "selected": "selected"
     },
     "title": "Numărăl",
     "undo": "Undo step"
