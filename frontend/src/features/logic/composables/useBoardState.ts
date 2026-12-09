@@ -2,13 +2,13 @@
 import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue'
 
 import { contentOf, sameCell } from '../board'
-import type { Cell, CellChange, CellContent, LogicGame } from '../types'
+import type { Cell, CellChange, CellContent, LogicBoardGame } from '../types'
 
 /** Each tap moves a cell one step: empty → X → sun → empty. */
 const NEXT: Record<CellContent, CellContent> = { empty: 'mark', mark: 'sun', sun: 'empty' }
 
 interface BoardStateOptions {
-  game: MaybeRefOrGetter<LogicGame | undefined>
+  game: MaybeRefOrGetter<LogicBoardGame | undefined>
   /** No taps once the game is over. */
   disabled: MaybeRefOrGetter<boolean>
   change: (change: CellChange) => void

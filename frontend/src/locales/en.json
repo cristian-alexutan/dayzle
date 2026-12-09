@@ -108,7 +108,19 @@
     },
     "retry": "Try again",
     "time": "Time",
-    "seeLeaderboard": "See the leaderboard"
+    "seeLeaderboard": "See the leaderboard",
+    "practice": {
+      "locked": {
+        "signIn": "Sign in to practice",
+        "subscribe": "Unlimited practice is for subscribers"
+      }
+    },
+    "newGame": {
+      "title": "Start a new game?",
+      "text": "The game in progress is lost.",
+      "cancel": "Keep playing",
+      "confirm": "New game"
+    }
   },
   "geo": {
     "backToPanorama": "Back to the image",
@@ -143,6 +155,15 @@
     "panorama": "The round's Street View image",
     "placePin": "Tap the map where you think this place is.",
     "points": "{score} points",
+    "practice": {
+      "chooseRegion": "Choose a region",
+      "lost": "Try again!",
+      "newGame": "New game",
+      "playAgain": "Play again",
+      "region": "Region",
+      "title": "GeoGuesser · Practice",
+      "tooFew": "This region doesn't have enough places yet. Pick another one."
+    },
     "regionLocked": "You already started today's game in {region}. You can finish it there.",
     "result": {
       "lost": "Try again tomorrow!",
@@ -195,6 +216,7 @@
       }
     },
     "play": "Play",
+    "practice": "Practice",
     "subtitle": "Five fresh daily puzzles every day. Pick a game and start playing!",
     "title": "Today's games"
   },
@@ -261,6 +283,14 @@
     "loading": "Loading the game",
     "mistakes": "Mistakes",
     "noPuzzle": "There is no puzzle for today. Come back tomorrow!",
+    "practice": {
+      "newGrid": "New grid",
+      "noGrid": "Couldn't make a grid right now. Try again.",
+      "playAgain": "Play again",
+      "size": "Size",
+      "sizeOption": "{size} × {size}",
+      "title": "Sunspots · Practice"
+    },
     "result": {
       "mistakes": "No mistakes | 1 mistake | {count} mistakes",
       "see": "See result",
@@ -305,6 +335,11 @@
       "label": "Operations",
       "multiply": "Multiplication",
       "subtract": "Subtraction"
+    },
+    "practice": {
+      "newPuzzle": "New puzzle",
+      "playAgain": "Play again",
+      "title": "Numărăl · Practice"
     },
     "refused": {
       "not_positive": "Subtraction must give a positive number: {step} isn't allowed.",
@@ -429,6 +464,12 @@
       "pending": "Question {number}: not answered",
       "wrong": "Question {number}: wrong"
     },
+    "practice": {
+      "newQuiz": "New quiz",
+      "playAgain": "Play again",
+      "title": "Trivia · Practice",
+      "tooFew": "There aren't enough questions for a practice quiz right now. Try again later."
+    },
     "progress": "Question {current}/{total}",
     "progressDots": "Your answers",
     "result": {
@@ -459,6 +500,12 @@
     "keyboard": "Keyboard",
     "loading": "Loading the game",
     "noPuzzle": "There is no word for today. Come back tomorrow!",
+    "practice": {
+      "lost": "You'll get the next one!",
+      "newWord": "New word",
+      "playAgain": "Play again",
+      "title": "Cuvântăl · Practice"
+    },
     "result": {
       "answer": "The word",
       "guesses": "No guesses | 1 guess | {count} guesses",

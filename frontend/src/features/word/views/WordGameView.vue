@@ -1,4 +1,4 @@
-<!-- WordGameView: the daily Word game inside the shared game frame. -->
+<!-- WordGameView: the daily Word game, or a subscriber's practice, inside the shared game frame. -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -11,6 +11,8 @@ import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
+import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
+import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import HowToPlay from '@/shared/components/HowToPlay.vue'
@@ -20,6 +22,11 @@ import {
   useGiveUpMutation,
   useGuessMutation,
   useHintMutation,
+  useNewPracticeMutation,
+  usePracticeGiveUpMutation,
+  usePracticeGuessMutation,
+  usePracticeHintMutation,
+  usePracticeQuery,
   useWordGameQuery,
   useWordHeartbeat,
 } from '../api/queries'
@@ -29,6 +36,9 @@ import WordResult from '../components/WordResult.vue'
 import WordTile from '../components/WordTile.vue'
 import { useGuessInput } from '../composables/useGuessInput'
 import { useKeyboardState } from '../composables/useKeyboardState'
+import type { WordBoardGame } from '../types'
+
+const props = defineProps<{ practice?: boolean }>()
 
 const DAY = useGameDay()
 const REJECTION_MS = 2000
@@ -39,12 +49,13 @@ const REVEAL_MS = 1500
 
 const { t } = useI18n()
 
-const query = useWordGameQuery(DAY)
-const guess = useGuessMutation(DAY)
-const hint = useHintMutation(DAY)
-const giveUp = useGiveUpMutation(DAY)
+const query = props.practice ? usePracticeQuery() : useWordGameQuery(DAY)
+const guess = props.practice ? usePracticeGuessMutation() : useGuessMutation(DAY)
+const hint = props.practice ? usePracticeHintMutation() : useHintMutation(DAY)
+const giveUp = props.practice ? usePracticeGiveUpMutation() : useGiveUpMutation(DAY)
+const newWord = useNewPracticeMutation()
 
-const game = computed(() => query.data.value)
+const game = computed<WordBoardGame | undefined>(() => query.data.value)
 const guesses = computed(() => game.value?.guesses ?? [])
 const hints = computed(() => game.value?.hints ?? [])
 const inProgress = computed(() => game.value?.status === 'in_progress')
@@ -52,16 +63,26 @@ const finished = computed(() => game.value?.status === 'completed')
 
 const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
+const title = computed(() => (props.practice ? t('word.practice.title') : t('word.title')))
 
 // The rules ("?") open from the button; the landing page shows them before the game starts.
 const rulesVisible = ref(false)
 const giveUpVisible = ref(false)
 
 /** A request is on its way, so the board takes no other action until it comes back. */
-const busy = computed(() => guess.isPending.value || hint.isPending.value || giveUp.isPending.value)
+const busy = computed(
+  () =>
+    guess.isPending.value ||
+    hint.isPending.value ||
+    giveUp.isPending.value ||
+    newWord.isPending.value,
+)
 
 // The clock doesn't run while the rules or the give-up question are open.
-useWordHeartbeat(DAY, () => inProgress.value && !rulesVisible.value && !giveUpVisible.value)
+useWordHeartbeat(
+  DAY,
+  () => !props.practice && inProgress.value && !rulesVisible.value && !giveUpVisible.value,
+)
 
 const input = useGuessInput({
   length: () => game.value?.word_length ?? 0,
@@ -97,6 +118,15 @@ watch(
   { immediate: true },
 )
 
+/** The game changed on the server (finished in another tab, or the subscription ended), so
+ * reload it instead of showing an error. */
+function reloadsGame(error: unknown) {
+  const code = errorCode(error)
+  if (code !== 'already_played' && !lockedVariantFor(code)) return false
+  query.refetch()
+  return true
+}
+
 function reject(message: string) {
   rejection.value = message
   shake.value = true
@@ -117,8 +147,7 @@ function takeHint() {
     onError: (error) => {
       const code = errorCode(error)
       if (code === 'nothing_to_hint') showNotice(t('word.hint.nothingLeft'))
-      else if (code === 'already_played') query.refetch()
-      else reject(t('word.errors.generic'))
+      else if (!reloadsGame(error)) reject(t('word.errors.generic'))
     },
   })
 }
@@ -126,11 +155,34 @@ function takeHint() {
 function confirmGiveUp() {
   giveUp.mutate(undefined, {
     onError: (error) => {
-      if (errorCode(error) === 'already_played') query.refetch()
-      else reject(t('word.errors.generic'))
+      if (!reloadsGame(error)) reject(t('word.errors.generic'))
     },
   })
 }
+
+function startNewWord() {
+  newWord.mutate(undefined, {
+    onSuccess: () => {
+      clearTimeout(resultTimer)
+      resultVisible.value = false
+      revealRow.value = null
+      input.clear()
+    },
+    onError: (error) => {
+      if (!reloadsGame(error)) reject(t('word.errors.generic'))
+    },
+  })
+}
+
+/** A new word mid-game drops the board, so the player is asked first once they've played. */
+const {
+  visible: newWordVisible,
+  request: requestNewWord,
+  confirm: confirmNewWord,
+} = useConfirmedRestart(
+  () => inProgress.value && (guesses.value.length > 0 || hints.value.length > 0),
+  startNewWord,
+)
 
 function submit() {
   if (!input.isComplete.value) {
@@ -142,9 +194,8 @@ function submit() {
     onSuccess: () => input.clear(),
     onError: (error) => {
       const code = errorCode(error)
-      // Finished in another tab: show that game instead of an error.
-      if (code === 'already_played') query.refetch()
-      else if (code === 'not_a_word' || code === 'invalid') reject(t(`word.errors.${code}`))
+      if (reloadsGame(error)) return
+      if (code === 'not_a_word' || code === 'invalid') reject(t(`word.errors.${code}`))
       else reject(t('word.errors.generic'))
     },
   })
@@ -159,8 +210,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <GameShell :title="t('word.title')">
+  <GameShell :title="title">
     <template #actions>
+      <GameActionButton
+        v-if="practice && game"
+        :label="t('word.practice.newWord')"
+        icon="pi pi-refresh"
+        :loading="newWord.isPending.value"
+        :disabled="guess.isPending.value || hint.isPending.value || giveUp.isPending.value"
+        data-test="new-word"
+        @click="requestNewWord()"
+      />
+      <NewGameConfirm v-if="practice" v-model:visible="newWordVisible" @confirm="confirmNewWord" />
       <GameActionButton
         v-if="inProgress"
         :label="t('word.hint.label')"
@@ -183,7 +244,11 @@ onBeforeUnmount(() => {
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
       {{ t('word.noPuzzle') }}
     </AppMessage>
-    <LockedPage v-else-if="lockedVariant" :variant="lockedVariant" />
+    <LockedPage
+      v-else-if="lockedVariant"
+      :variant="lockedVariant"
+      :message="practice ? t(`common.practice.locked.${lockedVariant}`) : undefined"
+    />
     <ErrorState
       v-else-if="query.isError.value"
       :message="t('word.errors.generic')"
@@ -241,7 +306,23 @@ onBeforeUnmount(() => {
           data-test="see-result"
           @click="resultVisible = true"
         />
-        <WordResult v-model:visible="resultVisible" :game="game" />
+        <AppButton
+          v-if="practice"
+          class="word-game__see-result"
+          :label="t('word.practice.playAgain')"
+          icon="pi pi-refresh"
+          rounded
+          severity="secondary"
+          :loading="newWord.isPending.value"
+          data-test="play-again"
+          @click="startNewWord"
+        />
+        <WordResult
+          v-model:visible="resultVisible"
+          :game="game"
+          :practice="practice"
+          @play-again="startNewWord"
+        />
       </template>
     </template>
   </GameShell>

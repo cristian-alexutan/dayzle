@@ -17,9 +17,10 @@ hand-authored in Django admin as a `DailyPuzzle(game, date)` calendar row plus a
 content model (except Geo, whose day is made from random locations on first open); only
 today's puzzle is playable; one `GameResult` per player and puzzle holds progress and the final
 `score` (higher is better) and server-measured `duration_ms` (active time only: heartbeats
-every 15 s while the game is visible, gaps capped at 30 s). Login,
-subscriptions, archive, leaderboards, stats and friends are deferred: don't build them unless
-asked. A custom `accounts.User` exists but is unused, except for Django admin logins.
+every 15 s while the game is visible, gaps capped at 30 s). Subscribers and admins (the
+`IsSubscriber` permission from `apps.common.permissions`) can practice: rounds kept in
+`results.PracticeGame`, never in `GameResult`, so practice never counts (all five games). Archive,
+leaderboards, stats and friends are deferred: don't build them unless asked.
 
 ## Git commits
 
@@ -161,11 +162,12 @@ Run frontend tools with Node 24: on the host, or in the `frontend` compose servi
 ### Shared frontend pieces
 
 - `src/api/http.ts`: `http` and `ApiError`.
-- `src/shared/components`: `AppButton`, `AppCard`, `AppDialog`, `AppMessage`, `AppSpinner` wrap
-  PrimeVue; use them instead of PrimeVue, and add a wrapper for any other component you need.
-  Also `GameShell`, `ResultCard`, `ErrorState`, `GameRules` (a game's rules) and `HowToPlay`
-  (the "?" button in a game's top row that opens them). `ShareButton` and `Timer` are still
-  placeholders.
+- `src/shared/components`: `AppButton`, `AppCard`, `AppDialog`, `AppMessage`, `AppSelect`,
+  `AppSpinner` wrap PrimeVue; use them instead of PrimeVue, and add a wrapper for any other
+  component you need.
+  Also `GameShell`, `ResultCard`, `ErrorState`, `LockedPage`, `NewGameConfirm`, `GameRules` (a
+  game's rules) and `HowToPlay` (the "?" button in a game's top row that opens them).
+  `ShareButton` and `Timer` are still placeholders.
 - `src/shared/games.ts`: the game keys, icons and rules. The rules' numbers mirror each game's
   `rules.py`; change both together.
 - `src/shared/composables/useHeartbeat.ts`: beats every 15 s while active and the page is visible.

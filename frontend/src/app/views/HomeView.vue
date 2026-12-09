@@ -1,14 +1,58 @@
 <!-- HomeView: Landing page displaying cards for the five daily puzzle games. -->
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { useSessionQuery } from '@/features/auth'
 import AppCard from '@/shared/components/AppCard.vue'
-import { GAME_ICONS, GAME_KEYS } from '@/shared/games'
 
-// Each card opens the game's landing page (rules, Start, Practice), not the game itself.
-const GAMES = GAME_KEYS.map((key) => ({ key, path: `/games/${key}`, icon: GAME_ICONS[key] }))
+interface GameItem {
+  key: 'word' | 'logic' | 'math' | 'trivia' | 'geo'
+  path: string
+  icon: string
+  practicePath?: string
+}
+
+const GAMES: readonly GameItem[] = [
+  {
+    key: 'word',
+    path: '/games/word',
+    icon: 'pi pi-align-left',
+    practicePath: '/games/word/practice',
+  },
+  {
+    key: 'logic',
+    path: '/games/logic',
+    icon: 'pi pi-sun',
+    practicePath: '/games/logic/practice',
+  },
+  {
+    key: 'math',
+    path: '/games/math',
+    icon: 'pi pi-calculator',
+    practicePath: '/games/math/practice',
+  },
+  {
+    key: 'trivia',
+    path: '/games/trivia',
+    icon: 'pi pi-question-circle',
+    practicePath: '/games/trivia/practice',
+  },
+  {
+    key: 'geo',
+    path: '/games/geo',
+    icon: 'pi pi-map-marker',
+    practicePath: '/games/geo/practice',
+  },
+]
 
 const { t } = useI18n()
+const session = useSessionQuery()
+/** Subscribers and admins can practice. */
+const canPractice = computed(() => {
+  const tier = session.data.value?.user?.tier
+  return tier === 'subscriber' || tier === 'admin'
+})
 </script>
 
 <template>
@@ -56,14 +100,25 @@ const { t } = useI18n()
               <i class="pi pi-history" aria-hidden="true" />
               <span>{{ t('home.archive') }}</span>
             </RouterLink>
-            <RouterLink
-              :to="game.path"
-              class="game-card__play-link"
-              :data-test="`game-play-${game.key}`"
-            >
-              <i class="pi pi-play" aria-hidden="true" />
-              <span>{{ t('home.play') }}</span>
-            </RouterLink>
+            <div class="game-card__actions">
+              <RouterLink
+                v-if="canPractice && game.practicePath"
+                :to="game.practicePath"
+                class="game-card__practice-link"
+                :data-test="`game-practice-${game.key}`"
+              >
+                <i class="pi pi-refresh" aria-hidden="true" />
+                <span>{{ t('home.practice') }}</span>
+              </RouterLink>
+              <RouterLink
+                :to="game.path"
+                class="game-card__play-link"
+                :data-test="`game-play-${game.key}`"
+              >
+                <i class="pi pi-play" aria-hidden="true" />
+                <span>{{ t('home.play') }}</span>
+              </RouterLink>
+            </div>
           </div>
         </template>
       </AppCard>
@@ -176,6 +231,13 @@ const { t } = useI18n()
   padding-top: 0.25rem;
 }
 
+.game-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .game-card__archive-link {
   display: inline-flex;
   align-items: center;
@@ -202,6 +264,23 @@ const { t } = useI18n()
   font-weight: 700;
   text-decoration: none;
   transition: background-color 0.15s ease;
+}
+
+.game-card__practice-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--dz-border-strong);
+  border-radius: 9999px;
+  color: var(--dz-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.game-card__practice-link:hover {
+  border-color: var(--dz-primary-strong);
 }
 
 .game-card__play-link:hover {

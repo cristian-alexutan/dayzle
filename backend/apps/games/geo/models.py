@@ -31,6 +31,8 @@ class Region(TimeStampedModel):
     # neighbours too. Locations must lie inside it; guesses only inside the bounds.
     outline = models.JSONField(default=list, blank=True)
     is_active = models.BooleanField(default=True)
+    # Whether the region has daily games; without, it's only for practice.
+    has_daily_game = models.BooleanField(default=True)
     # The region played when the request names none. Exactly one region should have it.
     is_default = models.BooleanField(default=False)
 

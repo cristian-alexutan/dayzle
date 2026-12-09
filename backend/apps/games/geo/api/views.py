@@ -3,10 +3,11 @@
 from datetime import date
 
 from drf_spectacular.utils import extend_schema
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from apps.common.permissions import IsSubscriber
 from apps.common.players import get_guest_id
 
 from .. import services
@@ -14,6 +15,8 @@ from ..selectors import active_regions
 from .serializers import (
     GeoGameSerializer,
     GeoGuessInputSerializer,
+    GeoPracticeSerializer,
+    PracticeInputSerializer,
     RegionQuerySerializer,
     RegionSerializer,
 )
@@ -76,3 +79,58 @@ def give_up(request: Request, day: date) -> Response:
     round's location (``missed_rounds`` for those not guessed)."""
     geo_game = services.give_up(get_guest_id(request), _region_key(request), day)
     return Response(GeoGameSerializer(geo_game).data)
+
+
+def _practice_response(practice) -> Response:
+    return Response(GeoPracticeSerializer(practice).data)
+
+
+@extend_schema(responses=GeoPracticeSerializer)
+@api_view(["GET"])
+@permission_classes([IsSubscriber])
+def practice(request: Request) -> Response:
+    """The subscriber's current practice game (subscribers and admins only)."""
+    return _practice_response(services.open_practice(get_guest_id(request)))
+
+
+@extend_schema(request=PracticeInputSerializer, responses=GeoPracticeSerializer)
+@api_view(["POST"])
+@permission_classes([IsSubscriber])
+def practice_new(request: Request) -> Response:
+    """Start a new practice game in the chosen region, finished or not."""
+    data = PracticeInputSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    return _practice_response(
+        services.new_practice(get_guest_id(request), data.validated_data.get("region"))
+    )
+
+
+@extend_schema(request=GeoGuessInputSerializer, responses=GeoPracticeSerializer)
+@api_view(["POST"])
+@permission_classes([IsSubscriber])
+def practice_guess(request: Request) -> Response:
+    data = GeoGuessInputSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    return _practice_response(
+        services.practice_guess(
+            get_guest_id(request),
+            data.validated_data["round"],
+            data.validated_data["lat"],
+            data.validated_data["lng"],
+        )
+    )
+
+
+@extend_schema(request=None, responses=GeoPracticeSerializer)
+@api_view(["POST"])
+@permission_classes([IsSubscriber])
+def practice_hint(request: Request) -> Response:
+    return _practice_response(services.practice_hint(get_guest_id(request)))
+
+
+@extend_schema(request=None, responses=GeoPracticeSerializer)
+@api_view(["POST"])
+@permission_classes([IsSubscriber])
+def practice_give_up(request: Request) -> Response:
+    """End the practice as failed, with every round's location."""
+    return _practice_response(services.practice_give_up(get_guest_id(request)))

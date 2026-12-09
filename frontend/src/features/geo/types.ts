@@ -8,6 +8,12 @@ import type { components } from '@/api/generated/schema'
  */
 export type GeoGame = components['schemas']['GeoGame']
 
+/** A subscriber's practice game, in a region they chose; it has no date and no time. */
+export type GeoPractice = components['schemas']['GeoPractice']
+
+/** A game the view can show: the daily one or a practice. */
+export type GeoBoardGame = GeoGame | GeoPractice
+
 /** A region the game can be played in. Its bounds limit the guess map. */
 export type Region = components['schemas']['Region']
 

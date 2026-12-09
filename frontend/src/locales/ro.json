@@ -108,7 +108,19 @@
     },
     "retry": "Încearcă din nou",
     "time": "Timp",
-    "seeLeaderboard": "Vezi clasamentul"
+    "seeLeaderboard": "Vezi clasamentul",
+    "practice": {
+      "locked": {
+        "signIn": "Autentifică-te ca să te antrenezi",
+        "subscribe": "Antrenamentul nelimitat e doar pentru abonați"
+      }
+    },
+    "newGame": {
+      "title": "Începi un joc nou?",
+      "text": "Jocul în curs se pierde.",
+      "cancel": "Continui jocul",
+      "confirm": "Joc nou"
+    }
   },
   "geo": {
     "backToPanorama": "Înapoi la imagine",
@@ -143,6 +155,15 @@
     "panorama": "Imaginea Street View a rundei",
     "placePin": "Apasă pe hartă unde crezi că este locul.",
     "points": "{score} puncte",
+    "practice": {
+      "chooseRegion": "Alege regiunea",
+      "lost": "Mai încearcă!",
+      "newGame": "Joc nou",
+      "playAgain": "Joacă din nou",
+      "region": "Regiune",
+      "title": "GeoGuesser · Antrenament",
+      "tooFew": "Regiunea aleasă nu are încă destule locuri. Alege alta."
+    },
     "regionLocked": "Ai început deja jocul de azi în {region}. Îl poți termina acolo.",
     "result": {
       "lost": "Mai încearcă mâine!",
@@ -195,6 +216,7 @@
       }
     },
     "play": "Joacă",
+    "practice": "Antrenament",
     "subtitle": "Cinci provocări zilnice noi în fiecare zi. Alege un joc și începe!",
     "title": "Jocurile zilei"
   },
@@ -261,6 +283,14 @@
     "loading": "Se încarcă jocul",
     "mistakes": "Greșeli",
     "noPuzzle": "Nu există un puzzle pentru astăzi. Revino mâine!",
+    "practice": {
+      "newGrid": "Grilă nouă",
+      "noGrid": "Nu am putut face o grilă acum. Încearcă din nou.",
+      "playAgain": "Joacă din nou",
+      "size": "Mărime",
+      "sizeOption": "{size} × {size}",
+      "title": "Sunspots · Antrenament"
+    },
     "result": {
       "mistakes": "Nicio greșeală | O greșeală | {count} greșeli",
       "see": "Vezi rezultatul",
@@ -305,6 +335,11 @@
       "label": "Operații",
       "multiply": "Înmulțire",
       "subtract": "Scădere"
+    },
+    "practice": {
+      "newPuzzle": "Puzzle nou",
+      "playAgain": "Joacă din nou",
+      "title": "Numărăl · Antrenament"
     },
     "refused": {
       "not_positive": "Scăderea trebuie să dea un număr pozitiv: {step} nu se poate.",
@@ -429,6 +464,12 @@
       "pending": "Întrebarea {number}: fără răspuns",
       "wrong": "Întrebarea {number}: greșit"
     },
+    "practice": {
+      "newQuiz": "Quiz nou",
+      "playAgain": "Joacă din nou",
+      "title": "Trivia · Antrenament",
+      "tooFew": "Nu sunt destule întrebări pentru un quiz de antrenament acum. Încearcă mai târziu."
+    },
     "progress": "Întrebarea {current}/{total}",
     "progressDots": "Răspunsurile tale",
     "result": {
@@ -459,6 +500,12 @@
     "keyboard": "Tastatură",
     "loading": "Se încarcă jocul",
     "noPuzzle": "Nu există un cuvânt pentru astăzi. Revino mâine!",
+    "practice": {
+      "lost": "Data viitoare iese!",
+      "newWord": "Cuvânt nou",
+      "playAgain": "Joacă din nou",
+      "title": "Cuvântăl · Antrenament"
+    },
     "result": {
       "answer": "Cuvântul",
       "guesses": "Nicio încercare | 1 încercare | {count} încercări",

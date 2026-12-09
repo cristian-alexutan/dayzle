@@ -14,4 +14,10 @@ export const geoRoutes: RouteRecordRaw[] = [
     name: 'geo-archive',
     component: () => import('./views/GeoGameView.vue'),
   },
+  {
+    path: '/games/geo/practice',
+    name: 'geo-practice',
+    component: () => import('./views/GeoGameView.vue'),
+    props: { practice: true },
+  },
 ]

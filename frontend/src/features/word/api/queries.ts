@@ -6,9 +6,21 @@ import { useEarnedBadgesQuery } from '@/api/earnedBadges'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import type { GameDay } from '../types'
-import { fetchGame, sendGiveUp, sendGuess, sendHeartbeat, sendHint } from './endpoints'
+import {
+  fetchGame,
+  fetchPractice,
+  sendGiveUp,
+  sendGuess,
+  sendHeartbeat,
+  sendHint,
+  sendPracticeGiveUp,
+  sendPracticeGuess,
+  sendPracticeHint,
+  startPractice,
+} from './endpoints'
 
 const gameKey = (day: GameDay) => ['word', 'game', day]
+const practiceKey = ['word', 'practice']
 
 export { errorCode } from '@/api/http'
 
@@ -48,6 +60,46 @@ export function useWordHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolean>
 }
 
 /** The badges this finished game earned, for the end-of-game screen. */
-export function useEarnedBadges(day: GameDay) {
-  return useEarnedBadgesQuery('word', day, true)
+export function useEarnedBadges(day: GameDay, enabled: MaybeRefOrGetter<boolean> = true) {
+  return useEarnedBadgesQuery('word', day, enabled)
+}
+
+export function usePracticeQuery() {
+  return useQuery({ queryKey: practiceKey, queryFn: fetchPractice })
+}
+
+export function usePracticeGuessMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (guess: string) => sendPracticeGuess(guess),
+    onSuccess: (practice) => queryClient.setQueryData(practiceKey, practice),
+  })
+}
+
+export function usePracticeHintMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: sendPracticeHint,
+    onSuccess: (practice) => queryClient.setQueryData(practiceKey, practice),
+  })
+}
+
+export function usePracticeGiveUpMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: sendPracticeGiveUp,
+    onSuccess: (practice) => queryClient.setQueryData(practiceKey, practice),
+  })
+}
+
+/** Start a practice with another word, finished or not. */
+export function useNewPracticeMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: startPractice,
+    onSuccess: async (practice) => {
+      await queryClient.cancelQueries({ queryKey: practiceKey })
+      queryClient.setQueryData(practiceKey, practice)
+    },
+  })
 }

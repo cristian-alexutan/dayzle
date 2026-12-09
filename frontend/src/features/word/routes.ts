@@ -14,4 +14,10 @@ export const wordRoutes: RouteRecordRaw[] = [
     name: 'word-archive',
     component: () => import('./views/WordGameView.vue'),
   },
+  {
+    path: '/games/word/practice',
+    name: 'word-practice',
+    component: () => import('./views/WordGameView.vue'),
+    props: { practice: true },
+  },
 ]

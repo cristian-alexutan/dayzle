@@ -1,4 +1,4 @@
-<!-- MathGameView: the daily Math game inside the shared game frame. -->
+<!-- MathGameView: the daily Math game, or a subscriber's practice, inside the shared game frame. -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -12,6 +12,8 @@ import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import HowToPlay from '@/shared/components/HowToPlay.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
+import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
+import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import { formatGameDay } from '@/shared/utils/formatGameDay'
@@ -22,6 +24,12 @@ import {
   useHintMutation,
   useMathGameQuery,
   useMathHeartbeat,
+  useNewPracticeMutation,
+  usePracticeGiveUpMutation,
+  usePracticeHintMutation,
+  usePracticeQuery,
+  usePracticeSaveMutation,
+  usePracticeSubmitMutation,
   useSaveProgressMutation,
   useSubmitMutation,
 } from '../api/queries'
@@ -36,20 +44,23 @@ import StepHistory from '../components/StepHistory.vue'
 import StepList from '../components/StepList.vue'
 import { useEasterEggs } from '../composables/useEasterEggs'
 import { closestSoFar, useMathBoard } from '../composables/useMathBoard'
-import { OPERATOR_SYMBOLS, type StepInput } from '../types'
+import { OPERATOR_SYMBOLS, type MathBoardGame, type StepInput } from '../types'
+
+const props = defineProps<{ practice?: boolean }>()
 
 const DAY = useGameDay()
 const SHAKE_MS = 400
 
 const { t, locale } = useI18n()
 
-const query = useMathGameQuery(DAY)
-const save = useSaveProgressMutation(DAY)
-const submit = useSubmitMutation(DAY)
-const hint = useHintMutation(DAY)
-const giveUp = useGiveUpMutation(DAY)
+const query = props.practice ? usePracticeQuery() : useMathGameQuery(DAY)
+const save = props.practice ? usePracticeSaveMutation() : useSaveProgressMutation(DAY)
+const submit = props.practice ? usePracticeSubmitMutation() : useSubmitMutation(DAY)
+const hint = props.practice ? usePracticeHintMutation() : useHintMutation(DAY)
+const giveUp = props.practice ? usePracticeGiveUpMutation() : useGiveUpMutation(DAY)
+const newPuzzle = useNewPracticeMutation()
 
-const game = computed(() => query.data.value)
+const game = computed<MathBoardGame | undefined>(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
 const finished = computed(() => game.value?.status === 'completed')
 const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
@@ -60,13 +71,18 @@ const boardDisabled = computed(
     save.isPending.value ||
     submit.isPending.value ||
     hint.isPending.value ||
-    giveUp.isPending.value,
+    giveUp.isPending.value ||
+    newPuzzle.isPending.value,
 )
 
 const giveUpVisible = ref(false)
+
 // The clock doesn't run while the rules ("?") or the give-up question are open.
 const rulesVisible = ref(false)
-useMathHeartbeat(DAY, () => inProgress.value && !rulesVisible.value && !giveUpVisible.value)
+useMathHeartbeat(
+  DAY,
+  () => !props.practice && inProgress.value && !rulesVisible.value && !giveUpVisible.value,
+)
 
 const steps = computed(() => game.value?.steps ?? [])
 
@@ -92,11 +108,11 @@ const serverError = ref<string | null>(null)
 /**
  * After a refused save or finish the board is reloaded, so the next action builds on the
  * server's steps rather than on a stale copy (another tab, or a page left open past midnight).
- * Finished in another tab: the reload shows that game instead of an error.
+ * Finished in another tab, or the subscription ended: the reload shows that instead of an error.
  */
 function onRefused(error: Error, refusedMessage: string) {
   const code = errorCode(error)
-  if (code !== 'already_played')
+  if (code !== 'already_played' && !lockedVariantFor(code))
     serverError.value = t(code === 'invalid_step' ? refusedMessage : 'math.errors.generic')
   query.refetch()
 }
@@ -188,8 +204,11 @@ watch(refusal, (current) => {
 
 /** "Puzzle-ul zilei · sâmbătă, 7 noiembrie": the puzzle's day, in the player's language. */
 const subtitle = computed(() =>
-  game.value ? t('math.subtitle', { date: formatGameDay(game.value.date, locale.value) }) : '',
+  game.value && 'date' in game.value
+    ? t('math.subtitle', { date: formatGameDay(game.value.date, locale.value) })
+    : '',
 )
+const title = computed(() => (props.practice ? t('math.practice.title') : t('math.title')))
 
 // The result opens by itself when the game ends, or right away when a finished game loads.
 // The step that ends the game may also play an easter egg: the result waits for it to finish.
@@ -216,6 +235,28 @@ watch(
   { immediate: true },
 )
 
+function startNewPuzzle() {
+  serverError.value = null
+  newPuzzle.mutate(undefined, {
+    onSuccess: () => {
+      clearTimeout(resultTimer)
+      stopWaitingForEgg?.()
+      resultVisible.value = false
+    },
+    onError: (error) => onRefused(error, 'math.errors.generic'),
+  })
+}
+
+/** A new game mid-game drops the board, so the player is asked first once they've played. */
+const {
+  visible: newGameVisible,
+  request: requestNewGame,
+  confirm: confirmNewGame,
+} = useConfirmedRestart(
+  () => inProgress.value && (steps.value.length > 0 || hintSteps.value.length > 0),
+  startNewPuzzle,
+)
+
 onBeforeUnmount(() => {
   clearTimeout(shakeTimer)
   clearTimeout(resultTimer)
@@ -224,8 +265,23 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <GameShell :title="t('math.title')">
+  <GameShell :title="title">
     <template #actions>
+      <GameActionButton
+        v-if="practice && game"
+        :label="t('math.practice.newPuzzle')"
+        icon="pi pi-sync"
+        :loading="newPuzzle.isPending.value"
+        :disabled="
+          save.isPending.value ||
+          submit.isPending.value ||
+          hint.isPending.value ||
+          giveUp.isPending.value
+        "
+        data-test="new-puzzle"
+        @click="requestNewGame()"
+      />
+      <NewGameConfirm v-if="practice" v-model:visible="newGameVisible" @confirm="confirmNewGame" />
       <GameActionButton
         v-if="inProgress"
         :label="t('math.hint.label')"
@@ -248,7 +304,11 @@ onBeforeUnmount(() => {
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
       {{ t('math.noPuzzle') }}
     </AppMessage>
-    <LockedPage v-else-if="lockedVariant" :variant="lockedVariant" />
+    <LockedPage
+      v-else-if="lockedVariant"
+      :variant="lockedVariant"
+      :message="practice ? t(`common.practice.locked.${lockedVariant}`) : undefined"
+    />
     <ErrorState
       v-else-if="query.isError.value"
       :message="t('math.errors.generic')"
@@ -256,7 +316,7 @@ onBeforeUnmount(() => {
       @retry="query.refetch()"
     />
     <template v-else-if="game">
-      <p class="math-game__subtitle" data-test="subtitle">{{ subtitle }}</p>
+      <p v-if="subtitle" class="math-game__subtitle" data-test="subtitle">{{ subtitle }}</p>
       <MathTarget :target="game.target" />
       <div class="math-game__board" data-test="board">
         <div
@@ -351,7 +411,24 @@ onBeforeUnmount(() => {
         data-test="see-result"
         @click="resultVisible = true"
       />
-      <MathResult v-if="finished" v-model:visible="resultVisible" :game="game" />
+      <AppButton
+        v-if="finished && practice"
+        class="math-game__see-result"
+        :label="t('math.practice.playAgain')"
+        icon="pi pi-sync"
+        rounded
+        severity="secondary"
+        :loading="newPuzzle.isPending.value"
+        data-test="play-again"
+        @click="startNewPuzzle"
+      />
+      <MathResult
+        v-if="finished"
+        v-model:visible="resultVisible"
+        :game="game"
+        :practice="practice"
+        @play-again="startNewPuzzle"
+      />
     </template>
   </GameShell>
 </template>

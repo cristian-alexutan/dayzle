@@ -1,9 +1,11 @@
 """Read queries for the Trivia game app."""
 
+from collections.abc import Collection
 from datetime import date
 
 from django.db.models import Count, Exists, Max, OuterRef, Prefetch, QuerySet
 
+from apps.common.time import today_in_romania
 from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import Game
 from apps.puzzles.selectors import get_playable_puzzle
@@ -52,12 +54,18 @@ def playable_questions() -> QuerySet[Question]:
     )
 
 
-def pick_questions(count: int = rules.QUESTIONS_PER_QUIZ) -> list[Question]:
-    """A quiz's worth of questions: least used first, as many categories as possible.
+def pick_questions(
+    count: int = rules.QUESTIONS_PER_QUIZ,
+    exclude: Collection[int] = (),
+    random_order: bool = False,
+) -> list[Question]:
+    """A quiz's worth of questions: least used first (or at random), as many categories as
+    possible, leaving out the ``exclude`` ids.
 
     Returned from easy to hard. Fewer than ``count`` only if the bank is too small.
     """
-    candidates = list(playable_questions().order_by("uses", "?"))
+    ordering = ("?",) if random_order else ("uses", "?")
+    candidates = list(playable_questions().exclude(pk__in=exclude).order_by(*ordering))
     picked, categories = [], set()
     for question in candidates:
         if question.category not in categories:
@@ -71,6 +79,24 @@ def pick_questions(count: int = rules.QUESTIONS_PER_QUIZ) -> list[Question]:
         if question not in picked:
             picked.append(question)
     return sorted(picked, key=lambda question: rules.DIFFICULTY_ORDER[question.difficulty])
+
+
+def upcoming_question_ids() -> set[int]:
+    """The questions of today's quiz and of every quiz scheduled after it."""
+    return set(
+        TriviaPuzzleQuestion.objects.filter(
+            puzzle__daily_puzzle__date__gte=today_in_romania()
+        ).values_list("question_id", flat=True)
+    )
+
+
+def questions_in_order(ids: list[int]) -> list[Question]:
+    """These questions with their choices, in the order of ``ids``."""
+    questions = Question.objects.filter(pk__in=ids).prefetch_related(
+        Prefetch("choices", queryset=Choice.objects.order_by("id"))
+    )
+    by_id = {question.pk: question for question in questions}
+    return [by_id[pk] for pk in ids if pk in by_id]
 
 
 def last_used_dates() -> QuerySet[Question]:

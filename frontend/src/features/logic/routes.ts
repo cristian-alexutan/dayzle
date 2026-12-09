@@ -14,4 +14,10 @@ export const logicRoutes: RouteRecordRaw[] = [
     name: 'logic-archive',
     component: () => import('./views/LogicGameView.vue'),
   },
+  {
+    path: '/games/logic/practice',
+    name: 'logic-practice',
+    component: () => import('./views/LogicGameView.vue'),
+    props: { practice: true },
+  },
 ]
