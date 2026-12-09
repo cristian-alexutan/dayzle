@@ -6,7 +6,7 @@ import { useEarnedBadgesQuery } from '@/api/earnedBadges'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import type { GameDay } from '../types'
-import { fetchGame, sendAnswer, sendHeartbeat, sendHint } from './endpoints'
+import { fetchGame, sendAnswer, sendGiveUp, sendHeartbeat, sendHint } from './endpoints'
 
 const gameKey = (day: GameDay) => ['trivia', 'game', day]
 
@@ -42,6 +42,20 @@ export function useHintMutation(day: GameDay) {
   const cancelReloads = () => queryClient.cancelQueries({ queryKey: gameKey(day) })
   return useMutation({
     mutationFn: () => sendHint(day),
+    onMutate: cancelReloads,
+    onSuccess: async (game) => {
+      await cancelReloads()
+      queryClient.setQueryData(gameKey(day), game)
+    },
+  })
+}
+
+/** Give up. Like an answer, it replaces the cached quiz, now finished. */
+export function useGiveUpMutation(day: GameDay) {
+  const queryClient = useQueryClient()
+  const cancelReloads = () => queryClient.cancelQueries({ queryKey: gameKey(day) })
+  return useMutation({
+    mutationFn: () => sendGiveUp(day),
     onMutate: cancelReloads,
     onSuccess: async (game) => {
       await cancelReloads()

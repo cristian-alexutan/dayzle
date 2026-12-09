@@ -6,7 +6,7 @@ import { useEarnedBadgesQuery } from '@/api/earnedBadges'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import type { GameDay } from '../types'
-import { fetchGame, sendGuess, sendHeartbeat, sendHint } from './endpoints'
+import { fetchGame, sendGiveUp, sendGuess, sendHeartbeat, sendHint } from './endpoints'
 
 const gameKey = (day: GameDay) => ['word', 'game', day]
 
@@ -30,6 +30,15 @@ export function useHintMutation(day: GameDay) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => sendHint(day),
+    onSuccess: (game) => queryClient.setQueryData(gameKey(day), game),
+  })
+}
+
+/** Give up. The response is the finished game, so it replaces the cached one. */
+export function useGiveUpMutation(day: GameDay) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => sendGiveUp(day),
     onSuccess: (game) => queryClient.setQueryData(gameKey(day), game),
   })
 }

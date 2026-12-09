@@ -53,3 +53,11 @@ def hint(request: Request, day: date) -> Response:
     or a hint). Nothing is placed; each hint costs points at the end."""
     logic_game = services.hint(get_guest_id(request), day)
     return Response(LogicGameSerializer(logic_game).data)
+
+
+@extend_schema(request=None, responses=LogicGameSerializer)
+@api_view(["POST"])
+def give_up(request: Request, day: date) -> Response:
+    """End the game as failed, with no solve time; the board comes back with the solution."""
+    logic_game = services.give_up(get_guest_id(request), day)
+    return Response(LogicGameSerializer(logic_game).data)

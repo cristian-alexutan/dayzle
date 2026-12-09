@@ -26,6 +26,11 @@ export function sendHint(day: GameDay, region?: RegionKey) {
   return http.post<GeoGame>(`/games/geo/${day}/hint/${regionQuery(region)}`)
 }
 
+/** End the game unsolved; the response is the finished game, with every round's spot. */
+export function sendGiveUp(day: GameDay, region?: RegionKey) {
+  return http.post<GeoGame>(`/games/geo/${day}/give-up/${regionQuery(region)}`)
+}
+
 /** Keeps the server's clock running while the game is visible; see useHeartbeat. */
 export function sendHeartbeat(day: GameDay) {
   return http.post<void>(`/results/geo/${day}/heartbeat/`)

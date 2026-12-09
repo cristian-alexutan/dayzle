@@ -25,7 +25,10 @@ const result = computed(() => {
   const attempts = Math.min(guesses.length + hints.length * hint_penalty, max_attempts)
   return `${solved ? attempts : 'X'}/${max_attempts}`
 })
-const title = computed(() => t(props.game.solved ? 'word.result.won' : 'word.result.lost'))
+const title = computed(() => {
+  if (props.game.given_up) return t('common.giveUp.result')
+  return t(props.game.solved ? 'word.result.won' : 'word.result.lost')
+})
 const answerLetters = computed(() => Array.from(props.game.answer ?? ''))
 const hintsUsed = computed(() => props.game.hints.length)
 const summary = computed(() => {
@@ -36,7 +39,7 @@ const summary = computed(() => {
 
 <template>
   <AppDialog v-model:visible="visible" :header="title" size="result">
-    <ResultCard :result="result" :duration-ms="game.duration_ms">
+    <ResultCard game="word" :result="result" :duration-ms="game.duration_ms">
       <p class="word-result__summary" data-test="summary">{{ summary }}</p>
       <p class="word-result__label">{{ t('word.result.answer') }}</p>
       <div class="word-result__tiles" :aria-label="game.answer ?? undefined" data-test="answer">

@@ -17,10 +17,15 @@ export interface CellChange {
  * The player's game. `solved`, `score` and `duration_ms` are null until it ends. `hints` are the
  * cells where hints showed a sun goes; each costs `hint_penalty` points at the end.
  */
-export type LogicGame = Omit<components['schemas']['LogicGame'], 'suns' | 'marks' | 'hints'> & {
+export type LogicGame = Omit<
+  components['schemas']['LogicGame'],
+  'suns' | 'marks' | 'hints' | 'solution'
+> & {
   suns: Cell[]
   marks: Cell[]
   hints: Cell[]
+  /** The sun of every row, sent only once the game is finished. */
+  solution: Cell[] | null
 }
 
 /** The server's answer to a cell change: whether a new sun was rejected, and the new board. */

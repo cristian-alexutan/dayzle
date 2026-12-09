@@ -11,6 +11,8 @@ from apps.puzzles.registry import get_games
 from apps.puzzles.selectors import has_content
 from apps.results.models import GameResult
 
+from .exceptions import UnknownGameError
+
 
 def has_archive_access(user) -> bool:
     """Subscribers and admins can play past puzzles."""
@@ -33,6 +35,8 @@ def _entry_status(result: GameResult | None) -> str:
 def list_archive(guest_id: uuid.UUID, game: str | None = None) -> list[ArchiveEntry]:
     """Past puzzles, newest first (all games, or one), each with the player's own status."""
     definitions = {definition.key: definition for definition in get_games()}
+    if game is not None and game not in definitions:
+        raise UnknownGameError()
     puzzles = DailyPuzzle.objects.filter(date__lt=today_in_romania())
     if game is not None:
         puzzles = puzzles.filter(game=game)

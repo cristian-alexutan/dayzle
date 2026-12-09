@@ -18,11 +18,12 @@ const { t } = useI18n()
 const { badges, signedOut } = useEarnedBadges(useGameDay())
 
 const result = computed(() => `${props.game.score ?? 0}/1000`)
+const title = computed(() => t(props.game.given_up ? 'common.giveUp.result' : 'logic.result.title'))
 </script>
 
 <template>
-  <AppDialog v-model:visible="visible" :header="t('logic.result.title')" size="result">
-    <ResultCard :result="result" :duration-ms="game.duration_ms">
+  <AppDialog v-model:visible="visible" :header="title" size="result">
+    <ResultCard game="logic" :result="result" :duration-ms="game.duration_ms">
       <p class="logic-result__mistakes" data-test="result-mistakes">
         {{ t('logic.result.mistakes', { count: game.mistakes }, game.mistakes) }}
       </p>

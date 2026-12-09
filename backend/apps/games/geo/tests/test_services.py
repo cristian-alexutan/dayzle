@@ -564,3 +564,51 @@ def test_no_hint_after_the_game_is_finished(guest, bank):
 
     with pytest.raises(AlreadyPlayedError):
         services.hint(guest, CLUJ, today())
+
+
+def test_giving_up_keeps_the_guessed_rounds_and_scores_the_rest_zero(guest, bank):
+    game = services.open_game(guest, CLUJ, today())
+    game = play_round(guest, game)
+    play_round(guest, game, offset=0.009)
+
+    game = services.give_up(guest, CLUJ, today())
+
+    result = game.result
+    assert result.status == GameResult.Status.COMPLETED
+    assert result.given_up is True
+    assert result.solved is False
+    assert result.score == 1000 + 513
+    assert result.duration_ms is not None
+    assert len(result.details["guesses"]) == 2
+
+
+def test_a_given_up_game_cant_be_played_again(guest, bank):
+    game = services.open_game(guest, CLUJ, today())
+    services.give_up(guest, CLUJ, today())
+
+    with pytest.raises(AlreadyPlayedError):
+        play_round(guest, game)
+    with pytest.raises(AlreadyPlayedError):
+        services.hint(guest, CLUJ, today())
+    with pytest.raises(AlreadyPlayedError):
+        services.give_up(guest, CLUJ, today())
+
+
+def test_a_past_day_never_makes_a_new_game(guest, bank):
+    yesterday = today() - timedelta(days=1)
+    daily = DailyPuzzleFactory(game=Game.GEO, date=yesterday)
+    existing = GeoPuzzleFactory(daily_puzzle=daily)
+    other = RegionFactory()
+    LocationFactory.create_batch(
+        5,
+        region=other,
+        latitude=factory.Iterator([47.03, 47.045, 47.06, 47.075, 47.09]),
+        longitude=21.93,
+    )
+
+    # The region that played that day opens its existing game.
+    assert services.open_game(guest, CLUJ, yesterday).puzzle == existing
+    # A region without a game that day gets no new one.
+    with pytest.raises(NoPuzzleError):
+        services.open_game(uuid.uuid4(), other.key, yesterday)
+    assert GeoPuzzle.objects.count() == 1

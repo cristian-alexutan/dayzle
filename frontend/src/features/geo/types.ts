@@ -18,6 +18,9 @@ export type Point = components['schemas']['Point']
 /** A guessed round: the player's point, the real one, the distance and the points. */
 export type RoundResult = components['schemas']['RoundResult']
 
+/** A round left unguessed because the player gave up, with its real spot. */
+export type MissedRound = components['schemas']['MissedRound']
+
 /** A hint: a circle that holds the round's spot, which is never at its center. */
 export type HintCircle = components['schemas']['HintCircle']
 

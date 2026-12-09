@@ -40,11 +40,11 @@ def _login(api_client, **attrs) -> User:
 
 
 def test_guest_gets_401_and_user_gets_403_on_the_archive(api_client, past_word, yesterday):
-    for url in (ARCHIVE, f"{ARCHIVE}word/{yesterday}/", f"/api/v1/games/word/{yesterday}/"):
+    for url in (ARCHIVE, f"/api/v1/games/word/{yesterday}/"):
         assert api_client.get(url).status_code == 401
 
     _login(api_client)
-    for url in (ARCHIVE, f"{ARCHIVE}word/{yesterday}/", f"/api/v1/games/word/{yesterday}/"):
+    for url in (ARCHIVE, f"/api/v1/games/word/{yesterday}/"):
         response = api_client.get(url)
         assert response.status_code == 403
         assert response.json()["error"]["code"] == "insufficient_tier"
@@ -90,43 +90,33 @@ def test_list_shows_what_the_player_already_played(api_client, past_word, yester
     assert api_client.get(ARCHIVE).json()[0]["status"] == "completed"
 
 
-def test_load_a_past_puzzle_then_play_it_once(api_client, past_word, yesterday):
+def test_a_past_puzzle_is_played_through_the_game_endpoints_and_saved_as_archive(
+    api_client, past_word, yesterday
+):
     _login(api_client, is_subscriber=True)
-    url = f"{ARCHIVE}word/{yesterday}/"
 
-    assert api_client.get(url).json() == {
-        "game": "word",
-        "date": yesterday.isoformat(),
-        "status": "not_played",
-    }
-
-    # Playing it through the game's own endpoints saves an archive result.
     for _ in range(6):
         api_client.post(f"/api/v1/games/word/{yesterday}/guess/", {"guess": "vulpe"}, format="json")
     result = GameResult.objects.get(daily_puzzle=past_word.daily_puzzle)
     assert result.is_archive is True
     assert result.status == GameResult.Status.COMPLETED
-
-    again = api_client.get(url)
-    assert again.status_code == 409
-    assert again.json()["error"]["code"] == "already_played"
+    assert api_client.get(ARCHIVE).json()[0]["status"] == "completed"
 
 
-def test_an_unfinished_archive_game_can_be_resumed(api_client, past_word, yesterday):
+def test_an_unfinished_archive_game_shows_as_in_progress(api_client, past_word, yesterday):
     _login(api_client, is_subscriber=True)
     api_client.post(f"/api/v1/games/word/{yesterday}/guess/", {"guess": "vulpe"}, format="json")
 
-    assert api_client.get(f"{ARCHIVE}word/{yesterday}/").json()["status"] == "in_progress"
+    assert api_client.get(ARCHIVE).json()[0]["status"] == "in_progress"
 
 
-def test_load_rejects_today_future_unknown_games_and_missing_puzzles(api_client, past_word):
+def test_filtering_by_an_unknown_game_is_404(api_client, past_word):
     _login(api_client, is_subscriber=True)
-    today = today_in_romania()
 
-    assert api_client.get(f"{ARCHIVE}word/{today}/").status_code == 404
-    assert api_client.get(f"{ARCHIVE}word/{today + timedelta(days=1)}/").status_code == 404
-    assert api_client.get(f"{ARCHIVE}word/{today - timedelta(days=9)}/").status_code == 404
-    assert api_client.get(f"{ARCHIVE}chess/{today - timedelta(days=1)}/").status_code == 404
+    response = api_client.get(ARCHIVE, {"game": "chess"})
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "unknown_game"
 
 
 def test_cancelling_locks_the_archive_again(api_client, past_word, yesterday):

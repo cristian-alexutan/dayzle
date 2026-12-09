@@ -27,6 +27,7 @@ from apps.puzzles.models import DailyPuzzle
 from apps.results.exceptions import AlreadyPlayedError
 from apps.results.models import GameResult
 from apps.results.services import complete, save_progress, start_or_resume
+from apps.results.services import give_up as give_up_result
 
 from . import rules
 from .exceptions import InvalidCellError, NothingToHintError
@@ -173,6 +174,19 @@ def hint(guest_id: uuid.UUID, day: date) -> LogicGame:
             [*hints, random.choice(candidates)],
         )
         result = save_progress(result, details)
+    return LogicGame(result, game.puzzle)
+
+
+def give_up(guest_id: uuid.UUID, day: date) -> LogicGame:
+    """End the game unsolved; the board then shows the solution.
+
+    The score comes from the solve time, and there is none, so the score is 0 and no duration
+    is recorded: a given-up game never counts towards solve times.
+    """
+    game = open_game(guest_id, day)
+    with transaction.atomic():
+        result = _lock(game.result)
+        result = give_up_result(result, score=0, record_duration=False)
     return LogicGame(result, game.puzzle)
 
 

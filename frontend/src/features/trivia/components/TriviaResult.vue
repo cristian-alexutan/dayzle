@@ -23,19 +23,34 @@ const result = computed(() => {
 })
 const hintsUsed = computed(() => props.game.hints.length)
 const title = computed(() => {
+  if (props.game.given_up) return t('common.giveUp.result')
   if (props.game.solved) return t('trivia.result.perfect')
   if (score.value === 0) return t('trivia.result.none')
   return t('trivia.result.done')
 })
+
+type Outcome = 'correct' | 'wrong' | 'unanswered'
+const OUTCOME_ICONS: Record<Outcome, string> = {
+  correct: 'pi pi-check',
+  wrong: 'pi pi-times',
+  unanswered: 'pi pi-minus',
+}
+
+// A question left without an answer (the player gave up) takes its correct choice from
+// `solution`, which the quiz sends once it ends.
 const rows = computed(() =>
   props.game.questions.map((question) => {
     const answer = props.game.answers.find((given) => given.question === question.id)
-    const correct = question.choices.find((choice) => choice.id === answer?.correct_choice)
+    const correctChoice =
+      answer?.correct_choice ??
+      props.game.solution?.find((row) => row.question === question.id)?.correct_choice
+    const correct = question.choices.find((choice) => choice.id === correctChoice)
+    const outcome: Outcome = !answer ? 'unanswered' : answer.is_correct ? 'correct' : 'wrong'
     return {
       id: question.id,
       text: question.text,
       correctText: correct?.text ?? '',
-      isCorrect: answer?.is_correct === true,
+      outcome,
       hinted: answer?.hinted === true,
     }
   }),
@@ -45,17 +60,17 @@ const rows = computed(() =>
 <template>
   <section class="trivia-result" data-test="result">
     <h2 class="trivia-result__title" data-test="result-title">{{ title }}</h2>
-    <ResultCard :result="result" :duration-ms="game.duration_ms">
+    <ResultCard game="trivia" :result="result" :duration-ms="game.duration_ms">
       <ol class="trivia-result__list">
         <li
           v-for="row in rows"
           :key="row.id"
           class="trivia-result__row"
-          :class="row.isCorrect ? 'trivia-result__row--correct' : 'trivia-result__row--wrong'"
-          :aria-label="t(row.isCorrect ? 'trivia.option.correct' : 'trivia.option.wrong')"
+          :class="`trivia-result__row--${row.outcome}`"
+          :aria-label="t(`trivia.option.${row.outcome}`)"
           data-test="result-row"
         >
-          <i :class="row.isCorrect ? 'pi pi-check' : 'pi pi-times'" aria-hidden="true" />
+          <i :class="OUTCOME_ICONS[row.outcome]" aria-hidden="true" />
           <span class="trivia-result__question">
             {{ row.text }}
             <span class="trivia-result__answer">
@@ -114,6 +129,10 @@ const rows = computed(() =>
 
 .trivia-result__row--wrong .pi {
   color: var(--dz-accent-strong);
+}
+
+.trivia-result__row--unanswered .pi {
+  color: var(--dz-text-muted);
 }
 
 .trivia-result__question {
