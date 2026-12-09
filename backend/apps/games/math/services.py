@@ -15,6 +15,7 @@ from apps.results.services import (
     complete,
     complete_practice,
     give_up_practice,
+    lock_practice_in_progress,
     save_practice_progress,
     save_progress,
     start_or_resume,
@@ -168,7 +169,9 @@ def _replay_for(game: Board, steps: Sequence[rules.Step]) -> rules.Replay:
 
 def _lock(game: Board) -> GameResult | PracticeGame:
     """Lock the result, so a hint and a step at the same time can't lose each other's change."""
-    locked = type(game.result).objects.select_for_update().get(pk=game.result.pk)
+    if isinstance(game.result, PracticeGame):
+        return lock_practice_in_progress(game.result)
+    locked = GameResult.objects.select_for_update().get(pk=game.result.pk)
     if locked.status == GameResult.Status.COMPLETED:
         raise AlreadyPlayedError()
     return locked

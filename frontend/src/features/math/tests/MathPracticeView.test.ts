@@ -130,6 +130,21 @@ describe('MathGameView in practice', () => {
     wrapper.unmount()
   })
 
+  it('asks before a new puzzle drops a game in progress', async () => {
+    const wrapper = await mountPractice(
+      jsonResponse(200, makePractice({ steps: [{ left: 100, op: '+', right: 3, result: 103 }] })),
+    )
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, makePractice({ target: 512 })))
+
+    await tap(wrapper.find('[data-test="new-puzzle"]'))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    document.body.querySelector<HTMLElement>('[data-test="new-game-confirm"]')!.click()
+    await flushPromises()
+
+    expect(fetchMock.mock.calls[1]![0]).toBe('/api/v1/games/math/practice/new/')
+    wrapper.unmount()
+  })
+
   it('gives up the practice after the confirmation', async () => {
     const wrapper = await mountPractice(jsonResponse(200, makePractice()))
     fetchMock.mockResolvedValueOnce(

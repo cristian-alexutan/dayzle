@@ -11,6 +11,8 @@ import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
+import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
+import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import { formatGameDay } from '@/shared/utils/formatGameDay'
@@ -240,6 +242,16 @@ function startNewPuzzle() {
   })
 }
 
+/** A new game mid-game drops the board, so the player is asked first once they've played. */
+const {
+  visible: newGameVisible,
+  request: requestNewGame,
+  confirm: confirmNewGame,
+} = useConfirmedRestart(
+  () => inProgress.value && (steps.value.length > 0 || hintSteps.value.length > 0),
+  startNewPuzzle,
+)
+
 onBeforeUnmount(() => {
   clearTimeout(shakeTimer)
   clearTimeout(resultTimer)
@@ -255,10 +267,16 @@ onBeforeUnmount(() => {
         :label="t('math.practice.newPuzzle')"
         icon="pi pi-sync"
         :loading="newPuzzle.isPending.value"
-        :disabled="save.isPending.value || submit.isPending.value || hint.isPending.value"
+        :disabled="
+          save.isPending.value ||
+          submit.isPending.value ||
+          hint.isPending.value ||
+          giveUp.isPending.value
+        "
         data-test="new-puzzle"
-        @click="startNewPuzzle"
+        @click="requestNewGame()"
       />
+      <NewGameConfirm v-if="practice" v-model:visible="newGameVisible" @confirm="confirmNewGame" />
       <GameActionButton
         v-if="inProgress"
         :label="t('math.hint.label')"

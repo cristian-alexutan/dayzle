@@ -40,10 +40,9 @@ export function usePracticeQuery() {
  * the older board after this one is saved. One that starts while the steps are on their way is
  * cancelled too, before the answer is saved.
  */
-function useBoardMutation<Input, Output>(
+function useBoardMutation<Input, Board extends MathBoardGame>(
   queryKey: readonly unknown[],
-  send: (input: Input) => Promise<Output>,
-  boardOf: (output: Output) => MathBoardGame,
+  send: (input: Input) => Promise<Board>,
 ) {
   const queryClient = useQueryClient()
   const cancelReloads = () => queryClient.cancelQueries({ queryKey })
@@ -52,16 +51,14 @@ function useBoardMutation<Input, Output>(
     onMutate: cancelReloads,
     onSuccess: async (output) => {
       await cancelReloads()
-      queryClient.setQueryData(queryKey, boardOf(output))
+      queryClient.setQueryData(queryKey, output)
     },
   })
 }
 
-const itself = (board: MathBoardGame) => board
-
 /** Reveal the next step of the solution. The response is the board, with the step in it. */
 export function useHintMutation(day: GameDay) {
-  return useBoardMutation(gameKey(day), () => requestHint(day), itself)
+  return useBoardMutation(gameKey(day), () => requestHint(day))
 }
 
 /**
@@ -69,38 +66,38 @@ export function useHintMutation(day: GameDay) {
  * game: the response then has `status: 'completed'`, with the score and the solution.
  */
 export function useSaveProgressMutation(day: GameDay) {
-  return useBoardMutation(gameKey(day), (steps: StepInput[]) => saveProgress(day, steps), itself)
+  return useBoardMutation(gameKey(day), (steps: StepInput[]) => saveProgress(day, steps))
 }
 
 /** Finish the game with the closest number so far. */
 export function useSubmitMutation(day: GameDay) {
-  return useBoardMutation(gameKey(day), (steps: StepInput[]) => submitGame(day, steps), itself)
+  return useBoardMutation(gameKey(day), (steps: StepInput[]) => submitGame(day, steps))
 }
 
 export function usePracticeHintMutation() {
-  return useBoardMutation(practiceKey, () => requestPracticeHint(), itself)
+  return useBoardMutation(practiceKey, () => requestPracticeHint())
 }
 
 export function usePracticeSaveMutation() {
-  return useBoardMutation(practiceKey, savePracticeProgress, itself)
+  return useBoardMutation(practiceKey, savePracticeProgress)
 }
 
 export function usePracticeSubmitMutation() {
-  return useBoardMutation(practiceKey, submitPractice, itself)
+  return useBoardMutation(practiceKey, submitPractice)
 }
 
 /** Start a practice with a new puzzle, finished or not. */
 export function useNewPracticeMutation() {
-  return useBoardMutation(practiceKey, startPractice, itself)
+  return useBoardMutation(practiceKey, startPractice)
 }
 
 /** Give up. Like a step, it cancels reloads on their way and replaces the cached board. */
 export function useGiveUpMutation(day: GameDay) {
-  return useBoardMutation(gameKey(day), () => sendGiveUp(day), itself)
+  return useBoardMutation(gameKey(day), () => sendGiveUp(day))
 }
 
 export function usePracticeGiveUpMutation() {
-  return useBoardMutation(practiceKey, sendPracticeGiveUp, itself)
+  return useBoardMutation(practiceKey, sendPracticeGiveUp)
 }
 
 /** Count thinking time as active: a heartbeat every 15 s while `active` and the page is visible. */
