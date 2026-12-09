@@ -49,10 +49,11 @@ afterEach(() => {
 })
 
 describe('app router and layout', () => {
-  it('defines routes for home, login, all five games and their leaderboards', () => {
+  it('defines routes for home, profile, login, all five games and their leaderboards', () => {
     const paths = appRoutes.map((route) => route.path)
     expect(paths).toEqual([
       '/',
+      '/profile',
       '/login',
       '/games/word',
       '/games/math',
