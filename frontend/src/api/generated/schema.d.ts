@@ -330,6 +330,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/math/practice/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The subscriber's current practice board (subscribers and admins only). */
+        get: operations["v1_games_math_practice_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/math/practice/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description End the practice as failed with score 0; the board comes back with the example solution. */
+        post: operations["v1_games_math_practice_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/math/practice/hint/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Reveal the next step of the practice puzzle's solution, like the daily ``hint``. */
+        post: operations["v1_games_math_practice_hint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/math/practice/new/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Start a new practice with a freshly generated puzzle, finished or not. */
+        post: operations["v1_games_math_practice_new_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/math/practice/progress/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_games_math_practice_progress_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/math/practice/submit/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_games_math_practice_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/trivia/{day}/": {
         parameters: {
             query?: never;
@@ -908,17 +1008,8 @@ export interface components {
             readonly elapsed_ms: number;
             readonly solution: number[][] | null;
         };
-        /**
-         * @description The player's board. Results and the puzzle's secrets stay null until the game ends.
-         *
-         *     ``solution``, ``min_operations`` and ``difficulty`` are secret while playing, since they
-         *     hint at the answer. ``given_up``: the player gave up (completed, unsolved, score 0, and no
-         *     ``final_result``, ``distance`` or ``operations``).
-         */
+        /** @description The player's daily board. */
         MathGame: {
-            /** Format: date */
-            date: string;
-            status: components["schemas"]["StatusB80Enum"];
             given_up: boolean;
             target: number;
             numbers: number[];
@@ -929,7 +1020,6 @@ export interface components {
             readonly operations: number | null;
             readonly solved: boolean | null;
             readonly score: number | null;
-            readonly duration_ms: number | null;
             readonly solution: components["schemas"]["PlayedStep"][] | null;
             readonly min_operations: number | null;
             readonly difficulty: (components["schemas"]["DifficultyEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -937,6 +1027,31 @@ export interface components {
             readonly hints: number;
             readonly hint_steps: components["schemas"]["PlayedStep"][];
             readonly hint_penalty: number;
+            /** Format: date */
+            date: string;
+            status: components["schemas"]["StatusB80Enum"];
+            readonly duration_ms: number | null;
+        };
+        /** @description The player's practice board, a freshly generated puzzle apart from the daily one. */
+        MathPractice: {
+            given_up: boolean;
+            target: number;
+            numbers: number[];
+            readonly max_steps: number;
+            readonly steps: components["schemas"]["PlayedStep"][];
+            readonly final_result: number | null;
+            readonly distance: number | null;
+            readonly operations: number | null;
+            readonly solved: boolean | null;
+            readonly score: number | null;
+            readonly solution: components["schemas"]["PlayedStep"][] | null;
+            readonly min_operations: number | null;
+            readonly difficulty: (components["schemas"]["DifficultyEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** @description How many steps of the solution hints have shown; each costs ``hint_penalty`` points. */
+            readonly hints: number;
+            readonly hint_steps: components["schemas"]["PlayedStep"][];
+            readonly hint_penalty: number;
+            readonly status: components["schemas"]["StatusB80Enum"];
         };
         /** @description A round the player didn't guess because they gave up, with its real location. */
         MissedRound: {
@@ -1514,6 +1629,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MathGame"];
+                };
+            };
+        };
+    };
+    v1_games_math_practice_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MathPractice"];
+                };
+            };
+        };
+    };
+    v1_games_math_practice_give_up_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MathPractice"];
+                };
+            };
+        };
+    };
+    v1_games_math_practice_hint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MathPractice"];
+                };
+            };
+        };
+    };
+    v1_games_math_practice_new_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MathPractice"];
+                };
+            };
+        };
+    };
+    v1_games_math_practice_progress_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepsInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["StepsInput"];
+                "multipart/form-data": components["schemas"]["StepsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MathPractice"];
+                };
+            };
+        };
+    };
+    v1_games_math_practice_submit_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SubmitInput"];
+                "multipart/form-data": components["schemas"]["SubmitInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MathPractice"];
                 };
             };
         };

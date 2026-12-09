@@ -228,12 +228,12 @@ The first demo only needs the five games playable. Decisions for the MVP:
 - **Validation:** Word and GeoGuesser check every guess on the server (the answer is secret);
   the logic and math games give instant feedback in the browser and are fully re-checked on
   submit.
-- **Practice for subscribers.** A signed-in user subscribes or cancels on their profile page,
-  and an admin can tick `is_subscriber` on a user in Django admin (no payments yet).
-  Subscribers and admins can practice a game as often as
-  they like (`/games/word/practice`; Word so far) with a random puzzle that is never a daily one
-  from today on. Practice is kept in `PracticeGame`, apart from `GameResult`, so it never uses
-  up or blocks the daily game and never counts for leaderboards, stats or streaks.
+- **Practice for subscribers.** A signed-in user subscribes or cancels on their profile page, and
+  an admin can tick `is_subscriber` on a user in Django admin (no payments yet). Subscribers and
+  admins can practice a game as often as they like (`/games/<game>/practice`; Word and Math so
+  far) with a random puzzle that is never a daily one from today on (Math generates a fresh one,
+  of a random difficulty). Practice is kept in `PracticeGame`, apart from `GameResult`, so it
+  never uses up or blocks the daily game and never counts for leaderboards, stats or streaks.
 - **UI library: PrimeVue** (Aura theme).
 
 **After the demo** (already decided): Google login with session cookies, guest results moving

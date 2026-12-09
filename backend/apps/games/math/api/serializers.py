@@ -42,16 +42,14 @@ class PlayedStepSerializer(serializers.Serializer):
     result = serializers.IntegerField()
 
 
-class MathGameSerializer(serializers.Serializer):
-    """The player's board. Results and the puzzle's secrets stay null until the game ends.
+class _MathBoardSerializer(serializers.Serializer):
+    """A board, daily or practice. Results and the puzzle's secrets stay null until the game ends.
 
     ``solution``, ``min_operations`` and ``difficulty`` are secret while playing, since they
     hint at the answer. ``given_up``: the player gave up (completed, unsolved, score 0, and no
     ``final_result``, ``distance`` or ``operations``).
     """
 
-    date = serializers.DateField(source="math_puzzle.daily_puzzle.date")
-    status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
     given_up = serializers.BooleanField(source="result.given_up")
     target = serializers.IntegerField(source="math_puzzle.target")
     numbers = serializers.ListField(child=serializers.IntegerField(), source="math_puzzle.numbers")
@@ -62,7 +60,6 @@ class MathGameSerializer(serializers.Serializer):
     operations = serializers.SerializerMethodField()
     solved = serializers.SerializerMethodField()
     score = serializers.SerializerMethodField()
-    duration_ms = serializers.SerializerMethodField()
     solution = serializers.SerializerMethodField()
     min_operations = serializers.SerializerMethodField()
     difficulty = serializers.SerializerMethodField()
@@ -111,9 +108,6 @@ class MathGameSerializer(serializers.Serializer):
     def get_score(self, game) -> int | None:
         return game.result.score if self._finished(game) else None
 
-    def get_duration_ms(self, game) -> int | None:
-        return game.result.duration_ms if self._finished(game) else None
-
     # Secret until the game is finished: the example solution gives the answer away.
     @extend_schema_field(PlayedStepSerializer(many=True, allow_null=True))
     def get_solution(self, game) -> list[dict] | None:
@@ -127,3 +121,22 @@ class MathGameSerializer(serializers.Serializer):
     @extend_schema_field(serializers.ChoiceField(choices=DIFFICULTY_CHOICES, allow_null=True))
     def get_difficulty(self, game) -> str | None:
         return game.math_puzzle.difficulty if self._finished(game) else None
+
+
+class MathGameSerializer(_MathBoardSerializer):
+    """The player's daily board."""
+
+    date = serializers.DateField(source="math_puzzle.daily_puzzle.date")
+    status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
+    duration_ms = serializers.SerializerMethodField()
+
+    def get_duration_ms(self, game) -> int | None:
+        return game.result.duration_ms if self._finished(game) else None
+
+
+class MathPracticeSerializer(_MathBoardSerializer):
+    """The player's practice board, a freshly generated puzzle apart from the daily one."""
+
+    status = serializers.ChoiceField(
+        choices=GameResult.Status.choices, source="result.status", read_only=True
+    )

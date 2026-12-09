@@ -314,6 +314,11 @@
       "multiply": "Înmulțire",
       "subtract": "Scădere"
     },
+    "practice": {
+      "newPuzzle": "Puzzle nou",
+      "playAgain": "Joacă din nou",
+      "title": "Numărăl · Antrenament"
+    },
     "refused": {
       "not_positive": "Scăderea trebuie să dea un număr pozitiv: {step} nu se poate.",
       "not_whole": "Împărțirea trebuie să fie exactă: {step} nu dă un număr întreg.",

@@ -13,4 +13,10 @@ export const mathRoutes: RouteRecordRaw[] = [
     name: 'math-archive',
     component: () => import('./views/MathGameView.vue'),
   },
+  {
+    path: '/games/math/practice',
+    name: 'math-practice',
+    component: () => import('./views/MathGameView.vue'),
+    props: { practice: true },
+  },
 ]
