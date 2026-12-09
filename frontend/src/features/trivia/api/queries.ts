@@ -53,5 +53,5 @@ export function useTriviaHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolea
   useHeartbeat(() => sendHeartbeat(day), active)
 }
 
-/** The player's streaks (null for a guest), shared with the rest of the app. */
-export { useStreaksQuery } from '@/api/stats'
+/** This game's streak for its end-of-game screen (null for a guest). */
+export { useGameStreak } from '@/api/stats'

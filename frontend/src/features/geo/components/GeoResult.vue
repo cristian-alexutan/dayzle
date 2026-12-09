@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 import GameStreak from '@/shared/components/GameStreak.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
 
-import { useStreaksQuery } from '../api/queries'
+import { useGameStreak } from '../api/queries'
 import { useDistanceFormat } from '../composables/useDistanceFormat'
 import type { GeoGame } from '../types'
 import GeoMap from './GeoMap.vue'
@@ -14,12 +14,8 @@ import GeoMap from './GeoMap.vue'
 const props = defineProps<{ game: GeoGame }>()
 
 const { t } = useI18n()
-const streaks = useStreaksQuery()
 /** This game's streak, now that the game is finished: null for a guest, undefined while loading. */
-const streak = computed(() => {
-  const data = streaks.data.value
-  return data === undefined ? undefined : (data?.games.geo ?? null)
-})
+const streak = useGameStreak('geo')
 const formatDistance = useDistanceFormat()
 
 const result = computed(() => `${props.game.total_score}/${props.game.max_score}`)

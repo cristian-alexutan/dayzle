@@ -2,6 +2,7 @@
 // the profile and every game's result), so the requests and their cache live here, next to
 // the HTTP client.
 import { useQuery } from '@tanstack/vue-query'
+import { computed } from 'vue'
 
 import type { components } from './generated/schema'
 import { ApiError, http } from './http'
@@ -46,4 +47,18 @@ export function useStreaksQuery() {
 /** The player's stats for all five games: `null` for a guest. Loaded like the streaks. */
 export function useGameStatsQuery() {
   return useQuery({ queryKey: gameStatsKey, queryFn: fetchGameStats })
+}
+
+/**
+ * One game's streak, for its end-of-game screen: `null` for a guest, `undefined` until loaded.
+ * Streaks cached before the game was finished don't count it yet, so the screen loads them
+ * again and shows only what it loaded.
+ */
+export function useGameStreak(game: GameKey) {
+  const query = useQuery({ queryKey: streaksKey, queryFn: fetchStreaks, refetchOnMount: 'always' })
+  return computed(() => {
+    const data = query.data.value
+    if (!query.isFetchedAfterMount.value || data === undefined) return undefined
+    return data?.games[game] ?? null
+  })
 }

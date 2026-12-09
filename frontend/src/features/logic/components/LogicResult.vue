@@ -7,18 +7,14 @@ import AppDialog from '@/shared/components/AppDialog.vue'
 import GameStreak from '@/shared/components/GameStreak.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
 
-import { useStreaksQuery } from '../api/queries'
+import { useGameStreak } from '../api/queries'
 import type { LogicGame } from '../types'
 
 const props = defineProps<{ game: LogicGame }>()
 const visible = defineModel<boolean>('visible', { required: true })
 
-const streaks = useStreaksQuery()
 /** This game's streak, now that the game is finished: null for a guest, undefined while loading. */
-const streak = computed(() => {
-  const data = streaks.data.value
-  return data === undefined ? undefined : (data?.games.logic ?? null)
-})
+const streak = useGameStreak('logic')
 
 const { t } = useI18n()
 
