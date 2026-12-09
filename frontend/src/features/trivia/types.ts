@@ -6,6 +6,10 @@ import type { components } from '@/api/generated/schema'
  * goes from 0 to 5 in halves (a correct answer after a hint is worth half a point).
  */
 export type TriviaGame = components['schemas']['TriviaGame']
+/** A subscriber's practice quiz: random questions, none from today's or a coming day's quiz. */
+export type TriviaPractice = components['schemas']['TriviaPractice']
+/** A quiz the view can show: the daily one or a practice. */
+export type TriviaBoardGame = TriviaGame | TriviaPractice
 /** A question as the player sees it: which choice is correct is never sent before answering. */
 export type Question = components['schemas']['Question']
 /** An answer the player gave, with the correct choice revealed by the server. */

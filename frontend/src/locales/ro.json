@@ -406,6 +406,12 @@
       "pending": "Întrebarea {number}: fără răspuns",
       "wrong": "Întrebarea {number}: greșit"
     },
+    "practice": {
+      "newQuiz": "Quiz nou",
+      "playAgain": "Joacă din nou",
+      "title": "Trivia · Antrenament",
+      "tooFew": "Nu sunt destule întrebări pentru un quiz de antrenament acum. Încearcă mai târziu."
+    },
     "progress": "Întrebarea {current}/{total}",
     "progressDots": "Răspunsurile tale",
     "result": {

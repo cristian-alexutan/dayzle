@@ -1,7 +1,7 @@
 // Thin wrappers over the HTTP client for the Trivia feature.
 import { http } from '@/api/http'
 
-import type { GameDay, TriviaGame } from '../types'
+import type { GameDay, TriviaGame, TriviaPractice } from '../types'
 
 export function fetchGame(day: GameDay) {
   return http.get<TriviaGame>(`/games/trivia/${day}/`)
@@ -19,6 +19,26 @@ export function sendHint(day: GameDay) {
 /** End the quiz unsolved; the response is the finished quiz, with every correct choice. */
 export function sendGiveUp(day: GameDay) {
   return http.post<TriviaGame>(`/games/trivia/${day}/give-up/`)
+}
+
+export function fetchPractice() {
+  return http.get<TriviaPractice>('/games/trivia/practice/')
+}
+
+export function startPractice() {
+  return http.post<TriviaPractice>('/games/trivia/practice/new/')
+}
+
+export function sendPracticeAnswer(question: number, choice: number) {
+  return http.post<TriviaPractice>('/games/trivia/practice/answer/', { question, choice })
+}
+
+export function sendPracticeHint() {
+  return http.post<TriviaPractice>('/games/trivia/practice/hint/')
+}
+
+export function sendPracticeGiveUp() {
+  return http.post<TriviaPractice>('/games/trivia/practice/give-up/')
 }
 
 export function sendHeartbeat(day: GameDay) {

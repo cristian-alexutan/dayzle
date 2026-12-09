@@ -406,6 +406,12 @@
       "pending": "Question {number}: not answered",
       "wrong": "Question {number}: wrong"
     },
+    "practice": {
+      "newQuiz": "New quiz",
+      "playAgain": "Play again",
+      "title": "Trivia · Practice",
+      "tooFew": "There aren't enough questions for a practice quiz right now. Try again later."
+    },
     "progress": "Question {current}/{total}",
     "progressDots": "Your answers",
     "result": {
