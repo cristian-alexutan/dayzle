@@ -102,12 +102,12 @@ const canPractice = computed(() => {
             </RouterLink>
             <div class="game-card__actions">
               <RouterLink
-                v-if="canPractice && game.practicePath"
+                v-if="game.practicePath"
                 :to="game.practicePath"
                 class="game-card__practice-link"
                 :data-test="`game-practice-${game.key}`"
               >
-                <i class="pi pi-refresh" aria-hidden="true" />
+                <i :class="canPractice ? 'pi pi-refresh' : 'pi pi-lock'" aria-hidden="true" />
                 <span>{{ t('home.practice') }}</span>
               </RouterLink>
               <RouterLink
