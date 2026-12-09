@@ -103,6 +103,7 @@ def complete(
     """Finish the game. The duration is the active play time measured on the server."""
     locked = _finish(result, solved=solved, score=score, details=details)
     locked.save()
+    transaction.on_commit(lambda: _announce_completed(locked))
     return locked
 
 
