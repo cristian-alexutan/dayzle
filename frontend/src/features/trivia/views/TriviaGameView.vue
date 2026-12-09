@@ -10,6 +10,9 @@ import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
+import LockedPage from '@/shared/components/LockedPage.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
+import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 
 import {
   errorCode,
@@ -24,7 +27,7 @@ import TriviaProgress from '../components/TriviaProgress.vue'
 import TriviaResult from '../components/TriviaResult.vue'
 import { useQuizProgress } from '../composables/useQuizProgress'
 
-const DAY = 'today'
+const DAY = useGameDay()
 const NOTICE_MS = 3000
 /**
  * Errors after which the server knows better than this page: reload the quiz from it. `invalid`
@@ -48,6 +51,7 @@ const giveUp = useGiveUpMutation(DAY)
 
 const game = computed(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
+const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 
 const progress = useQuizProgress(game)
@@ -156,6 +160,7 @@ function choose(choiceId: number) {
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
       {{ t('trivia.noPuzzle') }}
     </AppMessage>
+    <LockedPage v-else-if="lockedVariant" :variant="lockedVariant" />
     <ErrorState
       v-else-if="query.isError.value"
       :message="t('trivia.errors.generic')"

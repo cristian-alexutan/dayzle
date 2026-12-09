@@ -1,4 +1,23 @@
 {
+  "archive": {
+    "title": "Archive",
+    "subtitle": "Play the puzzles you missed. Each one can be played once.",
+    "signIn": "Sign in to see the archive",
+    "filter": "Filter by game",
+    "all": "All games",
+    "loading": "Loading the archive",
+    "empty": "There are no past puzzles yet.",
+    "play": "Play",
+    "continue": "Continue",
+    "errors": {
+      "generic": "The archive could not be loaded."
+    },
+    "status": {
+      "not_played": "Not played",
+      "in_progress": "In progress",
+      "completed": "Played"
+    }
+  },
   "auth": {
     "backHome": "Back to games",
     "continueAsGuest": "Continue as guest",
@@ -91,6 +110,7 @@
     "title": "GeoGuesser"
   },
   "header": {
+    "archive": "Archive",
     "home": "Home",
     "language": "Language",
     "login": "Sign in",
@@ -104,6 +124,7 @@
     "leaderboards": "Leaderboards"
   },
   "home": {
+    "archive": "Archive",
     "games": {
       "geo": {
         "description": "Spot 5 places across Romania from photos and drop your pin as close as possible.",

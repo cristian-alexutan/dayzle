@@ -10,6 +10,9 @@ import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
+import LockedPage from '@/shared/components/LockedPage.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
+import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import { useTimer } from '@/shared/composables/useTimer'
 
 import {
@@ -30,7 +33,7 @@ import { useBoardState } from '../composables/useBoardState'
 import { useConflicts } from '../composables/useConflicts'
 import type { Cell, CellContent } from '../types'
 
-const DAY = 'today'
+const DAY = useGameDay()
 const ERROR_MS = 2500
 const NOTICE_MS = 3000
 /** A moment to see the last sun on the board before the result opens. */
@@ -70,6 +73,7 @@ const query = useLogicGameQuery(DAY, started)
 const game = computed(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
 const finished = computed(() => game.value?.status === 'completed')
+const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 const giveUpVisible = ref(false)
 // Reading the rules again in the middle of a game pauses the clock too, and so does the
@@ -179,6 +183,7 @@ onBeforeUnmount(() => {
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
       {{ t('logic.noPuzzle') }}
     </AppMessage>
+    <LockedPage v-else-if="lockedVariant" :variant="lockedVariant" />
     <ErrorState
       v-else-if="query.isError.value"
       :message="t('logic.errors.generic')"

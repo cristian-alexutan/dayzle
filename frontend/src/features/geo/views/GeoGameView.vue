@@ -10,6 +10,9 @@ import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
+import LockedPage from '@/shared/components/LockedPage.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
+import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 
 import {
   errorCode,
@@ -29,7 +32,7 @@ import { useDistanceFormat } from '../composables/useDistanceFormat'
 import { usePinPlacement } from '../composables/usePinPlacement'
 import type { RegionKey, RoundResult } from '../types'
 
-const DAY = 'today'
+const DAY = useGameDay()
 /** Errors that mean the saved game moved on (another tab, a double click): reload it. */
 const STALE_CODES = new Set(['already_answered', 'already_played', 'region_locked', 'invalid'])
 /** A guess closer than this to the real spot is celebrated with confetti. */
@@ -50,6 +53,7 @@ const game = computed(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
 
 const code = computed(() => errorCode(query.error.value))
+const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => code.value === 'no_puzzle')
 /** The region doesn't exist or is switched off: a setup problem, not a day without a game. */
 const noRegion = computed(() => code.value === 'no_region')
@@ -262,6 +266,7 @@ const titleParts = computed(() => {
         @click="continueInLockedRegion"
       />
     </div>
+    <LockedPage v-else-if="lockedVariant" :variant="lockedVariant" />
     <ErrorState
       v-else-if="query.isError.value"
       :message="t(noRegion ? 'geo.errors.noRegion' : 'geo.errors.generic')"

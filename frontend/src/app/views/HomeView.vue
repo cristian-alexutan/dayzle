@@ -59,6 +59,14 @@ const { t } = useI18n()
         <template #footer>
           <div class="game-card__footer">
             <RouterLink
+              :to="{ path: '/archive', query: { game: game.key } }"
+              class="game-card__archive-link"
+              :data-test="`game-archive-${game.key}`"
+            >
+              <i class="pi pi-history" aria-hidden="true" />
+              <span>{{ t('home.archive') }}</span>
+            </RouterLink>
+            <RouterLink
               :to="game.path"
               class="game-card__play-link"
               :data-test="`game-play-${game.key}`"
@@ -172,8 +180,24 @@ const { t } = useI18n()
 
 .game-card__footer {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   padding-top: 0.25rem;
+}
+
+.game-card__archive-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--dz-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.game-card__archive-link:hover {
+  color: var(--dz-text);
 }
 
 .game-card__play-link {

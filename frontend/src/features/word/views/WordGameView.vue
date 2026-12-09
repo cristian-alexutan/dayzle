@@ -10,6 +10,9 @@ import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
+import LockedPage from '@/shared/components/LockedPage.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
+import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import HowToPlay from '@/shared/components/HowToPlay.vue'
 
 import {
@@ -27,7 +30,7 @@ import WordTile from '../components/WordTile.vue'
 import { useGuessInput } from '../composables/useGuessInput'
 import { useKeyboardState } from '../composables/useKeyboardState'
 
-const DAY = 'today'
+const DAY = useGameDay()
 const REJECTION_MS = 2000
 const NOTICE_MS = 3000
 const SHAKE_MS = 400
@@ -67,6 +70,7 @@ const rulesSections = computed(() => [
   },
 ])
 
+const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 
 // The rules open by themselves the first time a player sees an unfinished game (HowToPlay
@@ -205,6 +209,7 @@ onBeforeUnmount(() => {
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
       {{ t('word.noPuzzle') }}
     </AppMessage>
+    <LockedPage v-else-if="lockedVariant" :variant="lockedVariant" />
     <ErrorState
       v-else-if="query.isError.value"
       :message="t('word.errors.generic')"

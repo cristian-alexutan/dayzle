@@ -19,6 +19,10 @@ const logoutMutation = useLogoutMutation()
 
 const session = computed(() => sessionQuery.data.value)
 const isSignedIn = computed(() => Boolean(session.value?.is_authenticated && session.value?.user))
+const hasArchive = computed(() => {
+  const tier = session.value?.user?.tier
+  return tier === 'subscriber' || tier === 'admin'
+})
 const themeLabel = computed(() => t(`header.theme.${theme.mode}`))
 
 watchEffect(() => {
@@ -52,6 +56,15 @@ function handleLogout() {
         >
           <i class="pi pi-home" aria-hidden="true" />
           <span class="app-header__link-label">{{ t('header.home') }}</span>
+        </RouterLink>
+        <RouterLink
+          to="/archive"
+          class="app-header__link"
+          :aria-label="t('header.archive')"
+          data-test="archive-link"
+        >
+          <i :class="hasArchive ? 'pi pi-history' : 'pi pi-lock'" aria-hidden="true" />
+          <span class="app-header__link-label">{{ t('header.archive') }}</span>
         </RouterLink>
         <RouterLink
           to="/leaderboards"
@@ -124,8 +137,9 @@ function handleLogout() {
 .app-header__nav {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   max-width: 64rem;
   margin: 0 auto;
   padding: 0.5rem 1rem;
@@ -192,7 +206,7 @@ function handleLogout() {
   text-decoration: none;
 }
 
-@media (max-width: 30rem) {
+@media (max-width: 40rem) {
   .app-header__nav {
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;

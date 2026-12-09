@@ -10,6 +10,9 @@ import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
+import LockedPage from '@/shared/components/LockedPage.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
+import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import { formatGameDay } from '@/shared/utils/formatGameDay'
 
 import {
@@ -34,7 +37,7 @@ import { useEasterEggs } from '../composables/useEasterEggs'
 import { closestSoFar, useMathBoard } from '../composables/useMathBoard'
 import { OPERATOR_SYMBOLS, type StepInput } from '../types'
 
-const DAY = 'today'
+const DAY = useGameDay()
 const SHAKE_MS = 400
 
 const { t, locale } = useI18n()
@@ -48,6 +51,7 @@ const giveUp = useGiveUpMutation(DAY)
 const game = computed(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
 const finished = computed(() => game.value?.status === 'completed')
+const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 const boardDisabled = computed(
   () =>
@@ -240,6 +244,7 @@ onBeforeUnmount(() => {
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
       {{ t('math.noPuzzle') }}
     </AppMessage>
+    <LockedPage v-else-if="lockedVariant" :variant="lockedVariant" />
     <ErrorState
       v-else-if="query.isError.value"
       :message="t('math.errors.generic')"
