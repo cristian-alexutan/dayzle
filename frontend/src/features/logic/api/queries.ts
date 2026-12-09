@@ -6,7 +6,7 @@ import { useEarnedBadgesQuery } from '@/api/earnedBadges'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import { withChange } from '../board'
-import type { Cell, CellChange, CellResult, GameDay, LogicBoardGame } from '../types'
+import type { Cell, CellChange, CellResult, GameDay, LogicBoardGame, PracticeSize } from '../types'
 import {
   clearBoard,
   clearPractice,
@@ -167,7 +167,7 @@ export function useGiveUpMutation(source: LogicSource, callbacks: BoardCallbacks
  * in the same queue as the cell changes, so none of them lands on the new grid.
  */
 export function useNewPracticeMutation(callbacks: BoardCallbacks = {}) {
-  return useBoardMutation(practiceSource, (size: number | undefined) => startPractice(size), {
+  return useBoardMutation(practiceSource, (size: PracticeSize | undefined) => startPractice(size), {
     optimistic: (game) => game,
     boardOf: (game) => game,
     onError: callbacks.onError,

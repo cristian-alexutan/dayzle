@@ -13,6 +13,8 @@ import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
+import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
+import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import { useTimer } from '@/shared/composables/useTimer'
@@ -36,13 +38,11 @@ import LogicTutorial from '../components/LogicTutorial.vue'
 import { sameCell } from '../board'
 import { useBoardState } from '../composables/useBoardState'
 import { useConflicts } from '../composables/useConflicts'
-import type { Cell, CellContent } from '../types'
+import { type Cell, type CellContent, PRACTICE_SIZES, type PracticeSize } from '../types'
 
 const props = defineProps<{ practice?: boolean }>()
 
 const DAY = useGameDay()
-/** The grid sizes a practice can have. */
-const PRACTICE_SIZES = [5, 6, 7, 8]
 const ERROR_MS = 2500
 const NOTICE_MS = 3000
 /** A moment to see the last sun on the board before the result opens. */
@@ -89,7 +89,22 @@ const title = computed(() => t(props.practice ? 'logic.practice.title' : 'logic.
 const giveUpVisible = ref(false)
 // Reading the rules again in the middle of a game pauses the clock too, and so does the
 // give-up question.
-const playing = computed(() => inProgress.value && !tutorialVisible.value && !giveUpVisible.value)
+/** A new grid mid-game drops the board, so the player is asked first once they've played. */
+const {
+  visible: newGameVisible,
+  request: requestNewGame,
+  confirm: confirmNewGame,
+} = useConfirmedRestart(() => {
+  const played = game.value
+  return (
+    inProgress.value &&
+    !!played &&
+    (played.suns.length > 0 || played.marks.length > 0 || played.hints.length > 0)
+  )
+}, startNewGrid)
+const playing = computed(
+  () => inProgress.value && !tutorialVisible.value && !giveUpVisible.value && !newGameVisible.value,
+)
 
 useLogicHeartbeat(source, playing)
 const elapsedMs = useTimer(() => game.value?.elapsed_ms ?? 0, playing)
@@ -150,7 +165,7 @@ const sizeOptions = computed(() =>
 )
 
 /** A new practice grid: of another size when the player picks one, else of the same size. */
-function startNewGrid(size?: number) {
+function startNewGrid(size?: PracticeSize) {
   practiceError.value = null
   newGrid.mutate(size, {
     onSuccess: () => {
@@ -211,8 +226,9 @@ onBeforeUnmount(() => {
         :loading="newGrid.isPending.value"
         :disabled="giveUpMutation.isPending.value || hintMutation.isPending.value"
         data-test="new-grid"
-        @click="startNewGrid()"
+        @click="requestNewGame()"
       />
+      <NewGameConfirm v-if="practice" v-model:visible="newGameVisible" @confirm="confirmNewGame" />
       <GameActionButton
         v-if="inProgress"
         :label="t('logic.hint.label')"
@@ -253,9 +269,13 @@ onBeforeUnmount(() => {
           :options="sizeOptions"
           option-label="label"
           option-value="size"
-          :disabled="newGrid.isPending.value"
+          :disabled="
+            newGrid.isPending.value ||
+            hintMutation.isPending.value ||
+            giveUpMutation.isPending.value
+          "
           data-test="practice-size"
-          @update:model-value="startNewGrid"
+          @update:model-value="requestNewGame"
         />
       </div>
       <p

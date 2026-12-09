@@ -1,7 +1,14 @@
 // Thin wrappers over the HTTP client for the Logic feature.
 import { http } from '@/api/http'
 
-import type { CellChange, CellResult, GameDay, LogicGame, LogicPractice } from '../types'
+import type {
+  CellChange,
+  CellResult,
+  GameDay,
+  LogicGame,
+  LogicPractice,
+  PracticeSize,
+} from '../types'
 
 export function fetchGame(day: GameDay) {
   return http.get<LogicGame>(`/games/logic/${day}/`)
@@ -34,7 +41,7 @@ export function fetchPractice() {
 }
 
 /** A new practice grid of `size`, or of the last practice's size when undefined. */
-export function startPractice(size?: number) {
+export function startPractice(size?: PracticeSize) {
   return http.post<LogicPractice>('/games/logic/practice/new/', size ? { size } : {})
 }
 

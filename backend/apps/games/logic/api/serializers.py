@@ -14,7 +14,7 @@ class CellInputSerializer(serializers.Serializer):
     content = serializers.ChoiceField(choices=[content.value for content in CellContent])
 
 
-class PracticeInputSerializer(serializers.Serializer):
+class LogicPracticeInputSerializer(serializers.Serializer):
     size = serializers.ChoiceField(
         choices=rules.PRACTICE_SIZES,
         required=False,

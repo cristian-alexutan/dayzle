@@ -15,9 +15,9 @@ from .serializers import (
     CellInputSerializer,
     CellResultSerializer,
     LogicGameSerializer,
+    LogicPracticeInputSerializer,
     LogicPracticeSerializer,
     PracticeCellResultSerializer,
-    PracticeInputSerializer,
 )
 
 
@@ -83,12 +83,12 @@ def practice(request: Request) -> Response:
     return _practice_response(services.open_practice(get_guest_id(request)))
 
 
-@extend_schema(request=PracticeInputSerializer, responses=LogicPracticeSerializer)
+@extend_schema(request=LogicPracticeInputSerializer, responses=LogicPracticeSerializer)
 @api_view(["POST"])
 @permission_classes([IsSubscriber])
 def practice_new(request: Request) -> Response:
     """Start a practice on a newly generated grid of the chosen size, finished or not."""
-    data = PracticeInputSerializer(data=request.data)
+    data = LogicPracticeInputSerializer(data=request.data)
     data.is_valid(raise_exception=True)
     return _practice_response(
         services.new_practice(get_guest_id(request), data.validated_data.get("size"))

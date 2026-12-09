@@ -165,6 +165,22 @@ describe('LogicGameView in practice', () => {
     wrapper.unmount()
   })
 
+  it('asks before a new grid drops a game in progress', async () => {
+    serve({
+      'GET /api/v1/games/logic/practice/': [jsonResponse(200, makePractice({ marks: [[0, 1]] }))],
+      'POST /api/v1/games/logic/practice/new/': [jsonResponse(200, makePractice())],
+    })
+    const wrapper = await mountPractice()
+
+    await click(wrapper, '[data-test="new-grid"]')
+    expect(calls()).not.toContain('POST /api/v1/games/logic/practice/new/')
+    ;(document.querySelector('[data-test="new-game-confirm"]') as HTMLElement).click()
+    await flushPromises()
+
+    expect(calls()).toContain('POST /api/v1/games/logic/practice/new/')
+    wrapper.unmount()
+  })
+
   it('plays again from the result, which shows the time', async () => {
     serve({
       'GET /api/v1/games/logic/practice/': [jsonResponse(200, finished)],

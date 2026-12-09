@@ -184,7 +184,7 @@ def validate_puzzle(size: int, regions: Regions, solution: list[int]) -> list[st
 PRACTICE_SIZES = (5, 6, 7, 8)
 DEFAULT_PRACTICE_SIZE = DEMO_SIZE
 # Grids drawn before the generator gives up. An 8 × 8 grid needs about 2000 on average.
-GENERATION_TRIES = 50_000
+GENERATION_TRIES = 15_000
 
 
 class GenerationFailedError(Exception):

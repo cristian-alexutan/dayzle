@@ -7,6 +7,15 @@ export type Cell = [number, number]
 /** What a cell shows: nothing, the player's X note, or a sun. */
 export type CellContent = components['schemas']['ContentEnum']
 
+/** A grid size a practice can have. */
+export type PracticeSize = components['schemas']['SizeEnum']
+
+/** Every practice size, in order. Typed against the API, so the list must match the backend's. */
+export const PRACTICE_SIZES = Object.keys({ 5: 0, 6: 0, 7: 0, 8: 0 } satisfies Record<
+  PracticeSize,
+  0
+>).map(Number) as PracticeSize[]
+
 /** A change the player makes to one cell. */
 export interface CellChange {
   cell: Cell

@@ -1316,6 +1316,17 @@ export interface components {
             readonly elapsed_ms: number;
             readonly solution: number[][] | null;
         };
+        LogicPracticeInput: {
+            /**
+             * @description The grid's size. Defaults to the last practice's size, or 6.
+             *
+             *     * `5` - 5
+             *     * `6` - 6
+             *     * `7` - 7
+             *     * `8` - 8
+             */
+            size?: components["schemas"]["SizeEnum"];
+        };
         /** @description The player's daily board. */
         MathGame: {
             given_up: boolean;
@@ -1432,6 +1443,14 @@ export interface components {
             readonly guest_id: string;
             readonly user: components["schemas"]["UserProfile"] | null;
         };
+        /**
+         * @description * `5` - 5
+         *     * `6` - 6
+         *     * `7` - 7
+         *     * `8` - 8
+         * @enum {integer}
+         */
+        SizeEnum: 5 | 6 | 7 | 8;
         /**
          * @description * `in_progress` - In progress
          *     * `completed` - Completed
@@ -2061,9 +2080,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PracticeInput"];
-                "application/x-www-form-urlencoded": components["schemas"]["PracticeInput"];
-                "multipart/form-data": components["schemas"]["PracticeInput"];
+                "application/json": components["schemas"]["LogicPracticeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LogicPracticeInput"];
+                "multipart/form-data": components["schemas"]["LogicPracticeInput"];
             };
         };
         responses: {
