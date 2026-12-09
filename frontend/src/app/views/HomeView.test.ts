@@ -1,12 +1,15 @@
 import { flushPromises } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { mountWithPlugins } from '@/tests/utils'
 
 import HomeView from './HomeView.vue'
 
-afterEach(() => localStorage.clear())
+afterEach(() => {
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
 
 function mountHome() {
   const router = createRouter({
@@ -14,6 +17,7 @@ function mountHome() {
     routes: [
       { path: '/', component: HomeView },
       { path: '/games/word', component: { template: '<div />' } },
+      { path: '/games/word/practice', component: { template: '<div />' } },
       { path: '/games/logic', component: { template: '<div />' } },
       { path: '/games/math', component: { template: '<div />' } },
       { path: '/games/trivia', component: { template: '<div />' } },
@@ -63,4 +67,44 @@ describe('HomeView', () => {
 
     expect(router.currentRoute.value.path).toBe('/games/word')
   })
+
+  it.each([
+    ['subscriber', true],
+    ['admin', true],
+    ['user', false],
+  ])(
+    'shows the Word practice link only to subscribers and admins (tier: %s)',
+    async (tier, shown) => {
+      const session = {
+        is_authenticated: true,
+        guest_id: '11111111-1111-1111-1111-111111111111',
+        user: {
+          id: 1,
+          username: 'ana',
+          email: '',
+          first_name: '',
+          last_name: '',
+          display_name: 'ana',
+          is_subscriber: tier === 'subscriber',
+          tier,
+        },
+      }
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue(
+          new Response(JSON.stringify(session), {
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        ),
+      )
+      const { wrapper, router } = mountHome()
+      await router.isReady()
+      await flushPromises()
+
+      const link = wrapper.find('[data-test="game-practice-word"]')
+      expect(link.exists()).toBe(shown)
+      if (shown) expect(link.attributes('href')).toBe('/games/word/practice')
+      expect(wrapper.find('[data-test="game-practice-logic"]').exists()).toBe(false)
+    },
+  )
 })

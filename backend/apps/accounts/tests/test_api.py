@@ -171,3 +171,11 @@ def test_a_guest_game_on_a_puzzle_the_account_finished_is_not_claimed(api_client
     _sign_in(api_client, monkeypatch)
 
     assert api_client.get(WORD_URL).data["status"] == "completed"
+
+
+def test_admins_can_make_a_user_a_subscriber(admin_client):
+    user = User.objects.create_user(username="ana")
+
+    response = admin_client.get(f"/admin/accounts/user/{user.pk}/change/")
+
+    assert 'name="is_subscriber"' in response.content.decode()

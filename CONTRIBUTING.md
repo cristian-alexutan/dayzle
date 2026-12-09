@@ -202,6 +202,17 @@ on the shared pieces described in the README (Shared building blocks for games).
 7. **Tests** in `tests/`: services (rules, scoring, play-once) and API (status codes, no secrets
    in responses). Use the `api_client` fixture and the factories in
    `apps/puzzles/tests/factories.py` and `apps/results/tests/factories.py`.
+8. **Practice** (subscribers only, see README "MVP scope"): endpoints under `practice/`
+   (`GET practice/`, `POST practice/new/` and the game's moves) with
+   `@permission_classes([IsSubscriber])` (`apps.common.permissions`: 401 for a guest, 403
+   `insufficient_tier` for a user without a subscription) that keep each round in a
+   `results.PracticeGame` (what the
+   server picked in `content`, never sent; progress in `details`), never in `GameResult`. Pick
+   content that isn't a daily puzzle from today on. Use `results.services`: `open_practice` and
+   `start_practice` (they take a function that makes the content, and lock per player so two
+   requests at once start only one), then `lock_practice_in_progress` inside a transaction
+   before `save_practice_progress`, `complete_practice` or `give_up_practice`. Word is the
+   example.
 
 ### Frontend
 
@@ -220,6 +231,10 @@ on the shared pieces described in the README (Shared building blocks for games).
    call `POST /results/<game>/today/heartbeat/` every 15 s. Stop when the page is hidden or the
    game is finished. The timer on screen only displays time; the backend measures it.
 7. **Tests** in `tests/`, mounting components with `mountWithPlugins` from `@/tests/utils`.
+8. **Practice:** the game view with a `practice` prop on `/games/<game>/practice`, no clock, a
+   "play again" button, and `LockedPage` with the practice message when `lockedVariantFor`
+   (`shared/utils/lockedVariant.ts`) says the request was refused. Add `practicePath` to the
+   game's card in `app/views/HomeView.vue`.
 
 ## Dependencies
 

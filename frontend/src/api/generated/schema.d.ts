@@ -472,6 +472,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/word/practice/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The subscriber's current practice board (subscribers and admins only). */
+        get: operations["v1_games_word_practice_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/word/practice/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description End the practice unsolved; the board comes back with the word. */
+        post: operations["v1_games_word_practice_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/word/practice/guess/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_games_word_practice_guess_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/word/practice/hint/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_games_word_practice_hint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/word/practice/new/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Start a new practice with another random word, finished or not. */
+        post: operations["v1_games_word_practice_new_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leaderboards/{game}/{day}/": {
         parameters: {
             query?: never;
@@ -512,6 +595,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stats/badges/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every badge with the signed-in user's progress: earned ones have a level. */
+        get: operations["v1_stats_badges_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stats/badges/earned/{game}/{day}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The badges the user's finished game of this day earned, for the end-of-game screen. */
+        get: operations["v1_stats_badges_earned_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/activate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Activate the subscription (no payment). The archive unlocks right away. */
+        post: operations["v1_subscriptions_activate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/archive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Past puzzles of all games, or of one with ``?game=``, for subscribers and admins. */
+        get: operations["v1_subscriptions_archive_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Cancel the subscription. The archive locks again; archive results stay saved. */
+        post: operations["v1_subscriptions_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/status/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The signed-in user's subscription status. */
+        get: operations["v1_subscriptions_status_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -528,6 +713,30 @@ export interface components {
         AnswerInput: {
             question: number;
             choice: number;
+        };
+        /** @description A past puzzle and the player's own status on it. */
+        ArchiveEntry: {
+            readonly game: string;
+            /** Format: date */
+            readonly date: string;
+            readonly status: components["schemas"]["ArchiveEntryStatusEnum"];
+        };
+        /**
+         * @description * `not_played` - not_played
+         *     * `in_progress` - in_progress
+         *     * `completed` - completed
+         * @enum {string}
+         */
+        ArchiveEntryStatusEnum: "not_played" | "in_progress" | "completed";
+        BadgeStatus: {
+            readonly key: string;
+            readonly name: string;
+            readonly rule: string;
+            readonly levels: number[];
+            readonly earned: boolean;
+            readonly level: number;
+            /** Format: date-time */
+            readonly awarded_at: string | null;
         };
         Bounds: {
             /** Format: double */
@@ -582,6 +791,12 @@ export interface components {
          * @enum {string}
          */
         DifficultyEnum: "easy" | "medium" | "hard";
+        EarnedBadge: {
+            readonly key: string;
+            readonly name: string;
+            readonly level: number;
+            readonly levels: number[];
+        };
         /**
          * @description * `word` - Word
          *     * `logic` - Logic
@@ -602,7 +817,7 @@ export interface components {
             /** Format: date */
             date: string;
             region: components["schemas"]["Region"];
-            status: components["schemas"]["StatusEnum"];
+            status: components["schemas"]["StatusB80Enum"];
             given_up: boolean;
             readonly rounds: number;
             readonly current_round: number | null;
@@ -677,7 +892,7 @@ export interface components {
         LogicGame: {
             /** Format: date */
             date: string;
-            status: components["schemas"]["StatusEnum"];
+            status: components["schemas"]["StatusB80Enum"];
             given_up: boolean;
             size: number;
             regions: number[][];
@@ -703,7 +918,7 @@ export interface components {
         MathGame: {
             /** Format: date */
             date: string;
-            status: components["schemas"]["StatusEnum"];
+            status: components["schemas"]["StatusB80Enum"];
             given_up: boolean;
             target: number;
             numbers: number[];
@@ -785,7 +1000,7 @@ export interface components {
          *     * `completed` - Completed
          * @enum {string}
          */
-        StatusEnum: "in_progress" | "completed";
+        StatusB80Enum: "in_progress" | "completed";
         StepInput: {
             left: number;
             op: components["schemas"]["OpEnum"];
@@ -799,6 +1014,12 @@ export interface components {
         SubmitInput: {
             steps: components["schemas"]["StepInput"][];
         };
+        /** @description The signed-in user's subscription and what it unlocks. */
+        SubscriptionStatus: {
+            readonly is_subscriber: boolean;
+            readonly tier: string;
+            readonly has_archive_access: boolean;
+        };
         /**
          * @description The player's quiz. The correct choice of a question is revealed only once it's answered.
          *
@@ -810,7 +1031,7 @@ export interface components {
         TriviaGame: {
             /** Format: date */
             date: string;
-            status: components["schemas"]["StatusEnum"];
+            status: components["schemas"]["StatusB80Enum"];
             given_up: boolean;
             questions: components["schemas"]["Question"][];
             readonly answers: components["schemas"]["Answer"][];
@@ -839,19 +1060,12 @@ export interface components {
             /** Nume */
             readonly last_name: string;
             readonly display_name: string;
+            readonly is_subscriber: boolean;
+            /** @description ``user``, ``subscriber`` or ``admin`` (a guest has no profile). */
+            readonly tier: string;
         };
-        /**
-         * @description The player's board. ``answer``, ``solved`` and ``score`` stay null until the game ends.
-         *
-         *     ``hints`` are the letters revealed by hints, in the order they were taken; each costs
-         *     ``hint_penalty`` points when the game is solved. ``given_up``: the player gave up (the game
-         *     is completed, unsolved).
-         */
+        /** @description The player's daily board. */
         WordGame: {
-            /** Format: date */
-            date: string;
-            status: components["schemas"]["StatusEnum"];
-            given_up: boolean;
             readonly word_length: number;
             readonly max_attempts: number;
             readonly guesses: {
@@ -862,7 +1076,26 @@ export interface components {
             readonly answer: string | null;
             readonly solved: boolean | null;
             readonly score: number | null;
+            readonly given_up: boolean;
+            /** Format: date */
+            date: string;
+            status: components["schemas"]["StatusB80Enum"];
             readonly duration_ms: number | null;
+        };
+        /** @description The player's practice board, a random word apart from the daily one. */
+        WordPractice: {
+            readonly word_length: number;
+            readonly max_attempts: number;
+            readonly guesses: {
+                [key: string]: unknown;
+            }[];
+            readonly hints: string[];
+            readonly hint_penalty: number;
+            readonly answer: string | null;
+            readonly solved: boolean | null;
+            readonly score: number | null;
+            readonly given_up: boolean;
+            readonly status: components["schemas"]["StatusB80Enum"];
         };
     };
     responses: never;
@@ -1465,6 +1698,107 @@ export interface operations {
             };
         };
     };
+    v1_games_word_practice_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordPractice"];
+                };
+            };
+        };
+    };
+    v1_games_word_practice_give_up_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordPractice"];
+                };
+            };
+        };
+    };
+    v1_games_word_practice_guess_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuessInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["GuessInput"];
+                "multipart/form-data": components["schemas"]["GuessInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordPractice"];
+                };
+            };
+        };
+    };
+    v1_games_word_practice_hint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordPractice"];
+                };
+            };
+        };
+    };
+    v1_games_word_practice_new_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordPractice"];
+                };
+            };
+        };
+    };
     v1_leaderboards_retrieve: {
         parameters: {
             query?: {
@@ -1508,6 +1842,125 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    v1_stats_badges_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BadgeStatus"][];
+                };
+            };
+        };
+    };
+    v1_stats_badges_earned_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarnedBadge"][];
+                };
+            };
+        };
+    };
+    v1_subscriptions_activate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionStatus"];
+                };
+            };
+        };
+    };
+    v1_subscriptions_archive_list: {
+        parameters: {
+            query?: {
+                game?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveEntry"][];
+                };
+            };
+        };
+    };
+    v1_subscriptions_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionStatus"];
+                };
+            };
+        };
+    };
+    v1_subscriptions_status_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionStatus"];
+                };
             };
         };
     };
