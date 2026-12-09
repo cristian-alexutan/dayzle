@@ -15,6 +15,9 @@ class GameResult(TimeStampedModel):
     Shared by all games. Ranking uses ``score`` (higher is better) and then ``duration_ms``;
     anything game-specific goes in ``details``. ``duration_ms`` is active play time, not the
     wall-clock time since ``started_at``: see ``services.ACTIVITY_GAP_CAP``.
+
+    A game the player gave up is ``completed`` too (it was played and can't be played again),
+    with ``given_up`` set and ``solved`` false: see ``services.give_up``.
     """
 
     class Status(models.TextChoices):
@@ -31,6 +34,7 @@ class GameResult(TimeStampedModel):
     started_at = models.DateTimeField(default=timezone.now)
     completed_at = models.DateTimeField(null=True, blank=True)
     solved = models.BooleanField(default=False)
+    given_up = models.BooleanField(default=False)
     score = models.IntegerField(default=0)
     duration_ms = models.PositiveIntegerField(null=True, blank=True)
     # Active play time so far, and when the player was last active (heartbeat, move or finish).

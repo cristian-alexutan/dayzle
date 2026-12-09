@@ -43,3 +43,12 @@ def hint(request: Request, day: date) -> Response:
     it already had its hint). A correct answer to it is then worth half a point."""
     trivia_game = services.hint(get_guest_id(request), day)
     return Response(TriviaGameSerializer(trivia_game).data)
+
+
+@extend_schema(request=None, responses=TriviaGameSerializer)
+@api_view(["POST"])
+def give_up(request: Request, day: date) -> Response:
+    """End the quiz as failed: unanswered questions score 0, and the quiz comes back with the
+    correct choice of every question."""
+    trivia_game = services.give_up(get_guest_id(request), day)
+    return Response(TriviaGameSerializer(trivia_game).data)

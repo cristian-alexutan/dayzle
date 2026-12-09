@@ -9,6 +9,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
@@ -18,6 +19,7 @@ import {
   errorCode,
   useCellMutation,
   useClearMutation,
+  useGiveUpMutation,
   useHintMutation,
   useLogicGameQuery,
   useLogicHeartbeat,
@@ -29,6 +31,7 @@ import LogicTutorial from '../components/LogicTutorial.vue'
 import { sameCell } from '../board'
 import { useBoardState } from '../composables/useBoardState'
 import { useConflicts } from '../composables/useConflicts'
+import type { Cell, CellContent } from '../types'
 
 const DAY = useGameDay()
 const ERROR_MS = 2500
@@ -72,8 +75,10 @@ const inProgress = computed(() => game.value?.status === 'in_progress')
 const finished = computed(() => game.value?.status === 'completed')
 const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
-// Reading the rules again in the middle of a game pauses the clock too.
-const playing = computed(() => inProgress.value && !tutorialVisible.value)
+const giveUpVisible = ref(false)
+// Reading the rules again in the middle of a game pauses the clock too, and so does the
+// give-up question.
+const playing = computed(() => inProgress.value && !tutorialVisible.value && !giveUpVisible.value)
 
 useLogicHeartbeat(DAY, playing)
 const elapsedMs = useTimer(() => game.value?.elapsed_ms ?? 0, playing)
@@ -115,11 +120,20 @@ const hintMutation = useHintMutation(DAY, {
   },
 })
 
+const giveUpMutation = useGiveUpMutation(DAY, { onError })
+
 const board = useBoardState({
   game,
-  disabled: () => !inProgress.value,
+  disabled: () => !inProgress.value || giveUpMutation.isPending.value,
   change: (change) => cellMutation.mutate(change),
 })
+
+/** What a cell shows: the player's board, or the solution once they gave up. */
+function contentOf(cell: Cell): CellContent {
+  const solution = game.value?.given_up ? game.value.solution : null
+  if (!solution) return board.contentOf(cell)
+  return solution.some((sun) => sameCell(sun, cell)) ? 'sun' : 'empty'
+}
 
 function clearBoard() {
   board.clearHistory()
@@ -155,8 +169,14 @@ onBeforeUnmount(() => {
         :label="t('logic.hint.label')"
         icon="pi pi-lightbulb"
         :loading="hintMutation.isPending.value"
+        :disabled="giveUpMutation.isPending.value"
         data-test="hint"
         @click="hintMutation.mutate()"
+      />
+      <GiveUpButton
+        v-model:visible="giveUpVisible"
+        :loading="giveUpMutation.isPending.value"
+        @confirm="giveUpMutation.mutate()"
       />
     </template>
     <AppSpinner v-if="query.isPending.value" :aria-label="t('logic.loading')" />
@@ -191,7 +211,7 @@ onBeforeUnmount(() => {
       </div>
       <LogicBoard
         :regions="game.regions"
-        :content-of="board.contentOf"
+        :content-of="contentOf"
         :is-rejected="conflicts.isRejected"
         :is-conflict="conflicts.isConflict"
         :is-hinted="isHinted"

@@ -15,7 +15,8 @@ const visible = defineModel<boolean>('visible', { required: true })
 const { t } = useI18n()
 
 const title = computed(() => {
-  const { solved, target, final_result, distance } = props.game
+  const { given_up, solved, target, final_result, distance } = props.game
+  if (given_up) return t('common.giveUp.result')
   if (solved) return t('math.result.exact', { target })
   return t('math.result.close', { result: final_result, distance, target })
 })
@@ -24,7 +25,7 @@ const operations = computed(() => props.game.operations ?? props.game.steps.leng
 
 <template>
   <AppDialog v-model:visible="visible" :header="title" size="result">
-    <ResultCard :result="String(game.score ?? 0)" :duration-ms="game.duration_ms">
+    <ResultCard game="math" :result="String(game.score ?? 0)" :duration-ms="game.duration_ms">
       <p class="math-result__out-of" data-test="score-out-of">
         {{ t('math.result.outOf', { max: MAX_SCORE }) }}
       </p>

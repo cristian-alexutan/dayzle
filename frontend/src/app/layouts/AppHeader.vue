@@ -66,6 +66,15 @@ function handleLogout() {
           <i :class="hasArchive ? 'pi pi-history' : 'pi pi-lock'" aria-hidden="true" />
           <span class="app-header__link-label">{{ t('header.archive') }}</span>
         </RouterLink>
+        <RouterLink
+          to="/leaderboards"
+          class="app-header__link"
+          :aria-label="t('header.leaderboards')"
+          data-test="leaderboards-link"
+        >
+          <i class="pi pi-trophy" aria-hidden="true" />
+          <span class="app-header__link-label">{{ t('header.leaderboards') }}</span>
+        </RouterLink>
       </div>
 
       <div class="app-header__actions">

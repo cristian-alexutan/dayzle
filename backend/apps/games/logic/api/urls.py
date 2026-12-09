@@ -9,4 +9,5 @@ urlpatterns = [
     path("<game_day:day>/cell/", views.cell, name="logic-cell"),
     path("<game_day:day>/clear/", views.clear, name="logic-clear"),
     path("<game_day:day>/hint/", views.hint, name="logic-hint"),
+    path("<game_day:day>/give-up/", views.give_up, name="logic-give-up"),
 ]
