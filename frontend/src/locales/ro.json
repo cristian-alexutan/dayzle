@@ -154,6 +154,15 @@
     "panorama": "Imaginea Street View a rundei",
     "placePin": "Apasă pe hartă unde crezi că este locul.",
     "points": "{score} puncte",
+    "practice": {
+      "chooseRegion": "Alege regiunea",
+      "lost": "Mai încearcă!",
+      "newGame": "Joc nou",
+      "playAgain": "Joacă din nou",
+      "region": "Regiune",
+      "title": "GeoGuesser · Antrenament",
+      "tooFew": "Regiunea aleasă nu are încă destule locuri. Alege alta."
+    },
     "regionLocked": "Ai început deja jocul de azi în {region}. Îl poți termina acolo.",
     "result": {
       "lost": "Mai încearcă mâine!",

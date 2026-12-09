@@ -19,8 +19,8 @@ today's puzzle is playable; one `GameResult` per player and puzzle holds progres
 `score` (higher is better) and server-measured `duration_ms` (active time only: heartbeats
 every 15 s while the game is visible, gaps capped at 30 s). Subscribers and admins (the
 `IsSubscriber` permission from `apps.common.permissions`) can practice: rounds kept in
-`results.PracticeGame`, never in `GameResult`, so practice never counts (Word, Math and Trivia so
-far). Archive, leaderboards, stats and friends are deferred: don't build them unless asked.
+`results.PracticeGame`, never in `GameResult`, so practice never counts (Word, Math, Trivia and Geo
+so far). Archive, leaderboards, stats and friends are deferred: don't build them unless asked.
 
 ## Git commits
 
@@ -160,8 +160,9 @@ Run frontend tools with Node 24: on the host, or in the `frontend` compose servi
 ### Shared frontend pieces
 
 - `src/api/http.ts`: `http` and `ApiError`.
-- `src/shared/components`: `AppButton`, `AppCard`, `AppDialog`, `AppMessage`, `AppSpinner` wrap
-  PrimeVue; use them instead of PrimeVue, and add a wrapper for any other component you need.
+- `src/shared/components`: `AppButton`, `AppCard`, `AppDialog`, `AppMessage`, `AppSelect`,
+  `AppSpinner` wrap PrimeVue; use them instead of PrimeVue, and add a wrapper for any other
+  component you need.
   Also `GameShell`, `ResultCard`, `ErrorState`, `LockedPage`, `NewGameConfirm`. `ShareButton` and
   `Timer` are still placeholders.
 - `src/shared/composables/useHeartbeat.ts`: beats every 15 s while active and the page is visible.

@@ -5,17 +5,23 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useEarnedBadgesQuery } from '@/api/earnedBadges'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
-import type { GameDay, GuessInput, RegionKey } from '../types'
+import type { GameDay, GeoPractice, GuessInput, RegionKey } from '../types'
 import {
   fetchGame,
+  fetchPractice,
   fetchRegions,
   sendGiveUp,
   sendGuess,
   sendHeartbeat,
   sendHint,
+  sendPracticeGiveUp,
+  sendPracticeGuess,
+  sendPracticeHint,
+  startPractice,
 } from './endpoints'
 
 const gameKey = (day: GameDay, region: RegionKey) => ['geo', 'game', day, region ?? 'default']
+const practiceKey = ['geo', 'practice']
 
 export { errorCode, errorDetails } from '@/api/http'
 
@@ -96,12 +102,50 @@ export function useGiveUpMutation(day: GameDay, region?: MaybeRefOrGetter<Region
   })
 }
 
+export function usePracticeQuery() {
+  return useQuery({ queryKey: practiceKey, queryFn: fetchPractice })
+}
+
+/**
+ * Every practice response is the whole game, so it replaces the cached one; reloads on their
+ * way are cancelled first, as for the daily game.
+ */
+function usePracticeMutation<Input>(send: (input: Input) => Promise<GeoPractice>) {
+  const queryClient = useQueryClient()
+  const cancelReloads = () => queryClient.cancelQueries({ queryKey: practiceKey })
+  return useMutation({
+    mutationFn: send,
+    onMutate: cancelReloads,
+    onSuccess: async (game) => {
+      await cancelReloads()
+      queryClient.setQueryData(practiceKey, game)
+    },
+  })
+}
+
+export function usePracticeGuessMutation() {
+  return usePracticeMutation((input: GuessInput) => sendPracticeGuess(input))
+}
+
+export function usePracticeHintMutation() {
+  return usePracticeMutation(() => sendPracticeHint())
+}
+
+export function usePracticeGiveUpMutation() {
+  return usePracticeMutation(() => sendPracticeGiveUp())
+}
+
+/** Start a practice game in a region (the last one's when undefined), finished or not. */
+export function useNewPracticeMutation() {
+  return usePracticeMutation((region: RegionKey) => startPractice(region))
+}
+
 /** Count looking around as active: a heartbeat every 15 s while `active` and the page is visible. */
 export function useGeoHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolean>) {
   useHeartbeat(() => sendHeartbeat(day), active)
 }
 
 /** The badges this finished game earned, for the end-of-game screen. */
-export function useEarnedBadges(day: GameDay) {
-  return useEarnedBadgesQuery('geo', day, true)
+export function useEarnedBadges(day: GameDay, enabled: MaybeRefOrGetter<boolean> = true) {
+  return useEarnedBadgesQuery('geo', day, enabled)
 }

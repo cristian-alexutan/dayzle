@@ -1,7 +1,7 @@
 // Thin wrappers over the HTTP client for the GeoGuesser feature.
 import { http } from '@/api/http'
 
-import type { GameDay, GeoGame, GuessInput, Region, RegionKey } from '../types'
+import type { GameDay, GeoGame, GeoPractice, GuessInput, Region, RegionKey } from '../types'
 
 /** `?region=<key>` when a region is chosen; the backend plays the default region otherwise. */
 function regionQuery(region: RegionKey) {
@@ -29,6 +29,27 @@ export function sendHint(day: GameDay, region?: RegionKey) {
 /** End the game unsolved; the response is the finished game, with every round's spot. */
 export function sendGiveUp(day: GameDay, region?: RegionKey) {
   return http.post<GeoGame>(`/games/geo/${day}/give-up/${regionQuery(region)}`)
+}
+
+export function fetchPractice() {
+  return http.get<GeoPractice>('/games/geo/practice/')
+}
+
+/** A new practice game in `region`, or in the region of the last one when undefined. */
+export function startPractice(region?: RegionKey) {
+  return http.post<GeoPractice>('/games/geo/practice/new/', region ? { region } : {})
+}
+
+export function sendPracticeGuess({ round, lat, lng }: GuessInput) {
+  return http.post<GeoPractice>('/games/geo/practice/guess/', { round, lat, lng })
+}
+
+export function sendPracticeHint() {
+  return http.post<GeoPractice>('/games/geo/practice/hint/')
+}
+
+export function sendPracticeGiveUp() {
+  return http.post<GeoPractice>('/games/geo/practice/give-up/')
 }
 
 /** Keeps the server's clock running while the game is visible; see useHeartbeat. */

@@ -55,6 +55,7 @@ def test_regions_lists_the_default_region_first(api_client):
         "key": "cluj-napoca",
         "name": "Cluj-Napoca",
         "bounds": {"south": 46.735, "west": 23.53, "north": 46.805, "east": 23.67},
+        "has_daily_game": True,
     }
     assert [region["name"] for region in response.json()] == ["Cluj-Napoca", "Alba Iulia"]
 

@@ -129,6 +129,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/geo/practice/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The subscriber's current practice game (subscribers and admins only). */
+        get: operations["v1_games_geo_practice_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/geo/practice/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description End the practice as failed, with every round's location. */
+        post: operations["v1_games_geo_practice_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/geo/practice/guess/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_games_geo_practice_guess_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/geo/practice/hint/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_games_geo_practice_hint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/geo/practice/new/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Start a new practice game in the chosen region, finished or not. */
+        post: operations["v1_games_geo_practice_new_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/geo/regions/": {
         parameters: {
             query?: never;
@@ -989,18 +1072,10 @@ export interface components {
          * @enum {string}
          */
         GameEnum: "word" | "logic" | "math" | "trivia" | "geo";
-        /**
-         * @description The player's game. Only the current round's panorama is sent, never its coordinates.
-         *
-         *     A location's coordinates appear only in ``results``, after its round is guessed, or in
-         *     ``missed_rounds`` once the player gave up (``given_up``). ``solved`` and ``duration_ms`` stay
-         *     null until the game ends.
-         */
+        /** @description The player's daily game; ``duration_ms`` stays null until the game ends. */
         GeoGame: {
-            /** Format: date */
-            date: string;
             region: components["schemas"]["Region"];
-            status: components["schemas"]["StatusB80Enum"];
+            readonly status: components["schemas"]["StatusB80Enum"];
             given_up: boolean;
             readonly rounds: number;
             readonly current_round: number | null;
@@ -1012,6 +1087,8 @@ export interface components {
             readonly hints: components["schemas"]["HintCircle"][];
             readonly hint_penalty: number;
             readonly solved: boolean | null;
+            /** Format: date */
+            date: string;
             readonly duration_ms: number | null;
         };
         GeoGuessInput: {
@@ -1020,6 +1097,22 @@ export interface components {
             lat: number;
             /** Format: double */
             lng: number;
+        };
+        /** @description The player's practice game, in a region they chose, apart from the daily one. */
+        GeoPractice: {
+            region: components["schemas"]["Region"];
+            readonly status: components["schemas"]["StatusB80Enum"];
+            given_up: boolean;
+            readonly rounds: number;
+            readonly current_round: number | null;
+            readonly panorama_id: string | null;
+            readonly results: components["schemas"]["RoundResult"][];
+            readonly missed_rounds: components["schemas"]["MissedRound"][];
+            readonly total_score: number;
+            readonly max_score: number;
+            readonly hints: components["schemas"]["HintCircle"][];
+            readonly hint_penalty: number;
+            readonly solved: boolean | null;
         };
         GoogleLoginInput: {
             credential: string;
@@ -1163,6 +1256,10 @@ export interface components {
             /** Format: double */
             lng: number;
         };
+        PracticeInput: {
+            /** @description The region's key. Defaults to the region of the last practice, or the default region. */
+            region?: string;
+        };
         /** @description A question as the player sees it: which choice is correct is never included. */
         Question: {
             id: number;
@@ -1170,11 +1267,15 @@ export interface components {
             text: string;
             choices: components["schemas"]["Choice"][];
         };
-        /** @description A region the player can choose. Its bounds limit the guess map; they aren't secret. */
+        /**
+         * @description A region the player can choose. Its bounds limit the guess map; they aren't secret.
+         *     ``has_daily_game``: false for a region that's only for practice.
+         */
         Region: {
             key: string;
             name: string;
             bounds: components["schemas"]["Bounds"];
+            has_daily_game: boolean;
         };
         /** @description A guessed round: the player's point and, now that it's guessed, the real one. */
         RoundResult: {
@@ -1471,6 +1572,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GeoGame"];
+                };
+            };
+        };
+    };
+    v1_games_geo_practice_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoPractice"];
+                };
+            };
+        };
+    };
+    v1_games_geo_practice_give_up_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoPractice"];
+                };
+            };
+        };
+    };
+    v1_games_geo_practice_guess_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeoGuessInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["GeoGuessInput"];
+                "multipart/form-data": components["schemas"]["GeoGuessInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoPractice"];
+                };
+            };
+        };
+    };
+    v1_games_geo_practice_hint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoPractice"];
+                };
+            };
+        };
+    };
+    v1_games_geo_practice_new_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PracticeInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PracticeInput"];
+                "multipart/form-data": components["schemas"]["PracticeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoPractice"];
                 };
             };
         };
