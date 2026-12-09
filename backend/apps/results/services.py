@@ -48,7 +48,7 @@ def _lock_in_progress(result: GameResult) -> GameResult:
     return locked
 
 
-def _add_active_time(result: GameResult, now: datetime) -> None:
+def _add_active_time(result: GameResult | PracticeGame, now: datetime) -> None:
     gap = min(max(now - result.last_active_at, timedelta(0)), ACTIVITY_GAP_CAP)
     result.active_ms += int(gap.total_seconds() * 1000)
     result.last_active_at = now
@@ -182,16 +182,20 @@ def lock_practice_in_progress(practice: PracticeGame) -> PracticeGame:
 
 
 def save_practice_progress(practice: PracticeGame, details: dict[str, Any]) -> PracticeGame:
+    _add_active_time(practice, timezone.now())
     practice.details = details
-    practice.save(update_fields=["details", "updated_at"])
+    practice.save(update_fields=["details", "active_ms", "last_active_at", "updated_at"])
     return practice
 
 
 def complete_practice(
     practice: PracticeGame, *, solved: bool, score: int, details: dict[str, Any]
 ) -> PracticeGame:
+    now = timezone.now()
+    _add_active_time(practice, now)
     practice.status = PracticeGame.Status.COMPLETED
-    practice.completed_at = timezone.now()
+    practice.completed_at = now
+    practice.duration_ms = practice.active_ms
     practice.solved = solved
     practice.score = score
     practice.details = details
@@ -200,13 +204,34 @@ def complete_practice(
 
 
 def give_up_practice(
-    practice: PracticeGame, *, score: int = 0, details: dict[str, Any] | None = None
+    practice: PracticeGame,
+    *,
+    score: int = 0,
+    details: dict[str, Any] | None = None,
+    record_duration: bool = True,
 ) -> PracticeGame:
-    """End the practice unsolved because the player gave up; the game then shows its solution."""
+    """End the practice unsolved because the player gave up; the game then shows its solution.
+    ``record_duration=False`` leaves it without a solve time, as for a daily ``give_up``."""
     practice.given_up = True
-    return complete_practice(
+    practice = complete_practice(
         practice,
         solved=False,
         score=score,
         details=practice.details if details is None else details,
     )
+    if not record_duration:
+        practice.duration_ms = None
+        practice.save(update_fields=["duration_ms", "updated_at"])
+    return practice
+
+
+def practice_heartbeat(player_id: uuid.UUID, game: str) -> PracticeGame:
+    """Like ``heartbeat``, for the player's current practice of a game that's timed (Logic)."""
+    practice = get_current_practice(player_id, game)
+    if practice is None:
+        raise NotStartedError()
+    with transaction.atomic():
+        locked = lock_practice_in_progress(practice)
+        _add_active_time(locked, timezone.now())
+        locked.save(update_fields=["active_ms", "last_active_at", "updated_at"])
+    return locked

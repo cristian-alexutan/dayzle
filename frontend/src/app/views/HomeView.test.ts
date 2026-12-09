@@ -19,6 +19,7 @@ function mountHome() {
       { path: '/games/word', component: { template: '<div />' } },
       { path: '/games/word/practice', component: { template: '<div />' } },
       { path: '/games/logic', component: { template: '<div />' } },
+      { path: '/games/logic/practice', component: { template: '<div />' } },
       { path: '/games/math', component: { template: '<div />' } },
       { path: '/games/math/practice', component: { template: '<div />' } },
       { path: '/games/trivia', component: { template: '<div />' } },
@@ -108,6 +109,6 @@ describe('HomeView', () => {
     expect(wrapper.find('[data-test="game-practice-math"]').exists()).toBe(shown)
     expect(wrapper.find('[data-test="game-practice-trivia"]').exists()).toBe(shown)
     expect(wrapper.find('[data-test="game-practice-geo"]').exists()).toBe(shown)
-    expect(wrapper.find('[data-test="game-practice-logic"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="game-practice-logic"]').exists()).toBe(shown)
   })
 })

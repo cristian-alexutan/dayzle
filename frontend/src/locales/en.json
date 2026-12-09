@@ -260,6 +260,14 @@
     "loading": "Loading the game",
     "mistakes": "Mistakes",
     "noPuzzle": "There is no puzzle for today. Come back tomorrow!",
+    "practice": {
+      "newGrid": "New grid",
+      "noGrid": "Couldn't make a grid right now. Try again.",
+      "playAgain": "Play again",
+      "size": "Size",
+      "sizeOption": "{size} × {size}",
+      "title": "Sunspots · Practice"
+    },
     "result": {
       "mistakes": "No mistakes | 1 mistake | {count} mistakes",
       "see": "See result",

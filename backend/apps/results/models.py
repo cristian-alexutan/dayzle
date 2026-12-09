@@ -84,6 +84,10 @@ class PracticeGame(TimeStampedModel):
     score = models.IntegerField(default=0)
     given_up = models.BooleanField(default=False)
     completed_at = models.DateTimeField(null=True, blank=True)
+    # Active play time, measured like a daily result's (see ``services.ACTIVITY_GAP_CAP``).
+    active_ms = models.PositiveIntegerField(default=0)
+    last_active_at = models.DateTimeField(default=timezone.now)
+    duration_ms = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         indexes = [
