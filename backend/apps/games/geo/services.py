@@ -373,6 +373,14 @@ def _as_practice(practice: PracticeGame) -> GeoPractice:
     )
 
 
+def _still_playable(practice: PracticeGame) -> bool:
+    """An admin may switch off the region a practice is in, or delete one of its locations; it
+    can't be played then."""
+    content = practice.content
+    region_on = active_regions().filter(key=content["region"]).exists()
+    return region_on and len(locations_in_order(content["locations"])) == len(content["locations"])
+
+
 def new_practice(
     player_id: uuid.UUID, region_key: str | None = None, rng: random.Random | None = None
 ) -> GeoPractice:
@@ -392,7 +400,13 @@ def open_practice(player_id: uuid.UUID) -> GeoPractice:
     def make(previous: PracticeGame | None) -> dict:
         return _practice_content(get_active_region(), random.Random())(previous)
 
-    return _as_practice(open_current_practice(player_id, Game.GEO, make))
+    practice = open_current_practice(player_id, Game.GEO, make)
+    if not _still_playable(practice):
+        region_key = practice.content["region"]
+        if not active_regions().filter(key=region_key).exists():
+            region_key = get_active_region().key
+        return new_practice(player_id, region_key)
+    return _as_practice(practice)
 
 
 def practice_guess(player_id: uuid.UUID, round_number: int, lat: float, lng: float) -> GeoPractice:

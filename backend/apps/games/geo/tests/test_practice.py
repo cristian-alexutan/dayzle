@@ -274,3 +274,28 @@ def test_admins_can_practice_without_a_subscription(api_client, bank):
     api_client.force_login(User.objects.create_user(username="admin2", is_staff=True))
 
     assert api_client.get(PRACTICE_URL).status_code == 200
+
+
+def test_a_practice_with_a_deleted_location_is_replaced_by_a_new_one(api_client, subscriber, bank):
+    api_client.get(PRACTICE_URL)
+    old = PracticeGame.objects.get()
+    Location.objects.filter(pk=old.content["locations"][0]).delete()
+
+    response = api_client.get(PRACTICE_URL)
+
+    assert response.status_code == 200
+    assert PracticeGame.objects.count() == 2
+    assert response.json()["region"]["key"] == old.content["region"]
+
+
+def test_a_practice_in_a_region_switched_off_moves_to_the_default_region(
+    api_client, subscriber, bank, oradea
+):
+    api_client.post(NEW_URL, {"region": "oradea"}, format="json")
+    oradea.is_active = False
+    oradea.save()
+
+    response = api_client.get(PRACTICE_URL)
+
+    assert response.status_code == 200
+    assert response.json()["region"]["key"] == "cluj-napoca"

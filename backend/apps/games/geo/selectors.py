@@ -132,6 +132,6 @@ def upcoming_location_ids() -> set[int]:
 
 
 def locations_in_order(ids: list[int]) -> list[Location]:
-    """These locations, in this order."""
+    """These locations, in this order, leaving out any that no longer exist."""
     by_id = Location.objects.in_bulk(ids)
-    return [by_id[pk] for pk in ids]
+    return [by_id[pk] for pk in ids if pk in by_id]

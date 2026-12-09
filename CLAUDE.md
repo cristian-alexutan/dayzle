@@ -160,8 +160,9 @@ Run frontend tools with Node 24: on the host, or in the `frontend` compose servi
 ### Shared frontend pieces
 
 - `src/api/http.ts`: `http` and `ApiError`.
-- `src/shared/components`: `AppButton`, `AppCard`, `AppDialog`, `AppMessage`, `AppSpinner` wrap
-  PrimeVue; use them instead of PrimeVue, and add a wrapper for any other component you need.
+- `src/shared/components`: `AppButton`, `AppCard`, `AppDialog`, `AppMessage`, `AppSelect`,
+  `AppSpinner` wrap PrimeVue; use them instead of PrimeVue, and add a wrapper for any other
+  component you need.
   Also `GameShell`, `ResultCard`, `ErrorState`, `LockedPage`, `NewGameConfirm`. `ShareButton` and
   `Timer` are still placeholders.
 - `src/shared/composables/useHeartbeat.ts`: beats every 15 s while active and the page is visible.

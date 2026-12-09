@@ -57,6 +57,9 @@ the border, so none come from a neighbouring country inside its bounding box. Cl
 first region, is still playable with `?region=cluj-napoca`. București, Bacău, Galați, Satu Mare,
 Zalău and Huși are only for practice: they're active but have no daily games
 (`Region.has_daily_game` off), so `seed_dev` fills their banks without making days for them.
+That's 8 regions, so the first `seed_dev` with a key makes more Street View requests and takes
+longer. In production, run `generate_locations --region <key>` once for each city, since
+nothing fills their banks there.
 Related commands: `python manage.py generate_locations [--region romania] [--count 50]` adds
 random panoramas, `check_panoramas [--days 7 | --all]` refreshes their coordinates from Google
 and deactivates removed ones (Google allows storing panorama IDs, but coordinates only as a

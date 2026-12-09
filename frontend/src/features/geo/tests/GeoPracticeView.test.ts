@@ -8,7 +8,14 @@ import { mountWithPlugins } from '@/tests/utils'
 import GeoMap from '../components/GeoMap.vue'
 import type { GeoGame, GeoPractice, Region } from '../types'
 import GeoGameView from '../views/GeoGameView.vue'
-import { cluj, errorResponse, finishedGame, jsonResponse, newGame } from './fixtures'
+import {
+  afterFirstGuess,
+  cluj,
+  errorResponse,
+  finishedGame,
+  jsonResponse,
+  newGame,
+} from './fixtures'
 
 const fetchMock = vi.fn()
 
@@ -149,6 +156,24 @@ describe('GeoGameView in practice', () => {
 
     const [, init] = fetchMock.mock.calls.find(([url]) => url.endsWith('/practice/new/'))!
     expect(JSON.parse(init.body)).toEqual({})
+    wrapper.unmount()
+  })
+
+  it('asks before another region drops a game in progress', async () => {
+    serve({
+      'GET /api/v1/games/geo/practice/': [jsonResponse(200, practiceOf(afterFirstGuess))],
+      'POST /api/v1/games/geo/practice/new/': [jsonResponse(200, inZalau)],
+    })
+    const wrapper = await mountPractice()
+
+    wrapper.findComponent(Select).vm.$emit('update:modelValue', 'zalau')
+    await flushPromises()
+    expect(calls()).not.toContain('POST /api/v1/games/geo/practice/new/')
+    document.body.querySelector<HTMLElement>('[data-test="new-game-confirm"]')!.click()
+    await flushPromises()
+
+    const [, init] = fetchMock.mock.calls.find(([url]) => url.endsWith('/practice/new/'))!
+    expect(JSON.parse(init.body)).toEqual({ region: 'zalau' })
     wrapper.unmount()
   })
 

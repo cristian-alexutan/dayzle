@@ -13,6 +13,8 @@ import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
+import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
+import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 
@@ -247,6 +249,18 @@ function startPractice(regionKey?: string) {
   })
 }
 
+/** A new game or another region drops the game, so the player is asked first once they've played. */
+const {
+  visible: newGameVisible,
+  request: requestNewGame,
+  confirm: confirmNewGame,
+} = useConfirmedRestart(
+  () =>
+    inProgress.value &&
+    ((game.value?.results.length ?? 0) > 0 || (game.value?.hints.length ?? 0) > 0),
+  startPractice,
+)
+
 const regionOptions = computed(() => regions.data.value ?? [])
 
 function nextRound() {
@@ -265,9 +279,8 @@ const hint = computed(() => {
 /** The title around its first "o", which is drawn as a globe: "Ge", "Guesser". */
 const title = computed(() => t(props.practice ? 'geo.practice.title' : 'geo.title'))
 const titleParts = computed(() => {
-  const title = t(props.practice ? 'geo.practice.title' : 'geo.title')
-  const at = title.indexOf('o')
-  return at < 0 ? null : [title.slice(0, at), title.slice(at + 1)]
+  const at = title.value.indexOf('o')
+  return at < 0 ? null : [title.value.slice(0, at), title.value.slice(at + 1)]
 })
 </script>
 
@@ -290,8 +303,9 @@ const titleParts = computed(() => {
         :loading="newGame.isPending.value"
         :disabled="guess.isPending.value || hintMutation.isPending.value || giveUp.isPending.value"
         data-test="new-game"
-        @click="startPractice()"
+        @click="requestNewGame()"
       />
+      <NewGameConfirm v-if="practice" v-model:visible="newGameVisible" @confirm="confirmNewGame" />
       <GameActionButton
         v-if="phase === 'guess'"
         :label="t('geo.hint.label')"
@@ -326,9 +340,14 @@ const titleParts = computed(() => {
           option-value="key"
           :placeholder="t('geo.practice.chooseRegion')"
           :loading="regions.isPending.value"
-          :disabled="newGame.isPending.value || guess.isPending.value"
+          :disabled="
+            newGame.isPending.value ||
+            guess.isPending.value ||
+            hintMutation.isPending.value ||
+            giveUp.isPending.value
+          "
           data-test="practice-region"
-          @update:model-value="startPractice"
+          @update:model-value="requestNewGame"
         />
       </div>
       <p v-if="practiceError" class="geo-game__error" role="alert" data-test="practice-error">
