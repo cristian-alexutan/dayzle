@@ -108,11 +108,26 @@ describe('WordGameView in practice', () => {
     wrapper.unmount()
   })
 
-  it('starts a new word in the middle of a game', async () => {
+  it('starts a new word right away before the first guess', async () => {
+    const wrapper = await mountPractice(jsonResponse(200, makePractice()))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, makePractice()))
+
+    await wrapper.find('[data-test="new-word"]').trigger('click')
+    await flushPromises()
+
+    expect(document.body.querySelector('[data-test="new-game-dialog"]')).toBeNull()
+    expect(urls()).toContain('/api/v1/games/word/practice/new/')
+    wrapper.unmount()
+  })
+
+  it('asks before a new word drops a game in progress', async () => {
     const wrapper = await mountPractice(jsonResponse(200, makePractice({ guesses: [munte] })))
     fetchMock.mockResolvedValueOnce(jsonResponse(200, makePractice()))
 
     await wrapper.find('[data-test="new-word"]').trigger('click')
+    await flushPromises()
+    expect(urls()).toEqual(['/api/v1/games/word/practice/'])
+    document.body.querySelector<HTMLElement>('[data-test="new-game-confirm"]')!.click()
     await flushPromises()
 
     expect(fetchMock.mock.calls[1]![0]).toBe('/api/v1/games/word/practice/new/')

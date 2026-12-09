@@ -11,7 +11,7 @@ from apps.results.models import PracticeGame
 @pytest.mark.django_db(transaction=True)
 def test_two_requests_at_once_open_a_single_practice():
     player = uuid.uuid4()
-    both_inside = threading.Barrier(2, timeout=5)
+    both_inside = threading.Barrier(2, timeout=0.5)
     answers = iter(["munte", "carte"])
     opened = []
 

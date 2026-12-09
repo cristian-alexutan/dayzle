@@ -113,6 +113,12 @@
         "signIn": "Autentifică-te ca să te antrenezi",
         "subscribe": "Antrenamentul nelimitat e doar pentru abonați"
       }
+    },
+    "newGame": {
+      "title": "Începi un joc nou?",
+      "text": "Jocul în curs se pierde.",
+      "cancel": "Continui jocul",
+      "confirm": "Joc nou"
     }
   },
   "geo": {

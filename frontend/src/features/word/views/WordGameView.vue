@@ -11,6 +11,8 @@ import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
+import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
+import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import HowToPlay from '@/shared/components/HowToPlay.vue'
@@ -193,6 +195,16 @@ function startNewWord() {
   })
 }
 
+/** A new word mid-game drops the board, so the player is asked first once they've played. */
+const {
+  visible: newWordVisible,
+  request: requestNewWord,
+  confirm: confirmNewWord,
+} = useConfirmedRestart(
+  () => inProgress.value && (guesses.value.length > 0 || hints.value.length > 0),
+  startNewWord,
+)
+
 function submit() {
   if (!input.isComplete.value) {
     reject(t('word.errors.tooShort'))
@@ -226,10 +238,11 @@ onBeforeUnmount(() => {
         :label="t('word.practice.newWord')"
         icon="pi pi-refresh"
         :loading="newWord.isPending.value"
-        :disabled="guess.isPending.value || hint.isPending.value"
+        :disabled="guess.isPending.value || hint.isPending.value || giveUp.isPending.value"
         data-test="new-word"
-        @click="startNewWord"
+        @click="requestNewWord()"
       />
+      <NewGameConfirm v-if="practice" v-model:visible="newWordVisible" @confirm="confirmNewWord" />
       <GameActionButton
         v-if="inProgress"
         :label="t('word.hint.label')"

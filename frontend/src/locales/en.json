@@ -113,6 +113,12 @@
         "signIn": "Sign in to practice",
         "subscribe": "Unlimited practice is for subscribers"
       }
+    },
+    "newGame": {
+      "title": "Start a new game?",
+      "text": "The game in progress is lost.",
+      "cancel": "Keep playing",
+      "confirm": "New game"
     }
   },
   "geo": {
