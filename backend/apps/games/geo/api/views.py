@@ -67,3 +67,12 @@ def hint(request: Request, day: date) -> Response:
     already had its hint). The round then scores ``hint_penalty`` points less."""
     geo_game = services.hint(get_guest_id(request), _region_key(request), day)
     return Response(GeoGameSerializer(geo_game).data)
+
+
+@extend_schema(parameters=[RegionQuerySerializer], request=None, responses=GeoGameSerializer)
+@api_view(["POST"])
+def give_up(request: Request, day: date) -> Response:
+    """End the game as failed: rounds not guessed score 0, and the game comes back with every
+    round's location (``missed_rounds`` for those not guessed)."""
+    geo_game = services.give_up(get_guest_id(request), _region_key(request), day)
+    return Response(GeoGameSerializer(geo_game).data)

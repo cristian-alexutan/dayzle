@@ -14,6 +14,7 @@ from apps.puzzles.models import DailyPuzzle
 from apps.results.exceptions import AlreadyPlayedError
 from apps.results.models import GameResult
 from apps.results.services import complete, save_progress, start_or_resume
+from apps.results.services import give_up as give_up_result
 
 from . import rules
 from .exceptions import (
@@ -132,6 +133,20 @@ def hint(guest_id: uuid.UUID, day: date) -> TriviaGame:
         removed = sorted(random.sample(wrong, rules.CHOICES_REMOVED_BY_HINT))
         hints = [*result.details.get("hints", []), {"question": question.pk, "removed": removed}]
         result = save_progress(result, {**result.details, "hints": hints})
+    return TriviaGame(result, game.puzzle, game.questions)
+
+
+def give_up(guest_id: uuid.UUID, day: date) -> TriviaGame:
+    """End the quiz unsolved; the questions not answered yet score 0.
+
+    The answers already given keep their points (``rules.score``), and the quiz then reveals
+    the correct choice of every question.
+    """
+    game = open_game(guest_id, day)
+    with transaction.atomic():
+        result = _lock_in_progress(game.result)
+        score = rules.score(result.details.get("answers", []))
+        result = give_up_result(result, score=score)
     return TriviaGame(result, game.puzzle, game.questions)
 
 

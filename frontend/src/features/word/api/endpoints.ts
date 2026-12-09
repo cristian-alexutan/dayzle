@@ -16,6 +16,11 @@ export function sendHint(day: GameDay) {
   return http.post<WordGame>(`/games/word/${day}/hint/`)
 }
 
+/** End the game unsolved; the response is the finished game, with the word. */
+export function sendGiveUp(day: GameDay) {
+  return http.post<WordGame>(`/games/word/${day}/give-up/`)
+}
+
 export function sendHeartbeat(day: GameDay) {
   return http.post<void>(`/results/word/${day}/heartbeat/`)
 }

@@ -12,9 +12,15 @@ from apps.puzzles.models import DailyPuzzle
 from apps.results.exceptions import AlreadyPlayedError
 from apps.results.models import GameResult
 from apps.results.services import complete, save_progress, start_or_resume
+from apps.results.services import give_up as give_up_result
 
 from . import rules
-from .exceptions import GenerationFailedError, InvalidNumbersError, NoStepsError
+from .exceptions import (
+    GenerationFailedError,
+    InvalidNumbersError,
+    NoStepsError,
+    NothingToHintError,
+)
 from .models import MathPuzzle
 from .selectors import get_playable_math_puzzle
 
@@ -189,24 +195,28 @@ def submit(guest_id: uuid.UUID, day: date, steps: Sequence[rules.Step]) -> MathG
     return _finish(game, replay)
 
 
-def hint(
-    guest_id: uuid.UUID, day: date, steps: Sequence[rules.Step]
-) -> tuple[MathGame, rules.Hint]:
-    """Help the player on from the board their ``steps`` make (see ``rules.hint``).
+def give_up(guest_id: uuid.UUID, day: date) -> MathGame:
+    """End the game unsolved with score 0; the board then shows the example solution.
 
-    The steps are only replayed, not saved: saving stays with ``save_steps``. Each hint costs
-    ``rules.HINT_PENALTY`` points at the end.
+    The saved steps and hints are kept as they are.
     """
     game = open_game(guest_id, day)
-    puzzle = game.math_puzzle
-    replay = _replay_for(game, steps)
-    first = puzzle.solution[0]
-    first_step = rules.Step(first["left"], rules.Operator(first["op"]), first["right"])
-    given = rules.hint(
-        puzzle.numbers, puzzle.target, [played.step for played in replay.steps], first_step
-    )
+    with transaction.atomic():
+        result = give_up_result(_lock(game), score=0)
+    return MathGame(result, game.math_puzzle)
+
+
+def hint(guest_id: uuid.UUID, day: date) -> MathGame:
+    """Reveal the next step of the puzzle's solution (a shortest one, found when the puzzle was
+    made), whatever the player's board looks like. ``details["hints"]`` counts the steps shown;
+    each costs ``rules.HINT_PENALTY`` points at the end. ``NothingToHintError`` once every step
+    is shown.
+    """
+    game = open_game(guest_id, day)
     with transaction.atomic():
         result = _lock(game)
-        details = {**result.details, "hints": result.details.get("hints", 0) + 1}
-        result = save_progress(result, details)
-    return MathGame(result, puzzle), given
+        shown = result.details.get("hints", 0)
+        if shown >= len(game.math_puzzle.solution):
+            raise NothingToHintError()
+        result = save_progress(result, {**result.details, "hints": shown + 1})
+    return MathGame(result, game.math_puzzle)

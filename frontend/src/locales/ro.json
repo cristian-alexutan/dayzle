@@ -16,6 +16,14 @@
     "unconfigured": "Setează VITE_GOOGLE_CLIENT_ID în frontend/.env pentru a activa butonul Google Sign-In. Poți continua ca vizitator."
   },
   "common": {
+    "giveUp": {
+      "cancel": "Continui jocul",
+      "confirm": "Renunț",
+      "label": "Renunță",
+      "result": "Ai renunțat",
+      "text": "Jocul se termină aici și vezi soluția. Nu-l mai poți relua azi.",
+      "title": "Renunți?"
+    },
     "howToPlay": {
       "close": "Am înțeles",
       "rulesHeading": "Reguli",
@@ -33,7 +41,8 @@
       }
     },
     "retry": "Încearcă din nou",
-    "time": "Timp"
+    "time": "Timp",
+    "seeLeaderboard": "Vezi clasamentul"
   },
   "geo": {
     "backToPanorama": "Înapoi la imagine",
@@ -71,6 +80,7 @@
     "regionLocked": "Ai început deja jocul de azi în {region}. Îl poți termina acolo.",
     "result": {
       "lost": "Mai încearcă mâine!",
+      "missed": "Neghicită",
       "round": "Runda {round}",
       "rounds": "Rundele jocului",
       "won": "Bravo!"
@@ -90,7 +100,8 @@
       "auto": "Temă: automată",
       "dark": "Temă: închisă",
       "light": "Temă: deschisă"
-    }
+    },
+    "leaderboards": "Clasamente"
   },
   "home": {
     "games": {
@@ -118,6 +129,29 @@
     "play": "Joacă",
     "subtitle": "Cinci provocări zilnice noi în fiecare zi. Alege un joc și începe!",
     "title": "Jocurile zilei"
+  },
+  "leaderboards": {
+    "title": "Clasamente",
+    "gaveUp": "a renunțat",
+    "games": "Jocuri",
+    "scope": "Clasament",
+    "scopes": {
+      "global": "Global",
+      "friends": "Prieteni"
+    },
+    "today": "Jocul de azi. Se resetează cu puzzle-ul de mâine.",
+    "rank": "#",
+    "player": "Jucător",
+    "result": "Rezultat",
+    "you": "(tu)",
+    "points": "{points} punct | {points} puncte",
+    "empty": "Nimeni n-a terminat încă jocul de azi.",
+    "guestNote": "Conectează-te ca să apari în clasament.",
+    "friendsSignIn": "Conectează-te ca să vezi cum te clasezi printre prieteni.",
+    "friendsSoon": "Clasamentul cu prietenii vine în curând.",
+    "errors": {
+      "generic": "Clasamentul nu a putut fi încărcat."
+    }
   },
   "logic": {
     "board": "Grila jocului",
@@ -182,7 +216,8 @@
     "finish": "Termină cu cel mai apropiat număr",
     "hint": {
       "label": "Indiciu",
-      "restart": "Încearcă să începi cu: {step}"
+      "steps": "Pașii soluției",
+      "nothingLeft": "Ai toată soluția. Poți s-o faci!"
     },
     "history": {
       "count": "{count} din {max} pași",
@@ -230,8 +265,7 @@
       "labelPart": "{label}, {part}",
       "new": "NOU",
       "refused": "pas refuzat",
-      "selected": "selectat",
-      "hinted": "indiciu"
+      "selected": "selectat"
     },
     "title": "Numărăl",
     "undo": "Anulează pasul"
@@ -279,6 +313,7 @@
     "option": {
       "correct": "Răspuns corect",
       "wrong": "Răspuns greșit",
+      "unanswered": "Fără răspuns",
       "removed": "eliminată de indiciu"
     },
     "outcome": {
