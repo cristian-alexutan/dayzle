@@ -22,11 +22,13 @@ class WordGameSerializer(serializers.Serializer):
     """The player's board. ``answer``, ``solved`` and ``score`` stay null until the game ends.
 
     ``hints`` are the letters revealed by hints, in the order they were taken; each costs
-    ``hint_penalty`` points when the game is solved.
+    ``hint_penalty`` points when the game is solved. ``given_up``: the player gave up (the game
+    is completed, unsolved).
     """
 
     date = serializers.DateField(source="word_puzzle.daily_puzzle.date")
     status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
+    given_up = serializers.BooleanField(source="result.given_up")
     word_length = serializers.SerializerMethodField()
     max_attempts = serializers.SerializerMethodField()
     guesses = serializers.SerializerMethodField()

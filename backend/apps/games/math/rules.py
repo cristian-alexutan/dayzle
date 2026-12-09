@@ -19,7 +19,7 @@ SMALL_NUMBERS = range(1, 11)
 MAX_SMALL_COPIES = 2
 LARGE_NUMBERS = (25, 50, 75, 100)
 EXACT_SCORE = 1000
-# Points a hint costs at the end, whatever the result.
+# Points each hint (one step of the solution) costs at the end, whatever the result.
 HINT_PENALTY = 100
 
 
@@ -259,32 +259,6 @@ def solve(numbers: Sequence[int], target: int, max_steps: int = MAX_STEPS) -> So
     """A solution with the fewest operations (at most ``max_steps``), or None if the target
     can't be reached exactly."""
     return _search(numbers, target, max_steps).get(target)
-
-
-@dataclass(frozen=True)
-class Hint:
-    """What a hint tells the player. Exactly one of the two is set.
-
-    ``pair``: the two numbers on their board to combine next; the operator stays for them to
-    find. ``restart``: their board can no longer reach the target, so the first step of a
-    solution from the starting numbers, operator included.
-    """
-
-    pair: tuple[int, int] | None = None
-    restart: Step | None = None
-
-
-def hint(numbers: Sequence[int], target: int, steps: Sequence[Step], first_step: Step) -> Hint:
-    """Help the player on from their board: the two numbers of the next step of a shortest way
-    to the target with the steps they have left, or ``first_step`` (of the puzzle's solution)
-    when there is none."""
-    board = replay(numbers, target, steps).board
-    steps_left = MAX_STEPS - len(steps)
-    solution = solve(board, target, steps_left) if steps_left > 0 else None
-    if solution is None:
-        return Hint(restart=first_step)
-    step = solution.steps[0].step
-    return Hint(pair=(step.left, step.right))
 
 
 def reachable(numbers: Sequence[int]) -> dict[int, Solution]:

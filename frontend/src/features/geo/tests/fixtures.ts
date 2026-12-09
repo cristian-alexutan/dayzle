@@ -10,6 +10,7 @@ export const newGame: GeoGame = {
   date: '2026-11-08',
   region: cluj,
   status: 'in_progress',
+  given_up: false,
   rounds: 5,
   current_round: 1,
   panorama_id: 'pano-1',
@@ -20,6 +21,7 @@ export const newGame: GeoGame = {
   hint_penalty: 300,
   solved: null,
   duration_ms: null,
+  missed_rounds: [],
 }
 
 const guessedRound = (round: number) => ({
