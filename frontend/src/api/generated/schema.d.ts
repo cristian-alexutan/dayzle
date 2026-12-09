@@ -72,6 +72,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/geo/{day}/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description End the game as failed: rounds not guessed score 0, and the game comes back with every
+         *     round's location (``missed_rounds`` for those not guessed).
+         */
+        post: operations["v1_games_geo_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/geo/{day}/guess/": {
         parameters: {
             query?: never;
@@ -180,6 +200,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/logic/{day}/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description End the game as failed, with no solve time; the board comes back with the solution. */
+        post: operations["v1_games_logic_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/logic/{day}/hint/": {
         parameters: {
             query?: never;
@@ -217,6 +254,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/math/{day}/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description End the game as failed with score 0; the board comes back with the example solution. */
+        post: operations["v1_games_math_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/math/{day}/hint/": {
         parameters: {
             query?: never;
@@ -227,8 +281,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * @description Help on from the board these steps make: the two numbers to combine next, or the first
-         *     step of a solution when the board can no longer reach the target. Each hint costs points.
+         * @description Reveal the next step of the solution (``hint_steps``), whatever the board looks like. Each
+         *     costs ``hint_penalty`` points; 409 ``nothing_to_hint`` once every step is shown.
          */
         post: operations["v1_games_math_hint_create"];
         delete?: never;
@@ -310,6 +364,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/trivia/{day}/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description End the quiz as failed: unanswered questions score 0, and the quiz comes back with the
+         *     correct choice of every question.
+         */
+        post: operations["v1_games_trivia_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/trivia/{day}/hint/": {
         parameters: {
             query?: never;
@@ -347,6 +421,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/word/{day}/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description End the game as failed; the board comes back with the word (409 if already finished). */
+        post: operations["v1_games_word_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/word/{day}/guess/": {
         parameters: {
             query?: never;
@@ -375,6 +466,29 @@ export interface paths {
         put?: never;
         /** @description Reveal a letter of the word not discovered yet (409 ``nothing_to_hint`` if none is left). */
         post: operations["v1_games_word_hint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leaderboards/{game}/{day}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description A game's leaderboard for today (``today`` or today's date): signed-in players only, open
+         *     to everyone, guests included.
+         *
+         *     It starts empty every day with the new puzzle. 404 ``unknown_game`` for a game that doesn't
+         *     exist, 403 ``archive_unavailable`` for any other day.
+         */
+        get: operations["v1_leaderboards_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -457,6 +571,10 @@ export interface components {
          * @enum {string}
          */
         ContentEnum: "empty" | "mark" | "sun";
+        CorrectChoice: {
+            question: number;
+            correct_choice: number;
+        };
         /**
          * @description * `easy` - Easy
          *     * `medium` - Medium
@@ -465,20 +583,32 @@ export interface components {
          */
         DifficultyEnum: "easy" | "medium" | "hard";
         /**
+         * @description * `word` - Word
+         *     * `logic` - Logic
+         *     * `math` - Math
+         *     * `trivia` - Trivia
+         *     * `geo` - GeoGuesser
+         * @enum {string}
+         */
+        GameEnum: "word" | "logic" | "math" | "trivia" | "geo";
+        /**
          * @description The player's game. Only the current round's panorama is sent, never its coordinates.
          *
-         *     A location's coordinates appear only in ``results``, after its round is guessed. ``solved``
-         *     and ``duration_ms`` stay null until the fifth guess.
+         *     A location's coordinates appear only in ``results``, after its round is guessed, or in
+         *     ``missed_rounds`` once the player gave up (``given_up``). ``solved`` and ``duration_ms`` stay
+         *     null until the game ends.
          */
         GeoGame: {
             /** Format: date */
             date: string;
             region: components["schemas"]["Region"];
             status: components["schemas"]["StatusEnum"];
+            given_up: boolean;
             readonly rounds: number;
             readonly current_round: number | null;
             readonly panorama_id: string | null;
             readonly results: components["schemas"]["RoundResult"][];
+            readonly missed_rounds: components["schemas"]["MissedRound"][];
             readonly total_score: number;
             readonly max_score: number;
             readonly hints: components["schemas"]["HintCircle"][];
@@ -510,27 +640,45 @@ export interface components {
             center: components["schemas"]["Point"];
             radius_m: number;
         };
-        /**
-         * @description A hint and the updated board. Exactly one of ``pair`` and ``restart`` is set.
-         *
-         *     ``pair``: the two numbers of the board to combine next (the operator stays secret).
-         *     ``restart``: the board can no longer reach the target; the first step of a solution from
-         *     the starting numbers, operator included.
-         */
-        HintResult: {
-            pair: number[] | null;
-            restart: components["schemas"]["Step"] | null;
-            game: components["schemas"]["MathGame"];
+        Leaderboard: {
+            game: components["schemas"]["GameEnum"];
+            /** Format: date */
+            date: string;
+            /** @description Whether the viewer is signed in, so on the board once they finish the game. */
+            readonly signed_in: boolean;
+            /** @description Players ranked, including those past the top. */
+            total: number;
+            entries: components["schemas"]["LeaderboardRow"][];
+            /** @description The viewer's own row, also when it's below the top. Null for guests and for players who haven't finished today's game. */
+            me: components["schemas"]["LeaderboardRow"] | null;
+        };
+        /** @description One ranked player. Player ids are never sent: ``is_me`` marks the viewer's row. */
+        LeaderboardRow: {
+            rank: number;
+            name: string;
+            solved: boolean;
+            /**
+             * Format: double
+             * @description The score as the game's result screen shows it: Trivia's can be a half, e.g. 3.5.
+             */
+            readonly score: number;
+            /** @description Null for a given-up Logic game, which has no solve time. */
+            duration_ms: number | null;
+            /** @description The player gave up: ranked below finished games with the same score. */
+            given_up: boolean;
+            readonly is_me: boolean;
         };
         /**
          * @description The player's board. ``solved``, ``score`` and ``duration_ms`` stay null until the game
-         *     ends. ``elapsed_ms`` is only for display. The solution is never sent, except the cells the
-         *     player paid for: ``hints``, each costing ``hint_penalty`` points.
+         *     ends. ``elapsed_ms`` is only for display. The solution is sent only once the game is
+         *     finished (``solution``, the sun of every row); before that, only the cells the player paid
+         *     for: ``hints``, each costing ``hint_penalty`` points. ``given_up``: the player gave up.
          */
         LogicGame: {
             /** Format: date */
             date: string;
             status: components["schemas"]["StatusEnum"];
+            given_up: boolean;
             size: number;
             regions: number[][];
             readonly suns: number[][];
@@ -543,17 +691,20 @@ export interface components {
             readonly duration_ms: number | null;
             /** @description Active play time so far, so the on-screen timer continues after a refresh. */
             readonly elapsed_ms: number;
+            readonly solution: number[][] | null;
         };
         /**
          * @description The player's board. Results and the puzzle's secrets stay null until the game ends.
          *
          *     ``solution``, ``min_operations`` and ``difficulty`` are secret while playing, since they
-         *     hint at the answer.
+         *     hint at the answer. ``given_up``: the player gave up (completed, unsolved, score 0, and no
+         *     ``final_result``, ``distance`` or ``operations``).
          */
         MathGame: {
             /** Format: date */
             date: string;
             status: components["schemas"]["StatusEnum"];
+            given_up: boolean;
             target: number;
             numbers: number[];
             readonly max_steps: number;
@@ -567,9 +718,15 @@ export interface components {
             readonly solution: components["schemas"]["PlayedStep"][] | null;
             readonly min_operations: number | null;
             readonly difficulty: (components["schemas"]["DifficultyEnum"] | components["schemas"]["NullEnum"]) | null;
-            /** @description How many hints the player took; each costs ``hint_penalty`` points at the end. */
+            /** @description How many steps of the solution hints have shown; each costs ``hint_penalty`` points. */
             readonly hints: number;
+            readonly hint_steps: components["schemas"]["PlayedStep"][];
             readonly hint_penalty: number;
+        };
+        /** @description A round the player didn't guess because they gave up, with its real location. */
+        MissedRound: {
+            round: number;
+            location: components["schemas"]["Point"];
         };
         /** @enum {unknown} */
         NullEnum: null;
@@ -629,11 +786,6 @@ export interface components {
          * @enum {string}
          */
         StatusEnum: "in_progress" | "completed";
-        Step: {
-            left: number;
-            op: components["schemas"]["OpEnum"];
-            right: number;
-        };
         StepInput: {
             left: number;
             op: components["schemas"]["OpEnum"];
@@ -650,13 +802,16 @@ export interface components {
         /**
          * @description The player's quiz. The correct choice of a question is revealed only once it's answered.
          *
-         *     ``score``, ``solved`` and ``duration_ms`` stay null until the fifth answer. ``score`` goes
+         *     ``score``, ``solved`` and ``duration_ms`` stay null until the quiz ends. ``score`` goes
          *     from 0 to ``max_score`` (5) in halves: a correct answer after a hint is worth half a point.
+         *     ``given_up``: the player gave up, so some questions may have no answer; ``solution`` (the
+         *     correct choice of every question) is sent once the quiz ends.
          */
         TriviaGame: {
             /** Format: date */
             date: string;
             status: components["schemas"]["StatusEnum"];
+            given_up: boolean;
             questions: components["schemas"]["Question"][];
             readonly answers: components["schemas"]["Answer"][];
             readonly hints: components["schemas"]["Hint"][];
@@ -665,6 +820,7 @@ export interface components {
             readonly max_score: number;
             readonly solved: boolean | null;
             readonly duration_ms: number | null;
+            readonly solution: components["schemas"]["CorrectChoice"][] | null;
         };
         UserProfile: {
             readonly id: number;
@@ -688,12 +844,14 @@ export interface components {
          * @description The player's board. ``answer``, ``solved`` and ``score`` stay null until the game ends.
          *
          *     ``hints`` are the letters revealed by hints, in the order they were taken; each costs
-         *     ``hint_penalty`` points when the game is solved.
+         *     ``hint_penalty`` points when the game is solved. ``given_up``: the player gave up (the game
+         *     is completed, unsolved).
          */
         WordGame: {
             /** Format: date */
             date: string;
             status: components["schemas"]["StatusEnum"];
+            given_up: boolean;
             readonly word_length: number;
             readonly max_attempts: number;
             readonly guesses: {
@@ -779,6 +937,30 @@ export interface operations {
         };
     };
     v1_games_geo_retrieve: {
+        parameters: {
+            query?: {
+                /** @description The region's key. Defaults to the default region. */
+                region?: string;
+            };
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoGame"];
+                };
+            };
+        };
+    };
+    v1_games_geo_give_up_create: {
         parameters: {
             query?: {
                 /** @description The region's key. Defaults to the default region. */
@@ -944,6 +1126,27 @@ export interface operations {
             };
         };
     };
+    v1_games_logic_give_up_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogicGame"];
+                };
+            };
+        };
+    };
     v1_games_logic_hint_create: {
         parameters: {
             query?: never;
@@ -986,6 +1189,27 @@ export interface operations {
             };
         };
     };
+    v1_games_math_give_up_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MathGame"];
+                };
+            };
+        };
+    };
     v1_games_math_hint_create: {
         parameters: {
             query?: never;
@@ -995,20 +1219,14 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StepsInput"];
-                "application/x-www-form-urlencoded": components["schemas"]["StepsInput"];
-                "multipart/form-data": components["schemas"]["StepsInput"];
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HintResult"];
+                    "application/json": components["schemas"]["MathGame"];
                 };
             };
         };
@@ -1115,6 +1333,27 @@ export interface operations {
             };
         };
     };
+    v1_games_trivia_give_up_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TriviaGame"];
+                };
+            };
+        };
+    };
     v1_games_trivia_hint_create: {
         parameters: {
             query?: never;
@@ -1137,6 +1376,27 @@ export interface operations {
         };
     };
     v1_games_word_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WordGame"];
+                };
+            };
+        };
+    };
+    v1_games_word_give_up_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -1201,6 +1461,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WordGame"];
+                };
+            };
+        };
+    };
+    v1_leaderboards_retrieve: {
+        parameters: {
+            query?: {
+                /** @description How many of the top players to return. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                day: string;
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Leaderboard"];
                 };
             };
         };

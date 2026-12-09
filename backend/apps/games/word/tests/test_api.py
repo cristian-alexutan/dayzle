@@ -6,6 +6,7 @@ pytestmark = pytest.mark.django_db
 
 GAME_URL = "/api/v1/games/word/today/"
 GUESS_URL = "/api/v1/games/word/today/guess/"
+GIVE_UP_URL = "/api/v1/games/word/today/give-up/"
 
 
 @pytest.fixture(autouse=True)
@@ -108,3 +109,25 @@ def test_hint_when_every_letter_is_known_is_nothing_to_hint(api_client):
 
     assert response.status_code == 409
     assert response.data["error"]["code"] == "nothing_to_hint"
+
+
+def test_giving_up_reveals_the_answer(api_client):
+    assert api_client.get(GAME_URL).data["given_up"] is False
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 200
+    assert response.data["status"] == "completed"
+    assert response.data["given_up"] is True
+    assert response.data["answer"] == "carte"
+    assert response.data["solved"] is False
+    assert response.data["score"] == 0
+
+
+def test_giving_up_twice_is_already_played(api_client):
+    api_client.post(GIVE_UP_URL)
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 409
+    assert response.data["error"]["code"] == "already_played"

@@ -13,6 +13,7 @@ from apps.puzzles.models import DailyPuzzle
 from apps.results.exceptions import AlreadyPlayedError
 from apps.results.models import GameResult
 from apps.results.services import complete, save_progress, start_or_resume
+from apps.results.services import give_up as give_up_result
 
 from . import rules
 from .exceptions import InvalidGuessError, NotAWordError, NothingToHintError
@@ -94,6 +95,18 @@ def hint(guest_id: uuid.UUID, day: date) -> WordGame:
             raise NothingToHintError()
         details = {**result.details, "hints": [*hints, random.choice(letters)]}
         result = save_progress(result, details)
+    return WordGame(result, game.word_puzzle)
+
+
+def give_up(guest_id: uuid.UUID, day: date) -> WordGame:
+    """End the game unsolved with score 0; the board then shows the word.
+
+    It counts as a failed game, like six wrong guesses.
+    """
+    game = open_game(guest_id, day)
+    with transaction.atomic():
+        result = _lock_in_progress(game.result)
+        result = give_up_result(result, score=0)
     return WordGame(result, game.word_puzzle)
 
 

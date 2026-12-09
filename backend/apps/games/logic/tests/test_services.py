@@ -260,3 +260,29 @@ def test_no_hint_after_the_game_is_finished(today, guest_id):
 
     with pytest.raises(AlreadyPlayedError):
         services.hint(guest_id, today)
+
+
+def test_giving_up_scores_zero_with_no_solve_time(today, guest_id):
+    set_cell(guest_id, today, SOLUTION_CELLS[0], SUN)
+
+    game = services.give_up(guest_id, today)
+
+    assert game.result.status == GameResult.Status.COMPLETED
+    assert game.result.given_up is True
+    assert game.result.solved is False
+    assert game.result.score == 0
+    assert game.result.duration_ms is None
+    assert game.result.details["suns"] == [list(SOLUTION_CELLS[0])]
+
+
+def test_a_given_up_game_cannot_be_played_again(today, guest_id):
+    services.give_up(guest_id, today)
+
+    with pytest.raises(AlreadyPlayedError):
+        set_cell(guest_id, today, SOLUTION_CELLS[0], SUN)
+    with pytest.raises(AlreadyPlayedError):
+        services.hint(guest_id, today)
+    with pytest.raises(AlreadyPlayedError):
+        services.clear_board(guest_id, today)
+    with pytest.raises(AlreadyPlayedError):
+        services.give_up(guest_id, today)

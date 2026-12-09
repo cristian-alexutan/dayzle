@@ -103,6 +103,45 @@ def test_a_completed_puzzle_cannot_be_played_again():
         services.record_activity(result)
 
 
+def test_give_up_finishes_the_game_unsolved_with_the_score_so_far():
+    result = GameResultFactory(
+        active_ms=60_000, last_active_at=timezone.now() - timedelta(seconds=10)
+    )
+
+    done = services.give_up(result, score=40, details={"answers": 2})
+
+    done.refresh_from_db()
+    assert done.status == GameResult.Status.COMPLETED
+    assert done.given_up is True
+    assert done.solved is False
+    assert done.score == 40
+    assert done.details == {"answers": 2}
+    assert done.completed_at is not None
+    assert 70_000 <= done.duration_ms < 75_000
+
+
+def test_give_up_can_leave_out_the_duration():
+    done = services.give_up(GameResultFactory(active_ms=60_000), score=0, record_duration=False)
+
+    done.refresh_from_db()
+    assert done.duration_ms is None
+    assert done.active_ms >= 60_000
+
+
+def test_a_finished_game_cannot_be_given_up_and_a_given_up_one_cannot_be_played():
+    puzzle = DailyPuzzleFactory()
+    finished = services.complete(GameResultFactory(daily_puzzle=puzzle), solved=True, score=100)
+    given_up = services.give_up(GameResultFactory(daily_puzzle=puzzle), score=0)
+
+    with pytest.raises(AlreadyPlayedError):
+        services.give_up(finished, score=0)
+    with pytest.raises(AlreadyPlayedError):
+        services.give_up(given_up, score=0)
+    with pytest.raises(AlreadyPlayedError):
+        services.complete(given_up, solved=True, score=100)
+    assert finished.given_up is False
+
+
 def test_result_must_belong_to_a_player():
     with pytest.raises(IntegrityError):
         GameResultFactory(guest_id=None)

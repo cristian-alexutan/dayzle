@@ -7,7 +7,7 @@ import QuestionCard from '../components/QuestionCard.vue'
 import TriviaProgress from '../components/TriviaProgress.vue'
 import TriviaResult from '../components/TriviaResult.vue'
 import type { ChoiceState } from '../types'
-import { finishedGame, questions } from './fixtures'
+import { answerTo, finishedGame, makeGame, questions } from './fixtures'
 
 describe('AnswerOption', () => {
   it('emits select when clicked', async () => {
@@ -104,6 +104,35 @@ describe('TriviaResult', () => {
     expect(rows).toHaveLength(5)
     expect(rows[1]!.classes()).toContain('trivia-result__row--wrong')
     expect(rows[1]!.text()).toContain('Choice 2.1')
+  })
+
+  it('shows the questions left unanswered after giving up, with their correct answer', () => {
+    const game = makeGame({
+      status: 'completed',
+      given_up: true,
+      answers: [answerTo(1, true), answerTo(2, false)],
+      score: 1,
+      solved: false,
+      duration_ms: 20_000,
+      solution: questions.map((question) => ({
+        question: question.id,
+        correct_choice: question.id * 10 + 1,
+      })),
+    })
+    const wrapper = mountWithPlugins(TriviaResult, { props: { game } })
+
+    expect(wrapper.find('[data-test="result-title"]').text()).toBe('Ai renunțat')
+    expect(wrapper.text()).toContain('1/5')
+    const rows = wrapper.findAll('[data-test="result-row"]')
+    expect(rows.map((row) => row.attributes('aria-label'))).toEqual([
+      'Răspuns corect',
+      'Răspuns greșit',
+      'Fără răspuns',
+      'Fără răspuns',
+      'Fără răspuns',
+    ])
+    expect(rows[4]!.classes()).toContain('trivia-result__row--unanswered')
+    expect(rows[4]!.text()).toContain('Choice 5.1')
   })
 
   it('celebrates a perfect quiz', () => {

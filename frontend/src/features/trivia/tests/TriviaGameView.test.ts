@@ -213,6 +213,52 @@ describe('TriviaGameView', () => {
     expect(wrapper.find('[data-test="answer-error"]').exists()).toBe(false)
   })
 
+  it('gives up right from the feedback of an answer and shows the result', async () => {
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, makeGame({ answers: [answerTo(1, true)] })))
+    await options(wrapper)[0]!.trigger('click')
+    await flushPromises()
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        ...finishedGame([true]),
+        given_up: true,
+        solved: false,
+        solution: [1, 2, 3, 4, 5].map((question) => ({
+          question,
+          correct_choice: question * 10 + 1,
+        })),
+      }),
+    )
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    document.body.querySelector<HTMLElement>('[data-test="give-up-confirm"]')!.click()
+    await flushPromises()
+
+    const [url, init] = fetchMock.mock.calls[2]!
+    expect(url).toBe('/api/v1/games/trivia/today/give-up/')
+    expect(init.method).toBe('POST')
+    expect(wrapper.find('[data-test="result-title"]').text()).toBe('Ai renunțat')
+    expect(wrapper.findAll('[data-test="result-row"]')).toHaveLength(5)
+    expect(wrapper.find('[data-test="give-up"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('stops the clock while the give-up question is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    vi.advanceTimersByTime(30_000)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
   it('hides the hint while an answer is shown and once the quiz is over', async () => {
     const answered = await mountView(jsonResponse(200, makeGame({ answers: [answerTo(1, true)] })))
     expect(answered.find('[data-test="hint"]').exists()).toBe(true) // question 2 is waiting

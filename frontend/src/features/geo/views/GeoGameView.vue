@@ -9,6 +9,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
@@ -18,6 +19,7 @@ import {
   errorDetails,
   useGeoGameQuery,
   useGeoHeartbeat,
+  useGiveUpMutation,
   useGuessMutation,
   useHintMutation,
   useRegionsQuery,
@@ -45,6 +47,7 @@ const region = ref<RegionKey>(undefined)
 const query = useGeoGameQuery(DAY, region)
 const guess = useGuessMutation(DAY, region)
 const hintMutation = useHintMutation(DAY, region)
+const giveUp = useGiveUpMutation(DAY, region)
 
 const game = computed(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
@@ -72,7 +75,10 @@ function continueInLockedRegion() {
   region.value = lockedKey.value ?? undefined
 }
 
-useGeoHeartbeat(DAY, inProgress)
+const giveUpVisible = ref(false)
+
+// The clock doesn't run while the give-up question is open.
+useGeoHeartbeat(DAY, () => inProgress.value && !giveUpVisible.value)
 
 const { pin, outside, place, clear } = usePinPlacement({
   bounds: () => game.value?.region.bounds,
@@ -181,6 +187,21 @@ function sendGuess() {
   )
 }
 
+function confirmGiveUp() {
+  guessError.value = null
+  hintNotice.value = null
+  giveUp.mutate(undefined, {
+    onSuccess: clear,
+    onError: (error) => {
+      const errorCodeValue = errorCode(error)
+      if (errorCodeValue && STALE_CODES.has(errorCodeValue)) {
+        guessError.value = t('geo.errors.stale')
+        query.refetch()
+      } else guessError.value = t('geo.errors.generic')
+    },
+  })
+}
+
 function nextRound() {
   revealed.value = null
   guessError.value = null
@@ -218,9 +239,15 @@ const titleParts = computed(() => {
         :label="t('geo.hint.label')"
         icon="pi pi-lightbulb"
         :loading="hintMutation.isPending.value"
-        :disabled="guess.isPending.value"
+        :disabled="guess.isPending.value || giveUp.isPending.value"
         data-test="hint"
         @click="takeHint"
+      />
+      <GiveUpButton
+        v-model:visible="giveUpVisible"
+        :loading="giveUp.isPending.value"
+        :disabled="guess.isPending.value || hintMutation.isPending.value"
+        @confirm="confirmGiveUp"
       />
     </template>
     <AppSpinner v-if="query.isPending.value" :aria-label="t('geo.loading')" />
@@ -319,7 +346,7 @@ const titleParts = computed(() => {
               <AppButton
                 :label="t('geo.guess')"
                 icon="pi pi-map-marker"
-                :disabled="!pin || guess.isPending.value"
+                :disabled="!pin || guess.isPending.value || giveUp.isPending.value"
                 :loading="guess.isPending.value"
                 data-test="guess"
                 @click="sendGuess"

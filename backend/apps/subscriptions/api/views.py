@@ -1,7 +1,5 @@
 """API views for the subscriptions app."""
 
-from datetime import date
-
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.request import Request
@@ -57,12 +55,3 @@ def archive_list(request: Request) -> Response:
     """Past puzzles of all games, or of one with ``?game=``, for subscribers and admins."""
     entries = selectors.list_archive(get_guest_id(request), request.query_params.get("game"))
     return Response(ArchiveEntrySerializer(entries, many=True).data)
-
-
-@extend_schema(responses=ArchiveEntrySerializer)
-@api_view(["GET"])
-@permission_classes([IsSubscriber])
-def archive_puzzle(request: Request, game: str, day: date) -> Response:
-    """Load a past puzzle to play (409 ``already_played`` once finished, 404 if missing)."""
-    entry = services.load_archive_puzzle(get_guest_id(request), game, day)
-    return Response(ArchiveEntrySerializer(entry).data)

@@ -228,6 +228,30 @@ describe('GeoMap with guessed rounds', () => {
     wrapper.unmount()
   })
 
+  it('shows the numbered real spots of rounds missed by giving up, and takes no click', async () => {
+    const missed = [1, 2].map((round) => ({
+      round,
+      location: { lat: 46.8, lng: 23.55 + round / 100 },
+    }))
+    const wrapper = mountWithPlugins(GeoMap, {
+      props: { bounds: cluj.bounds, missed, numbered: true },
+    })
+    await flushPromises()
+
+    const labels = shapesOnMap('marker').map(
+      (marker) => (marker.options.label as { text: string } | undefined)?.text,
+    )
+    expect(labels).toEqual(['1', '2'])
+    expect(shapesOnMap('polyline')).toHaveLength(0)
+    expect(fake.maps[0]!.fitBounds).toHaveBeenLastCalledWith(
+      expect.objectContaining({ points: [missed[0]!.location, missed[1]!.location] }),
+      48,
+    )
+    fake.maps[0]!.click({ lat: 46.77, lng: 23.6 })
+    expect(wrapper.emitted('place')).toBeUndefined()
+    wrapper.unmount()
+  })
+
   it('reuses one map: reveals a round, then goes back to the region with no clicks lost', async () => {
     const result = afterFirstGuess.results[0]!
     const wrapper = mountWithPlugins(GeoMap, { props: { bounds: cluj.bounds, pin: null } })

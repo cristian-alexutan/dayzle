@@ -41,3 +41,9 @@ class NoStepsError(DomainError):
     status_code = 400
     code = "invalid"
     default_message = "Make at least one step before submitting."
+
+
+class NothingToHintError(DomainError):
+    status_code = 409
+    code = "nothing_to_hint"
+    default_message = "Every step of the solution is already shown."

@@ -35,6 +35,14 @@
     "unconfigured": "Set VITE_GOOGLE_CLIENT_ID in frontend/.env to enable the Google Sign-In button. You can continue playing as a guest."
   },
   "common": {
+    "giveUp": {
+      "cancel": "Keep playing",
+      "confirm": "Give up",
+      "label": "Give up",
+      "result": "You gave up",
+      "text": "The game ends here and you see the solution. You can't play it again today.",
+      "title": "Give up?"
+    },
     "howToPlay": {
       "close": "Got it",
       "rulesHeading": "Rules",
@@ -52,7 +60,8 @@
       }
     },
     "retry": "Try again",
-    "time": "Time"
+    "time": "Time",
+    "seeLeaderboard": "See the leaderboard"
   },
   "geo": {
     "backToPanorama": "Back to the image",
@@ -90,6 +99,7 @@
     "regionLocked": "You already started today's game in {region}. You can finish it there.",
     "result": {
       "lost": "Try again tomorrow!",
+      "missed": "Not guessed",
       "round": "Round {round}",
       "rounds": "The game's rounds",
       "won": "Well done!"
@@ -110,7 +120,8 @@
       "auto": "Theme: automatic",
       "dark": "Theme: dark",
       "light": "Theme: light"
-    }
+    },
+    "leaderboards": "Leaderboards"
   },
   "home": {
     "archive": "Archive",
@@ -139,6 +150,29 @@
     "play": "Play",
     "subtitle": "Five fresh daily puzzles every day. Pick a game and start playing!",
     "title": "Today's games"
+  },
+  "leaderboards": {
+    "title": "Leaderboards",
+    "gaveUp": "gave up",
+    "games": "Games",
+    "scope": "Leaderboard",
+    "scopes": {
+      "global": "Global",
+      "friends": "Friends"
+    },
+    "today": "Today's game. It resets with tomorrow's puzzle.",
+    "rank": "#",
+    "player": "Player",
+    "result": "Result",
+    "you": "(you)",
+    "points": "{points} point | {points} points",
+    "empty": "Nobody has finished today's game yet.",
+    "guestNote": "Sign in to appear on the leaderboard.",
+    "friendsSignIn": "Sign in to see how you rank against your friends.",
+    "friendsSoon": "The friends leaderboard is coming soon.",
+    "errors": {
+      "generic": "The leaderboard couldn't be loaded."
+    }
   },
   "logic": {
     "board": "Game grid",
@@ -203,7 +237,8 @@
     "finish": "Finish with the closest number",
     "hint": {
       "label": "Hint",
-      "restart": "Try starting with: {step}"
+      "steps": "Steps of the solution",
+      "nothingLeft": "You have the whole solution. You can do it!"
     },
     "history": {
       "count": "{count} of {max} steps",
@@ -251,8 +286,7 @@
       "labelPart": "{label}, {part}",
       "new": "NEW",
       "refused": "step refused",
-      "selected": "selected",
-      "hinted": "hint"
+      "selected": "selected"
     },
     "title": "Numărăl",
     "undo": "Undo step"
@@ -300,6 +334,7 @@
     "option": {
       "correct": "Correct answer",
       "wrong": "Wrong answer",
+      "unanswered": "No answer",
       "removed": "removed by the hint"
     },
     "outcome": {
