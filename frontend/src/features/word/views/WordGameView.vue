@@ -9,10 +9,15 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import GiveUpButton from '@/shared/components/GiveUpButton.vue'
+import LockedPage from '@/shared/components/LockedPage.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
+import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import HowToPlay from '@/shared/components/HowToPlay.vue'
 
 import {
   errorCode,
+  useGiveUpMutation,
   useGuessMutation,
   useHintMutation,
   useWordGameQuery,
@@ -25,7 +30,7 @@ import WordTile from '../components/WordTile.vue'
 import { useGuessInput } from '../composables/useGuessInput'
 import { useKeyboardState } from '../composables/useKeyboardState'
 
-const DAY = 'today'
+const DAY = useGameDay()
 const REJECTION_MS = 2000
 const NOTICE_MS = 3000
 const SHAKE_MS = 400
@@ -37,6 +42,7 @@ const { t } = useI18n()
 const query = useWordGameQuery(DAY)
 const guess = useGuessMutation(DAY)
 const hint = useHintMutation(DAY)
+const giveUp = useGiveUpMutation(DAY)
 
 const game = computed(() => query.data.value)
 const guesses = computed(() => game.value?.guesses ?? [])
@@ -44,18 +50,22 @@ const hints = computed(() => game.value?.hints ?? [])
 const inProgress = computed(() => game.value?.status === 'in_progress')
 const finished = computed(() => game.value?.status === 'completed')
 
+const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 
 // The rules ("?") open from the button; the landing page shows them before the game starts.
 const rulesVisible = ref(false)
+const giveUpVisible = ref(false)
 
-// The clock doesn't run while the rules are open.
-useWordHeartbeat(DAY, () => inProgress.value && !rulesVisible.value)
+/** A request is on its way, so the board takes no other action until it comes back. */
+const busy = computed(() => guess.isPending.value || hint.isPending.value || giveUp.isPending.value)
+
+// The clock doesn't run while the rules or the give-up question are open.
+useWordHeartbeat(DAY, () => inProgress.value && !rulesVisible.value && !giveUpVisible.value)
 
 const input = useGuessInput({
   length: () => game.value?.word_length ?? 0,
-  disabled: () =>
-    !inProgress.value || guess.isPending.value || hint.isPending.value || rulesVisible.value,
+  disabled: () => !inProgress.value || busy.value || rulesVisible.value || giveUpVisible.value,
   onSubmit: submit,
 })
 const keyColors = useKeyboardState(guesses, hints)
@@ -113,6 +123,15 @@ function takeHint() {
   })
 }
 
+function confirmGiveUp() {
+  giveUp.mutate(undefined, {
+    onError: (error) => {
+      if (errorCode(error) === 'already_played') query.refetch()
+      else reject(t('word.errors.generic'))
+    },
+  })
+}
+
 function submit() {
   if (!input.isComplete.value) {
     reject(t('word.errors.tooShort'))
@@ -147,9 +166,16 @@ onBeforeUnmount(() => {
         :label="t('word.hint.label')"
         icon="pi pi-lightbulb"
         :loading="hint.isPending.value"
-        :disabled="guess.isPending.value"
+        :disabled="guess.isPending.value || giveUp.isPending.value"
         data-test="hint"
         @click="takeHint"
+      />
+      <GiveUpButton
+        v-if="inProgress"
+        v-model:visible="giveUpVisible"
+        :loading="giveUp.isPending.value"
+        :disabled="guess.isPending.value || hint.isPending.value"
+        @confirm="confirmGiveUp"
       />
       <HowToPlay v-model:visible="rulesVisible" game="word" />
     </template>
@@ -157,6 +183,7 @@ onBeforeUnmount(() => {
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
       {{ t('word.noPuzzle') }}
     </AppMessage>
+    <LockedPage v-else-if="lockedVariant" :variant="lockedVariant" />
     <ErrorState
       v-else-if="query.isError.value"
       :message="t('word.errors.generic')"
@@ -198,7 +225,7 @@ onBeforeUnmount(() => {
       <WordKeyboard
         v-if="inProgress"
         :colors="keyColors"
-        :disabled="guess.isPending.value || hint.isPending.value"
+        :disabled="busy"
         @letter="input.addLetter"
         @enter="input.submit"
         @backspace="input.removeLetter"

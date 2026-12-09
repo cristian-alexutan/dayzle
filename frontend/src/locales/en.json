@@ -1,4 +1,23 @@
 {
+  "archive": {
+    "title": "Archive",
+    "subtitle": "Play the puzzles you missed. Each one can be played once.",
+    "signIn": "Sign in to see the archive",
+    "filter": "Filter by game",
+    "all": "All games",
+    "loading": "Loading the archive",
+    "empty": "There are no past puzzles yet.",
+    "play": "Play",
+    "continue": "Continue",
+    "errors": {
+      "generic": "The archive could not be loaded."
+    },
+    "status": {
+      "not_played": "Not played",
+      "in_progress": "In progress",
+      "completed": "Played"
+    }
+  },
   "auth": {
     "backHome": "Back to games",
     "continueAsGuest": "Continue as guest",
@@ -15,7 +34,61 @@
     "title": "Your account",
     "unconfigured": "Set VITE_GOOGLE_CLIENT_ID in frontend/.env to enable the Google Sign-In button. You can continue playing as a guest."
   },
+  "badges": {
+    "title": "Badges",
+    "loading": "Loading your badges",
+    "signIn": "Sign in to see your badges",
+    "errors": {
+      "generic": "Your badges could not be loaded."
+    },
+    "level": "Level {level}",
+    "earned": "Earned",
+    "earnedTitle": "New badge",
+    "signInToEarn": "Sign in to earn badges",
+    "items": {
+      "streak": {
+        "name": "Streak",
+        "rule": "Finish a daily game 7, 30 and 100 days in a row"
+      },
+      "regular": {
+        "name": "Regular",
+        "rule": "Finish 10, 50 and 100 games"
+      },
+      "completionist": {
+        "name": "Completionist",
+        "rule": "Finish all 5 games on the same day"
+      },
+      "first_try": {
+        "name": "First try",
+        "rule": "Solve Cuvântăl with 1 guess"
+      },
+      "perfect_quiz": {
+        "name": "Perfect quiz",
+        "rule": "Score 5 out of 5 in Trivia"
+      },
+      "flawless": {
+        "name": "Flawless",
+        "rule": "Solve Sunspots with 0 mistakes"
+      },
+      "on_target": {
+        "name": "On target",
+        "rule": "Reach the target exactly in Numărăl"
+      },
+      "bullseye": {
+        "name": "Bullseye",
+        "rule": "Score 1000 in a RoGuesser round"
+      }
+    }
+  },
   "common": {
+    "giveUp": {
+      "cancel": "Keep playing",
+      "confirm": "Give up",
+      "label": "Give up",
+      "result": "You gave up",
+      "text": "The game ends here and you see the solution. You can't play it again today.",
+      "title": "Give up?"
+    },
     "howToPlay": {
       "close": "Got it",
       "rulesHeading": "Rules",
@@ -23,8 +96,19 @@
       "title": "How to play",
       "controlsHeading": "How you play"
     },
+    "locked": {
+      "signIn": {
+        "message": "Sign in to see this",
+        "button": "Sign in"
+      },
+      "subscribe": {
+        "message": "The archive is for subscribers",
+        "button": "Subscribe"
+      }
+    },
     "retry": "Try again",
-    "time": "Time"
+    "time": "Time",
+    "seeLeaderboard": "See the leaderboard"
   },
   "geo": {
     "backToPanorama": "Back to the image",
@@ -62,6 +146,7 @@
     "regionLocked": "You already started today's game in {region}. You can finish it there.",
     "result": {
       "lost": "Try again tomorrow!",
+      "missed": "Not guessed",
       "round": "Round {round}",
       "rounds": "The game's rounds",
       "won": "Well done!"
@@ -72,6 +157,7 @@
     "title": "GeoGuesser"
   },
   "header": {
+    "archive": "Archive",
     "home": "Home",
     "language": "Language",
     "login": "Sign in",
@@ -81,9 +167,11 @@
       "auto": "Theme: automatic",
       "dark": "Theme: dark",
       "light": "Theme: light"
-    }
+    },
+    "leaderboards": "Leaderboards"
   },
   "home": {
+    "archive": "Archive",
     "games": {
       "geo": {
         "description": "Spot 5 places across Romania from photos and drop your pin as close as possible.",
@@ -128,7 +216,31 @@
       "points": "{score} points",
       "pointsOf": "{score} / {max} points",
       "tries": "Guessed in {count}/{max} tries",
-      "time": "Time: {time}"
+      "time": "Time: {time}",
+      "gaveUp": "You gave up"
+    }
+  },
+  "leaderboards": {
+    "title": "Leaderboards",
+    "gaveUp": "gave up",
+    "games": "Games",
+    "scope": "Leaderboard",
+    "scopes": {
+      "global": "Global",
+      "friends": "Friends"
+    },
+    "today": "Today's game. It resets with tomorrow's puzzle.",
+    "rank": "#",
+    "player": "Player",
+    "result": "Result",
+    "you": "(you)",
+    "points": "{points} point | {points} points",
+    "empty": "Nobody has finished today's game yet.",
+    "guestNote": "Sign in to appear on the leaderboard.",
+    "friendsSignIn": "Sign in to see how you rank against your friends.",
+    "friendsSoon": "The friends leaderboard is coming soon.",
+    "errors": {
+      "generic": "The leaderboard couldn't be loaded."
     }
   },
   "logic": {
@@ -176,7 +288,8 @@
     "finish": "Finish with the closest number",
     "hint": {
       "label": "Hint",
-      "restart": "Try starting with: {step}"
+      "steps": "Steps of the solution",
+      "nothingLeft": "You have the whole solution. You can do it!"
     },
     "history": {
       "count": "{count} of {max} steps",
@@ -224,11 +337,14 @@
       "labelPart": "{label}, {part}",
       "new": "NEW",
       "refused": "step refused",
-      "selected": "selected",
-      "hinted": "hint"
+      "selected": "selected"
     },
     "title": "Numărăl",
     "undo": "Undo step"
+  },
+  "profile": {
+    "title": "Your profile",
+    "loading": "Loading your profile"
   },
   "rules": {
     "word": {
@@ -266,6 +382,18 @@
       "hint": "Stuck? A hint draws a circle the place is in. It costs {points} points of that round."
     }
   },
+  "subscription": {
+    "title": "Subscription",
+    "loading": "Loading your subscription",
+    "active": "Your subscription is active. The archive is open to you.",
+    "inactive": "You are not subscribed. Subscribe to unlock the archive.",
+    "admin": "As an admin you can use everything, the archive included.",
+    "activate": "Subscribe",
+    "cancel": "Cancel subscription",
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    }
+  },
   "trivia": {
     "categories": {
       "culture": "Culture",
@@ -293,6 +421,7 @@
     "option": {
       "correct": "Correct answer",
       "wrong": "Wrong answer",
+      "unanswered": "No answer",
       "removed": "removed by the hint"
     },
     "outcome": {

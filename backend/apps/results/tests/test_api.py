@@ -118,9 +118,23 @@ def test_status_of_a_completed_game_has_its_result(api_client):
 
     assert response.data["status"] == "completed"
     assert response.data["solved"] is True
+    assert response.data["given_up"] is False
     assert response.data["score"] == 5
     assert response.data["guesses"] == 2
     assert response.data["duration_ms"] is not None
+
+
+def test_status_of_a_given_up_game_says_so(api_client):
+    guest_id = uuid.uuid4()
+    play_as(api_client, guest_id)
+    result = GameResultFactory(daily_puzzle=DailyPuzzleFactory(), guest_id=guest_id)
+    services.give_up(result, score=0)
+
+    response = api_client.get(STATUS_URL)
+
+    assert response.data["status"] == "completed"
+    assert response.data["given_up"] is True
+    assert response.data["solved"] is False
 
 
 def test_status_is_per_player(api_client):
@@ -139,8 +153,9 @@ def test_status_of_an_unknown_game_is_not_found(api_client):
     assert response.data["error"]["code"] == "no_puzzle"
 
 
-def test_status_of_a_past_day_is_unavailable(api_client):
+def test_status_of_a_past_day_needs_a_subscription(api_client):
+    # Like playing the archive (``puzzles.permissions.ArchiveAccess``).
     response = api_client.get("/api/v1/results/word/2020-01-01/")
 
-    assert response.status_code == 403
-    assert response.data["error"]["code"] == "archive_unavailable"
+    assert response.status_code == 401
+    assert response.data["error"]["code"] == "authentication_required"

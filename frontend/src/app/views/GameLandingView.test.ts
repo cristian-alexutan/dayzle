@@ -32,8 +32,9 @@ function withTier(tier: 'user' | 'subscriber' | 'admin'): SessionState {
       first_name: 'Ana',
       last_name: 'Pop',
       display_name: 'Ana Pop',
+      is_subscriber: tier === 'subscriber',
       tier,
-    } as SessionState['user'],
+    },
   }
 }
 
@@ -46,6 +47,7 @@ function status(overrides: Partial<DailyStatus> = {}): DailyStatus {
     status: 'not_started',
     next_puzzle_at: NEXT,
     solved: null,
+    given_up: null,
     score: null,
     duration_ms: null,
     guesses: null,
@@ -141,13 +143,24 @@ describe('GameLandingView', () => {
     expect(wrapper.find('[data-test="landing-next"]').text()).toBe('Următorul puzzle în 11:58:59')
   })
 
-  it('shows a given-up or failed game as not solved', async () => {
+  it('shows a failed game as not solved', async () => {
     const { wrapper } = await mountLanding(
       'word',
-      status({ status: 'completed', solved: false, score: 0, guesses: 6 }),
+      status({ status: 'completed', solved: false, given_up: false, score: 0, guesses: 6 }),
     )
 
     expect(wrapper.find('[data-test="landing-result"]').text()).toContain('Nerezolvat')
+  })
+
+  it('says when the player gave up, and still shows the time to the next puzzle', async () => {
+    const { wrapper } = await mountLanding(
+      'math',
+      status({ status: 'completed', solved: false, given_up: true, score: 0 }),
+    )
+
+    expect(wrapper.find('[data-test="landing-start"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="landing-result"]').text()).toContain('Ai renunțat')
+    expect(wrapper.find('[data-test="landing-next"]').text()).toContain('12:00:00')
   })
 
   it("shows each game's score out of its maximum, Trivia in whole and half points", async () => {

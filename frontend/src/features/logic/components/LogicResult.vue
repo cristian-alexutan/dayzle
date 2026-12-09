@@ -4,21 +4,26 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppDialog from '@/shared/components/AppDialog.vue'
+import EarnedBadges from '@/shared/components/EarnedBadges.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 
+import { useEarnedBadges } from '../api/queries'
 import type { LogicGame } from '../types'
 
 const props = defineProps<{ game: LogicGame }>()
 const visible = defineModel<boolean>('visible', { required: true })
 
 const { t } = useI18n()
+const { badges, signedOut } = useEarnedBadges(useGameDay())
 
 const result = computed(() => `${props.game.score ?? 0}/1000`)
+const title = computed(() => t(props.game.given_up ? 'common.giveUp.result' : 'logic.result.title'))
 </script>
 
 <template>
-  <AppDialog v-model:visible="visible" :header="t('logic.result.title')" size="result">
-    <ResultCard :result="result" :duration-ms="game.duration_ms">
+  <AppDialog v-model:visible="visible" :header="title" size="result">
+    <ResultCard game="logic" :result="result" :duration-ms="game.duration_ms">
       <p class="logic-result__mistakes" data-test="result-mistakes">
         {{ t('logic.result.mistakes', { count: game.mistakes }, game.mistakes) }}
       </p>
@@ -32,6 +37,7 @@ const result = computed(() => `${props.game.score ?? 0}/1000`)
         }}
       </p>
     </ResultCard>
+    <EarnedBadges :badges="badges()" :signed-out="signedOut()" />
   </AppDialog>
 </template>
 

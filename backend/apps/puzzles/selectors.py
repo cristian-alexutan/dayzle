@@ -4,22 +4,21 @@ from datetime import date, timedelta
 
 from apps.common.time import today_in_romania
 
-from .exceptions import ArchiveUnavailableError, NoPuzzleError
+from .exceptions import NoPuzzleError
 from .models import DailyPuzzle
 from .registry import GameDefinition, get_games
 
 
 def get_playable_puzzle(game: str, day: date) -> DailyPuzzle:
-    """Return the puzzle a player may play for this game and day.
+    """Return the puzzle for this game and day.
 
-    Only today's puzzle is playable for now. Future puzzles are reported as missing so their
-    existence isn't revealed.
+    Today's puzzle is the daily game; an earlier day is the archive. Who may play the archive
+    is decided at the API layer by ``apps.puzzles.permissions.ArchiveAccess``, so a game
+    endpoint with a past ``day`` is closed to guests and users without it. Future puzzles are
+    reported as missing so their existence isn't revealed.
     """
-    today = today_in_romania()
-    if day > today:
+    if day > today_in_romania():
         raise NoPuzzleError()
-    if day < today:
-        raise ArchiveUnavailableError()
     try:
         return DailyPuzzle.objects.get(game=game, date=day)
     except DailyPuzzle.DoesNotExist:

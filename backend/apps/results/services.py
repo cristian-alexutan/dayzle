@@ -1,5 +1,6 @@
 """Write operations and business rules for the results app."""
 
+import logging
 import uuid
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -14,6 +15,9 @@ from apps.puzzles.selectors import get_playable_puzzle
 from .exceptions import AlreadyPlayedError, NotStartedError
 from .models import GameResult
 from .selectors import get_result
+from .signals import game_completed
+
+logger = logging.getLogger(__name__)
 
 # Only active time counts towards a result's duration. While a game is visible, the frontend
 # sends a heartbeat every 15 seconds; a longer gap between two activities means the player left
@@ -76,11 +80,9 @@ def save_progress(result: GameResult, details: dict[str, Any]) -> GameResult:
     return locked
 
 
-@transaction.atomic
-def complete(
-    result: GameResult, *, solved: bool, score: int, details: dict[str, Any] | None = None
+def _finish(
+    result: GameResult, *, solved: bool, score: int, details: dict[str, Any] | None
 ) -> GameResult:
-    """Finish the game. The duration is the active play time measured on the server."""
     locked = _lock_in_progress(result)
     now = timezone.now()
     _add_active_time(locked, now)
@@ -91,5 +93,46 @@ def complete(
     locked.duration_ms = locked.active_ms
     if details is not None:
         locked.details = details
-    locked.save()
     return locked
+
+
+@transaction.atomic
+def complete(
+    result: GameResult, *, solved: bool, score: int, details: dict[str, Any] | None = None
+) -> GameResult:
+    """Finish the game. The duration is the active play time measured on the server."""
+    locked = _finish(result, solved=solved, score=score, details=details)
+    locked.save()
+    transaction.on_commit(lambda: _announce_completed(locked))
+    return locked
+
+
+@transaction.atomic
+def give_up(
+    result: GameResult,
+    *,
+    score: int,
+    details: dict[str, Any] | None = None,
+    record_duration: bool = True,
+) -> GameResult:
+    """End the game because the player gave up. The game then reveals its solution.
+
+    A given-up game is finished like any other (``completed``, so it can't be played again
+    that day, and it counts as played), but never solved. ``score`` is what the player had
+    earned so far, decided by the game. A game whose score comes from its time (Logic) passes
+    ``record_duration=False``, so the result has no solve time.
+    """
+    locked = _finish(result, solved=False, score=score, details=details)
+    locked.given_up = True
+    if not record_duration:
+        locked.duration_ms = None
+    locked.save()
+    transaction.on_commit(lambda: _announce_completed(locked))
+    return locked
+
+
+def _announce_completed(result: GameResult) -> None:
+    """Tell the other apps the game is finished, once the result is safely saved."""
+    for receiver, outcome in game_completed.send_robust(sender=GameResult, result=result):
+        if isinstance(outcome, Exception):
+            logger.error("%r failed on a finished game", receiver, exc_info=outcome)

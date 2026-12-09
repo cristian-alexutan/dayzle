@@ -18,6 +18,7 @@ from apps.results.exceptions import AlreadyPlayedError
 from apps.results.models import GameResult
 from apps.results.selectors import get_result
 from apps.results.services import complete, save_progress, start_or_resume
+from apps.results.services import give_up as give_up_result
 
 from . import rules, streetview
 from .exceptions import (
@@ -95,6 +96,12 @@ def ensure_daily_game(
     others load its game.
     """
     puzzle = get_geo_puzzle(daily_puzzle, region)
+    if daily_puzzle.date < today_in_romania():
+        # A past day (archive) only opens a game that was already made: it is never made now,
+        # so it can't become a second game nobody played that day or use up locations.
+        if puzzle is None or len(puzzle.entries.all()) != rules.ROUNDS:
+            raise NoPuzzleError()
+        return puzzle
     if puzzle is not None and any(not loc.is_active for loc in ordered_locations(puzzle)):
         puzzle = _replace_if_unplayed(puzzle, rng or random.Random())
     if puzzle is None:
@@ -134,7 +141,7 @@ def _replace_if_unplayed(puzzle: GeoPuzzle, rng: random.Random) -> GeoPuzzle | N
 def get_playable_day(day: date) -> DailyPuzzle:
     """The Geo calendar entry for a playable day, made for today if it doesn't exist yet.
 
-    Other days follow the shared rules (``archive_unavailable``, ``no_puzzle``).
+    Other days follow the shared rules (past days need a subscriber, future days are ``no_puzzle``).
     """
     if day == today_in_romania():
         DailyPuzzle.objects.get_or_create(game=Game.GEO, date=day)
@@ -225,6 +232,21 @@ def guess(
             result = complete(result, solved=rules.is_solved(total), score=total, details=details)
         else:
             result = save_progress(result, details)
+    return GeoGame(result, game.puzzle, game.locations)
+
+
+def give_up(guest_id: uuid.UUID, region_key: str | None, day: date) -> GeoGame:
+    """End the game unsolved; the rounds not guessed yet score 0.
+
+    The guessed rounds keep their points, and the game then reveals every round's location.
+    """
+    game = open_game(guest_id, region_key, day)
+    with transaction.atomic():
+        result = GameResult.objects.select_for_update().get(pk=game.result.pk)
+        if result.status == GameResult.Status.COMPLETED:
+            raise AlreadyPlayedError()
+        total = rules.total_score(given["score"] for given in result.details.get("guesses", []))
+        result = give_up_result(result, score=total)
     return GeoGame(result, game.puzzle, game.locations)
 
 

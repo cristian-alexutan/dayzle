@@ -37,6 +37,8 @@ const USER_SESSION: SessionState = {
     first_name: 'Andrei',
     last_name: 'Maxim',
     display_name: 'Andrei Maxim',
+    is_subscriber: false,
+    tier: 'user',
   },
 }
 

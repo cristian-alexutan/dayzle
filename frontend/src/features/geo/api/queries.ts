@@ -2,10 +2,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 
+import { useEarnedBadgesQuery } from '@/api/earnedBadges'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import type { GameDay, GuessInput, RegionKey } from '../types'
-import { fetchGame, fetchRegions, sendGuess, sendHeartbeat, sendHint } from './endpoints'
+import {
+  fetchGame,
+  fetchRegions,
+  sendGiveUp,
+  sendGuess,
+  sendHeartbeat,
+  sendHint,
+} from './endpoints'
 
 const gameKey = (day: GameDay, region: RegionKey) => ['geo', 'game', day, region ?? 'default']
 
@@ -71,7 +79,29 @@ export function useGuessMutation(day: GameDay, region?: MaybeRefOrGetter<RegionK
   })
 }
 
+/** Give up. Like a guess, it replaces the cached game, now finished. */
+export function useGiveUpMutation(day: GameDay, region?: MaybeRefOrGetter<RegionKey>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => sendGiveUp(day, toValue(region)),
+    onMutate: () => {
+      const key = gameKey(day, toValue(region))
+      return queryClient.cancelQueries({ queryKey: key }).then(() => ({ key }))
+    },
+    onSuccess: async (game, _input, context) => {
+      const key = context?.key ?? gameKey(day, toValue(region))
+      await queryClient.cancelQueries({ queryKey: key })
+      queryClient.setQueryData(key, game)
+    },
+  })
+}
+
 /** Count looking around as active: a heartbeat every 15 s while `active` and the page is visible. */
 export function useGeoHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolean>) {
   useHeartbeat(() => sendHeartbeat(day), active)
+}
+
+/** The badges this finished game earned, for the end-of-game screen. */
+export function useEarnedBadges(day: GameDay) {
+  return useEarnedBadgesQuery('geo', day, true)
 }

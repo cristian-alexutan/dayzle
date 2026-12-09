@@ -1,4 +1,23 @@
 {
+  "archive": {
+    "title": "Arhivă",
+    "subtitle": "Joacă puzzle-urile pe care le-ai ratat. Fiecare se poate juca o singură dată.",
+    "signIn": "Autentifică-te ca să vezi arhiva",
+    "filter": "Filtrează după joc",
+    "all": "Toate jocurile",
+    "loading": "Se încarcă arhiva",
+    "empty": "Încă nu există puzzle-uri din zilele trecute.",
+    "play": "Joacă",
+    "continue": "Continuă",
+    "errors": {
+      "generic": "Arhiva nu a putut fi încărcată."
+    },
+    "status": {
+      "not_played": "Nejucat",
+      "in_progress": "În desfășurare",
+      "completed": "Jucat"
+    }
+  },
   "auth": {
     "backHome": "Înapoi la jocuri",
     "continueAsGuest": "Continuă ca vizitator",
@@ -15,7 +34,61 @@
     "title": "Contul tău",
     "unconfigured": "Setează VITE_GOOGLE_CLIENT_ID în frontend/.env pentru a activa butonul Google Sign-In. Poți continua ca vizitator."
   },
+  "badges": {
+    "title": "Insigne",
+    "loading": "Se încarcă insignele",
+    "signIn": "Autentifică-te ca să vezi insignele",
+    "errors": {
+      "generic": "Insignele nu au putut fi încărcate."
+    },
+    "level": "Nivelul {level}",
+    "earned": "Câștigată",
+    "earnedTitle": "Insignă nouă",
+    "signInToEarn": "Autentifică-te ca să câștigi insigne",
+    "items": {
+      "streak": {
+        "name": "Serie",
+        "rule": "Termină un joc zilnic 7, 30 și 100 de zile la rând"
+      },
+      "regular": {
+        "name": "Obișnuit",
+        "rule": "Termină 10, 50 și 100 de jocuri"
+      },
+      "completionist": {
+        "name": "Completist",
+        "rule": "Termină toate cele 5 jocuri în aceeași zi"
+      },
+      "first_try": {
+        "name": "Din prima",
+        "rule": "Rezolvă Cuvântăl din 1 încercare"
+      },
+      "perfect_quiz": {
+        "name": "Quiz perfect",
+        "rule": "Obține 5 din 5 la Trivia"
+      },
+      "flawless": {
+        "name": "Impecabil",
+        "rule": "Rezolvă Sunspots fără nicio greșeală"
+      },
+      "on_target": {
+        "name": "Fix la țintă",
+        "rule": "Atinge exact ținta în Numărăl"
+      },
+      "bullseye": {
+        "name": "În plin",
+        "rule": "Obține 1000 de puncte într-o rundă RoGuesser"
+      }
+    }
+  },
   "common": {
+    "giveUp": {
+      "cancel": "Continui jocul",
+      "confirm": "Renunț",
+      "label": "Renunță",
+      "result": "Ai renunțat",
+      "text": "Jocul se termină aici și vezi soluția. Nu-l mai poți relua azi.",
+      "title": "Renunți?"
+    },
     "howToPlay": {
       "close": "Am înțeles",
       "rulesHeading": "Reguli",
@@ -23,8 +96,19 @@
       "title": "Cum se joacă",
       "controlsHeading": "Cum joci"
     },
+    "locked": {
+      "signIn": {
+        "message": "Autentifică-te ca să vezi asta",
+        "button": "Autentifică-te"
+      },
+      "subscribe": {
+        "message": "Arhiva este pentru abonați",
+        "button": "Abonează-te"
+      }
+    },
     "retry": "Încearcă din nou",
-    "time": "Timp"
+    "time": "Timp",
+    "seeLeaderboard": "Vezi clasamentul"
   },
   "geo": {
     "backToPanorama": "Înapoi la imagine",
@@ -62,6 +146,7 @@
     "regionLocked": "Ai început deja jocul de azi în {region}. Îl poți termina acolo.",
     "result": {
       "lost": "Mai încearcă mâine!",
+      "missed": "Neghicită",
       "round": "Runda {round}",
       "rounds": "Rundele jocului",
       "won": "Bravo!"
@@ -72,6 +157,7 @@
     "title": "GeoGuesser"
   },
   "header": {
+    "archive": "Arhivă",
     "home": "Acasă",
     "language": "Limbă",
     "login": "Autentificare",
@@ -81,9 +167,11 @@
       "auto": "Temă: automată",
       "dark": "Temă: închisă",
       "light": "Temă: deschisă"
-    }
+    },
+    "leaderboards": "Clasamente"
   },
   "home": {
+    "archive": "Arhivă",
     "games": {
       "geo": {
         "description": "Recunoaște 5 locuri din România după fotografie și plasează pinul cât mai aproape.",
@@ -128,7 +216,31 @@
       "points": "{score} puncte",
       "pointsOf": "{score} / {max} puncte",
       "tries": "Ghicit în {count}/{max} încercări",
-      "time": "Timp: {time}"
+      "time": "Timp: {time}",
+      "gaveUp": "Ai renunțat"
+    }
+  },
+  "leaderboards": {
+    "title": "Clasamente",
+    "gaveUp": "a renunțat",
+    "games": "Jocuri",
+    "scope": "Clasament",
+    "scopes": {
+      "global": "Global",
+      "friends": "Prieteni"
+    },
+    "today": "Jocul de azi. Se resetează cu puzzle-ul de mâine.",
+    "rank": "#",
+    "player": "Jucător",
+    "result": "Rezultat",
+    "you": "(tu)",
+    "points": "{points} punct | {points} puncte",
+    "empty": "Nimeni n-a terminat încă jocul de azi.",
+    "guestNote": "Conectează-te ca să apari în clasament.",
+    "friendsSignIn": "Conectează-te ca să vezi cum te clasezi printre prieteni.",
+    "friendsSoon": "Clasamentul cu prietenii vine în curând.",
+    "errors": {
+      "generic": "Clasamentul nu a putut fi încărcat."
     }
   },
   "logic": {
@@ -176,7 +288,8 @@
     "finish": "Termină cu cel mai apropiat număr",
     "hint": {
       "label": "Indiciu",
-      "restart": "Încearcă să începi cu: {step}"
+      "steps": "Pașii soluției",
+      "nothingLeft": "Ai toată soluția. Poți s-o faci!"
     },
     "history": {
       "count": "{count} din {max} pași",
@@ -224,11 +337,14 @@
       "labelPart": "{label}, {part}",
       "new": "NOU",
       "refused": "pas refuzat",
-      "selected": "selectat",
-      "hinted": "indiciu"
+      "selected": "selectat"
     },
     "title": "Numărăl",
     "undo": "Anulează pasul"
+  },
+  "profile": {
+    "title": "Profilul tău",
+    "loading": "Se încarcă profilul"
   },
   "rules": {
     "word": {
@@ -266,6 +382,18 @@
       "hint": "Te-ai blocat? Un indiciu desenează un cerc în care e locul. Costă {points} de puncte din runda respectivă."
     }
   },
+  "subscription": {
+    "title": "Abonament",
+    "loading": "Se încarcă abonamentul",
+    "active": "Abonamentul tău este activ. Arhiva este deschisă pentru tine.",
+    "inactive": "Nu ești abonat. Abonează-te ca să deblochezi arhiva.",
+    "admin": "Ca administrator poți folosi tot, inclusiv arhiva.",
+    "activate": "Abonează-te",
+    "cancel": "Anulează abonamentul",
+    "errors": {
+      "generic": "Ceva nu a mers. Încearcă din nou."
+    }
+  },
   "trivia": {
     "categories": {
       "culture": "Cultură",
@@ -293,6 +421,7 @@
     "option": {
       "correct": "Răspuns corect",
       "wrong": "Răspuns greșit",
+      "unanswered": "Fără răspuns",
       "removed": "eliminată de indiciu"
     },
     "outcome": {

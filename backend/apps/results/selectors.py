@@ -4,6 +4,8 @@ import uuid
 from dataclasses import dataclass
 from datetime import date, datetime
 
+from django.db.models import Q, QuerySet
+
 from apps.common.time import next_game_day_start, today_in_romania
 from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import DailyPuzzle, Game
@@ -34,13 +36,14 @@ def get_daily_status(guest_id: uuid.UUID, game: str, day: date) -> DailyStatus:
 
     Unlike opening the game, this never starts the clock or creates the day's puzzle (the
     GeoGuesser makes its day on first open), so a day with no puzzle yet is ``not_started``:
-    the game itself says when there is nothing to play. Only today can be asked about, like
-    playing (``get_playable_puzzle``).
+    the game itself says when there is nothing to play. A past day is an archive puzzle, open
+    only to subscribers like playing it (``puzzles.permissions.ArchiveAccess``, applied to
+    every view); a future day is missing.
     """
     if game not in Game.values:
         raise NoPuzzleError()
     if day != today_in_romania():
-        get_playable_puzzle(game, day)  # Raises the same error as playing that day would.
+        get_playable_puzzle(game, day)  # A future or missing day: the same 404 as playing it.
     puzzle = DailyPuzzle.objects.filter(game=game, date=day).first()
     result = get_result(guest_id, puzzle) if puzzle is not None else None
     return DailyStatus(
@@ -48,3 +51,21 @@ def get_daily_status(guest_id: uuid.UUID, game: str, day: date) -> DailyStatus:
         next_puzzle_at=next_game_day_start(),
         result=result,
     )
+
+
+def daily_results() -> QuerySet[GameResult]:
+    """Results of the daily puzzle, played on its own day.
+
+    Streaks and the daily leaderboards read from this, so archive games never count towards
+    them. Stats use ``GameResult.objects`` as is: archive games count there.
+    """
+    return GameResult.objects.filter(is_archive=False)
+
+
+def user_results(user) -> QuerySet[GameResult]:
+    """Every result of a signed-in user.
+
+    A game played while signed in is stored under the account's ``player_id``, and only linked
+    to the user later (see ``accounts.services.claim_guest_results``), so both count.
+    """
+    return GameResult.objects.filter(Q(user=user) | Q(guest_id=user.player_id))

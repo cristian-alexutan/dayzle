@@ -2,11 +2,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { MaybeRefOrGetter } from 'vue'
 
+import { useEarnedBadgesQuery } from '@/api/earnedBadges'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import { withChange } from '../board'
 import type { Cell, CellChange, GameDay, LogicGame } from '../types'
-import { clearBoard, fetchGame, sendHeartbeat, sendHint, setCell } from './endpoints'
+import { clearBoard, fetchGame, sendGiveUp, sendHeartbeat, sendHint, setCell } from './endpoints'
 
 export { errorCode } from '@/api/http'
 
@@ -97,6 +98,23 @@ export function useHintMutation(day: GameDay, callbacks: BoardCallbacks = {}) {
   })
 }
 
+/**
+ * Give up. Like a hint, it waits in the same queue as the cell changes, so a sun the player
+ * just placed is saved first.
+ */
+export function useGiveUpMutation(day: GameDay, callbacks: BoardCallbacks = {}) {
+  return useBoardMutation(day, () => sendGiveUp(day), {
+    optimistic: (game) => game,
+    boardOf: (game) => game,
+    onError: callbacks.onError,
+  })
+}
+
 export function useLogicHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolean>) {
   useHeartbeat(() => sendHeartbeat(day), active)
+}
+
+/** The badges this finished game earned, for the end-of-game screen. */
+export function useEarnedBadges(day: GameDay) {
+  return useEarnedBadgesQuery('logic', day, true)
 }

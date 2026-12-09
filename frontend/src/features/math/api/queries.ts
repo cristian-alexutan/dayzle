@@ -2,10 +2,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { MaybeRefOrGetter } from 'vue'
 
+import { useEarnedBadgesQuery } from '@/api/earnedBadges'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import type { GameDay, MathGame, StepInput } from '../types'
-import { fetchGame, requestHint, saveProgress, sendHeartbeat, submitGame } from './endpoints'
+import {
+  fetchGame,
+  requestHint,
+  saveProgress,
+  sendGiveUp,
+  sendHeartbeat,
+  submitGame,
+} from './endpoints'
 
 const gameKey = (day: GameDay) => ['math', 'game', day]
 
@@ -37,16 +45,16 @@ function useBoardMutation(
   })
 }
 
-/** Take a hint for the board these steps make. The response's board counts the hint. */
+/** Reveal the next step of the solution. The response is the board, with the step in it. */
 export function useHintMutation(day: GameDay) {
   const queryClient = useQueryClient()
   const cancelReloads = () => queryClient.cancelQueries({ queryKey: gameKey(day) })
   return useMutation({
-    mutationFn: (steps: StepInput[]) => requestHint(day, steps),
+    mutationFn: () => requestHint(day),
     onMutate: cancelReloads,
-    onSuccess: async (hint) => {
+    onSuccess: async (game) => {
       await cancelReloads()
-      queryClient.setQueryData(gameKey(day), hint.game)
+      queryClient.setQueryData(gameKey(day), game)
     },
   })
 }
@@ -64,7 +72,26 @@ export function useSubmitMutation(day: GameDay) {
   return useBoardMutation(day, submitGame)
 }
 
+/** Give up. Like a step, it cancels reloads on their way and replaces the cached board. */
+export function useGiveUpMutation(day: GameDay) {
+  const queryClient = useQueryClient()
+  const cancelReloads = () => queryClient.cancelQueries({ queryKey: gameKey(day) })
+  return useMutation({
+    mutationFn: () => sendGiveUp(day),
+    onMutate: cancelReloads,
+    onSuccess: async (game) => {
+      await cancelReloads()
+      queryClient.setQueryData(gameKey(day), game)
+    },
+  })
+}
+
 /** Count thinking time as active: a heartbeat every 15 s while `active` and the page is visible. */
 export function useMathHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolean>) {
   useHeartbeat(() => sendHeartbeat(day), active)
+}
+
+/** The badges this finished game earned, for the end-of-game screen. */
+export function useEarnedBadges(day: GameDay) {
+  return useEarnedBadgesQuery('math', day, true)
 }

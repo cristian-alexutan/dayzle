@@ -7,7 +7,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { useSessionQuery, type UserProfile } from '@/features/auth'
+import { useSessionQuery } from '@/features/auth'
 import AppCard from '@/shared/components/AppCard.vue'
 import AppMessage from '@/shared/components/AppMessage.vue'
 import AppSpinner from '@/shared/components/AppSpinner.vue'
@@ -25,12 +25,10 @@ const status = useDailyStatusQuery(() => props.game)
 const daily = computed(() => status.data.value)
 const completed = computed(() => daily.value?.status === 'completed')
 
-// Access tiers (`tier` on the profile) come with the subscription work; until the backend sends
-// them, nobody counts as a subscriber and Practice stays locked.
-type ProfileWithTier = UserProfile & { tier?: 'user' | 'subscriber' | 'admin' }
+// Practice is for subscribers and admins; guests (no profile) and normal users see it locked.
 const session = useSessionQuery()
 const canPractice = computed(() => {
-  const tier = (session.data.value?.user as ProfileWithTier | null | undefined)?.tier
+  const tier = session.data.value?.user?.tier
   return tier === 'subscriber' || tier === 'admin'
 })
 
@@ -45,7 +43,9 @@ const TRIVIA_SCALE = 2
 
 function resultLines(game: GameKey, result: DailyStatus): string[] {
   const lines: string[] = []
-  if (game === 'word') {
+  if (result.given_up) {
+    lines.push(t('landing.result.gaveUp'))
+  } else if (game === 'word') {
     lines.push(
       result.solved && result.guesses
         ? t('landing.result.tries', { count: result.guesses, max: WORD_TRIES })
@@ -53,6 +53,8 @@ function resultLines(game: GameKey, result: DailyStatus): string[] {
     )
   } else {
     lines.push(result.solved ? t('landing.result.solved') : t('landing.result.notSolved'))
+  }
+  if (game !== 'word') {
     const raw = result.score ?? 0
     const score = (game === 'trivia' ? raw / TRIVIA_SCALE : raw).toLocaleString(locale.value)
     const max = MAX_SCORE[game]

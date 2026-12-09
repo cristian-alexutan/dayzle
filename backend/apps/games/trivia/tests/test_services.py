@@ -14,7 +14,7 @@ from apps.games.trivia.exceptions import (
 )
 from apps.games.trivia.models import Category, Question, TriviaPuzzle
 from apps.games.trivia.selectors import pick_questions
-from apps.puzzles.exceptions import ArchiveUnavailableError, NoPuzzleError
+from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import Game
 from apps.puzzles.tests.factories import DailyPuzzleFactory
 from apps.results.exceptions import AlreadyPlayedError
@@ -168,12 +168,13 @@ def test_an_incomplete_quiz_is_no_puzzle():
         services.open_game(uuid.uuid4(), today_in_romania())
 
 
-def test_yesterdays_quiz_is_not_playable():
+def test_yesterdays_quiz_opens_as_an_archive_game():
     yesterday = today_in_romania() - timedelta(days=1)
     TriviaPuzzleFactory(daily_puzzle=DailyPuzzleFactory(game=Game.TRIVIA, date=yesterday))
 
-    with pytest.raises(ArchiveUnavailableError):
-        services.open_game(uuid.uuid4(), yesterday)
+    game = services.open_game(uuid.uuid4(), yesterday)
+
+    assert game.result.is_archive is True
 
 
 def test_picking_prefers_unused_questions_and_different_categories():
@@ -361,3 +362,35 @@ def test_no_hint_after_the_quiz_is_finished(today):
 
     with pytest.raises(AlreadyPlayedError):
         services.hint(guest_id, today)
+
+
+def test_giving_up_keeps_the_points_of_the_answers_given(today):
+    guest_id = uuid.uuid4()
+    questions = services.open_game(guest_id, today).questions
+    services.answer(guest_id, today, questions[0].pk, correct_choice(questions[0]))
+    services.answer(guest_id, today, questions[1].pk, wrong_choice(questions[1]))
+    services.hint(guest_id, today)
+    services.answer(guest_id, today, questions[2].pk, correct_choice(questions[2]))
+
+    game = services.give_up(guest_id, today)
+
+    assert game.result.status == GameResult.Status.COMPLETED
+    assert game.result.given_up is True
+    assert game.result.solved is False
+    # 2 half points for the first answer, 1 for the hinted third, 0 for the rest.
+    assert game.result.score == 3
+    assert game.result.duration_ms is not None
+    assert len(game.result.details["answers"]) == 3
+
+
+def test_a_given_up_quiz_cannot_be_played_again(today):
+    guest_id = uuid.uuid4()
+    question = services.open_game(guest_id, today).questions[0]
+    services.give_up(guest_id, today)
+
+    with pytest.raises(AlreadyPlayedError):
+        services.answer(guest_id, today, question.pk, correct_choice(question))
+    with pytest.raises(AlreadyPlayedError):
+        services.hint(guest_id, today)
+    with pytest.raises(AlreadyPlayedError):
+        services.give_up(guest_id, today)

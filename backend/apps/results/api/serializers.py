@@ -13,6 +13,7 @@ class DailyStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=[NOT_STARTED, *GameResult.Status.values])
     next_puzzle_at = serializers.DateTimeField(help_text="When the next daily puzzle starts.")
     solved = serializers.SerializerMethodField()
+    given_up = serializers.SerializerMethodField()
     score = serializers.SerializerMethodField(
         help_text="The stored score (Trivia keeps half points: 0 to 10)."
     )
@@ -29,6 +30,10 @@ class DailyStatusSerializer(serializers.Serializer):
     def get_solved(self, status: DailyStatus) -> bool | None:
         result = self._completed(status)
         return result.solved if result else None
+
+    def get_given_up(self, status: DailyStatus) -> bool | None:
+        result = self._completed(status)
+        return result.given_up if result else None
 
     def get_score(self, status: DailyStatus) -> int | None:
         result = self._completed(status)

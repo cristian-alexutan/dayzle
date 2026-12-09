@@ -52,6 +52,13 @@ class RoundResultSerializer(serializers.Serializer):
     hinted = serializers.BooleanField(default=False)
 
 
+class MissedRoundSerializer(serializers.Serializer):
+    """A round the player didn't guess because they gave up, with its real location."""
+
+    round = serializers.IntegerField()
+    location = PointSerializer()
+
+
 class HintCircleSerializer(serializers.Serializer):
     """A hint: a circle that holds the round's spot, which is never at its center."""
 
@@ -63,17 +70,20 @@ class HintCircleSerializer(serializers.Serializer):
 class GeoGameSerializer(serializers.Serializer):
     """The player's game. Only the current round's panorama is sent, never its coordinates.
 
-    A location's coordinates appear only in ``results``, after its round is guessed. ``solved``
-    and ``duration_ms`` stay null until the fifth guess.
+    A location's coordinates appear only in ``results``, after its round is guessed, or in
+    ``missed_rounds`` once the player gave up (``given_up``). ``solved`` and ``duration_ms`` stay
+    null until the game ends.
     """
 
     date = serializers.DateField(source="puzzle.daily_puzzle.date")
     region = RegionSerializer(source="puzzle.region")
     status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
+    given_up = serializers.BooleanField(source="result.given_up")
     rounds = serializers.SerializerMethodField()
     current_round = serializers.SerializerMethodField()
     panorama_id = serializers.SerializerMethodField()
     results = serializers.SerializerMethodField()
+    missed_rounds = serializers.SerializerMethodField()
     total_score = serializers.SerializerMethodField()
     max_score = serializers.SerializerMethodField()
     hints = serializers.SerializerMethodField()
@@ -114,6 +124,18 @@ class GeoGameSerializer(serializers.Serializer):
                 }
             )
         return RoundResultSerializer(rows, many=True).data
+
+    @extend_schema_field(MissedRoundSerializer(many=True))
+    def get_missed_rounds(self, game) -> list[dict]:
+        """The rounds left unguessed, with their locations; empty until the game ends."""
+        if not self._finished(game):
+            return []
+        rows = [
+            {"round": number, "location": {"lat": location.latitude, "lng": location.longitude}}
+            for number, location in enumerate(game.locations, start=1)
+            if number > len(self._guesses(game))
+        ]
+        return MissedRoundSerializer(rows, many=True).data
 
     @extend_schema_field(HintCircleSerializer(many=True))
     def get_hints(self, game) -> list[dict]:

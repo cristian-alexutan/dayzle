@@ -9,13 +9,18 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import HowToPlay from '@/shared/components/HowToPlay.vue'
+import LockedPage from '@/shared/components/LockedPage.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
+import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 
 import {
   errorCode,
   errorDetails,
   useGeoGameQuery,
   useGeoHeartbeat,
+  useGiveUpMutation,
   useGuessMutation,
   useHintMutation,
   useRegionsQuery,
@@ -28,7 +33,7 @@ import { useDistanceFormat } from '../composables/useDistanceFormat'
 import { usePinPlacement } from '../composables/usePinPlacement'
 import type { RegionKey, RoundResult } from '../types'
 
-const DAY = 'today'
+const DAY = useGameDay()
 /** Errors that mean the saved game moved on (another tab, a double click): reload it. */
 const STALE_CODES = new Set(['already_answered', 'already_played', 'region_locked', 'invalid'])
 /** A guess closer than this to the real spot is celebrated with confetti. */
@@ -43,11 +48,13 @@ const region = ref<RegionKey>(undefined)
 const query = useGeoGameQuery(DAY, region)
 const guess = useGuessMutation(DAY, region)
 const hintMutation = useHintMutation(DAY, region)
+const giveUp = useGiveUpMutation(DAY, region)
 
 const game = computed(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
 
 const code = computed(() => errorCode(query.error.value))
+const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => code.value === 'no_puzzle')
 /** The region doesn't exist or is switched off: a setup problem, not a day without a game. */
 const noRegion = computed(() => code.value === 'no_region')
@@ -69,9 +76,10 @@ function continueInLockedRegion() {
   region.value = lockedKey.value ?? undefined
 }
 
-// The clock doesn't run while the rules ("?") are open.
+const giveUpVisible = ref(false)
+// The clock doesn't run while the rules ("?") or the give-up question are open.
 const rulesVisible = ref(false)
-useGeoHeartbeat(DAY, () => inProgress.value && !rulesVisible.value)
+useGeoHeartbeat(DAY, () => inProgress.value && !rulesVisible.value && !giveUpVisible.value)
 
 const { pin, outside, place, clear } = usePinPlacement({
   bounds: () => game.value?.region.bounds,
@@ -180,6 +188,21 @@ function sendGuess() {
   )
 }
 
+function confirmGiveUp() {
+  guessError.value = null
+  hintNotice.value = null
+  giveUp.mutate(undefined, {
+    onSuccess: clear,
+    onError: (error) => {
+      const errorCodeValue = errorCode(error)
+      if (errorCodeValue && STALE_CODES.has(errorCodeValue)) {
+        guessError.value = t('geo.errors.stale')
+        query.refetch()
+      } else guessError.value = t('geo.errors.generic')
+    },
+  })
+}
+
 function nextRound() {
   revealed.value = null
   guessError.value = null
@@ -218,9 +241,16 @@ const titleParts = computed(() => {
         :label="t('geo.hint.label')"
         icon="pi pi-lightbulb"
         :loading="hintMutation.isPending.value"
-        :disabled="guess.isPending.value"
+        :disabled="guess.isPending.value || giveUp.isPending.value"
         data-test="hint"
         @click="takeHint"
+      />
+      <GiveUpButton
+        v-if="game && phase === 'guess'"
+        v-model:visible="giveUpVisible"
+        :loading="giveUp.isPending.value"
+        :disabled="guess.isPending.value || hintMutation.isPending.value"
+        @confirm="confirmGiveUp"
       />
       <HowToPlay v-model:visible="rulesVisible" game="geo" />
     </template>
@@ -240,6 +270,7 @@ const titleParts = computed(() => {
         @click="continueInLockedRegion"
       />
     </div>
+    <LockedPage v-else-if="lockedVariant" :variant="lockedVariant" />
     <ErrorState
       v-else-if="query.isError.value"
       :message="t(noRegion ? 'geo.errors.noRegion' : 'geo.errors.generic')"
@@ -319,7 +350,7 @@ const titleParts = computed(() => {
               <AppButton
                 :label="t('geo.guess')"
                 icon="pi pi-map-marker"
-                :disabled="!pin || guess.isPending.value"
+                :disabled="!pin || guess.isPending.value || giveUp.isPending.value"
                 :loading="guess.isPending.value"
                 data-test="guess"
                 @click="sendGuess"

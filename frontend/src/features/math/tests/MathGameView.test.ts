@@ -24,6 +24,7 @@ function errorResponse(status: number, code: string) {
 const game: MathGame = {
   date: '2026-11-07',
   status: 'in_progress',
+  given_up: false,
   target: 253,
   numbers: [1, 2, 2, 25, 50, 100],
   max_steps: 5,
@@ -38,6 +39,7 @@ const game: MathGame = {
   min_operations: null,
   difficulty: null,
   hints: 0,
+  hint_steps: [],
   hint_penalty: 100,
 }
 
@@ -663,6 +665,51 @@ describe('MathGameView', () => {
     finished.unmount()
   })
 
+  it('gives up after the confirmation and shows the example solution', async () => {
+    const wrapper = await mountView(jsonResponse(200, game))
+    const solution = [
+      { left: 100, op: '*', right: 2, result: 200 },
+      { left: 50, op: '+', right: 2, result: 52 },
+    ]
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        ...game,
+        status: 'completed',
+        given_up: true,
+        solved: false,
+        score: 0,
+        duration_ms: 30_000,
+        solution,
+        min_operations: 2,
+      }),
+    )
+
+    await tap(wrapper, wrapper.find('[data-test="give-up"]'))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    document.body.querySelector<HTMLElement>('[data-test="give-up-confirm"]')!.click()
+    await settle()
+
+    const [url, init] = fetchMock.mock.calls[1]!
+    expect(url).toBe('/api/v1/games/math/today/give-up/')
+    expect(init.method).toBe('POST')
+    expect(wrapper.find('[data-test="give-up"]').exists()).toBe(false)
+    expect(dialogText()).toContain('Ai renunțat')
+    expect(document.querySelector('[data-test="solution"]')!.textContent).toContain('100')
+    wrapper.unmount()
+  })
+
+  it('stops the clock while the give-up question is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const wrapper = await mountView(jsonResponse(200, game))
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await tap(wrapper, wrapper.find('[data-test="give-up"]'))
+    vi.advanceTimersByTime(30_000)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
   it('offers a retry after another error, and loads the game on retry', async () => {
     const wrapper = await mountView(errorResponse(500, 'server_error'))
     expect(wrapper.text()).toContain('Ceva nu a mers')
@@ -676,61 +723,58 @@ describe('MathGameView', () => {
     wrapper.unmount()
   })
 
-  it('lights up the two numbers a hint gives, without the operator', async () => {
+  const first = { left: 100, op: '*' as const, right: 2, result: 200 }
+  const second = { left: 50, op: '+' as const, right: 3, result: 53 }
+
+  it('reveals the next step of the solution and lists it under the board', async () => {
     const wrapper = await mountView(jsonResponse(200, game))
-    const hinted = { ...game, hints: 1 }
-    fetchMock.mockResolvedValueOnce(
-      jsonResponse(200, { pair: [100, 2], restart: null, game: hinted }),
-    )
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { ...game, hints: 1, hint_steps: [first] }))
 
     await tap(wrapper, wrapper.find('[data-test="hint"]'))
 
     const [url, init] = fetchMock.mock.calls[1]!
     expect(url).toBe('/api/v1/games/math/today/hint/')
-    expect(JSON.parse(init.body)).toEqual({ steps: [] })
-    const lit = wrapper
-      .findAll('[data-test="tile"]')
-      .filter((item) => item.classes().includes('number-tile--hinted'))
-      .map((item) => item.text().trim())
-    expect(lit).toEqual(['2', '100'])
-    expect(wrapper.find('[data-test="hint-restart"]').exists()).toBe(false)
+    expect(init.body).toBeUndefined()
+    const list = wrapper.find('[data-test="hint-steps"]')
+    expect(list.text()).toContain('Pașii soluției')
+    expect(list.findAll('[data-test="step-text"]').map((step) => step.text())).toEqual([
+      '100 × 2 = 200',
+    ])
     wrapper.unmount()
   })
 
-  it('lights up two different tiles when the hint gives the same number twice', async () => {
-    const wrapper = await mountView(jsonResponse(200, game))
-    fetchMock.mockResolvedValueOnce(jsonResponse(200, { pair: [2, 2], restart: null, game }))
-
-    await tap(wrapper, wrapper.find('[data-test="hint"]'))
-
-    expect(wrapper.findAll('.number-tile--hinted')).toHaveLength(2)
-    wrapper.unmount()
-  })
-
-  it('suggests a first step, operator included, when the board is a dead end', async () => {
-    const wrapper = await mountView(jsonResponse(200, game))
-    const restart = { left: 100, op: '*', right: 2 }
-    fetchMock.mockResolvedValueOnce(jsonResponse(200, { pair: null, restart, game }))
-
-    await tap(wrapper, wrapper.find('[data-test="hint"]'))
-
-    expect(wrapper.find('[data-test="hint-restart"]').text()).toBe('Încearcă să începi cu: 100 × 2')
-    expect(wrapper.findAll('.number-tile--hinted')).toHaveLength(0)
-    wrapper.unmount()
-  })
-
-  it('forgets the hint after the next step', async () => {
-    const wrapper = await mountView(jsonResponse(200, game))
-    fetchMock.mockResolvedValueOnce(jsonResponse(200, { pair: [100, 2], restart: null, game }))
-    await tap(wrapper, wrapper.find('[data-test="hint"]'))
-    const played = { ...game, steps: [{ left: 50, op: '+', right: 25, result: 75 }] }
+  it('keeps the revealed steps after a reload and after a step', async () => {
+    const wrapper = await mountView(
+      jsonResponse(200, { ...game, hints: 2, hint_steps: [first, second] }),
+    )
+    expect(wrapper.findAll('[data-test="hint-steps"] [data-test="step"]')).toHaveLength(2)
+    const played = {
+      ...game,
+      hints: 2,
+      hint_steps: [first, second],
+      steps: [{ left: 50, op: '+', right: 25, result: 75 }],
+    }
     fetchMock.mockResolvedValueOnce(jsonResponse(200, played))
 
     await tap(wrapper, tile(wrapper, '50'))
     await tap(wrapper, wrapper.find('[data-test="operator-add"]'))
     await tap(wrapper, tile(wrapper, '25'))
 
-    expect(wrapper.findAll('.number-tile--hinted')).toHaveLength(0)
+    expect(wrapper.findAll('[data-test="hint-steps"] [data-test="step"]')).toHaveLength(2)
+    wrapper.unmount()
+  })
+
+  it('says so when the whole solution is already shown', async () => {
+    const wrapper = await mountView(jsonResponse(200, game))
+    fetchMock.mockResolvedValueOnce(errorResponse(409, 'nothing_to_hint'))
+    fetchMock.mockResolvedValue(jsonResponse(200, game))
+
+    await tap(wrapper, wrapper.find('[data-test="hint"]'))
+
+    expect(wrapper.find('[data-test="hint-notice"]').text()).toBe(
+      'Ai toată soluția. Poți s-o faci!',
+    )
+    expect(wrapper.find('[data-test="refusal"]').exists()).toBe(false)
     wrapper.unmount()
   })
 })

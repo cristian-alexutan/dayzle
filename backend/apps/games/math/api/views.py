@@ -11,7 +11,6 @@ from apps.common.players import get_guest_id
 
 from .. import services
 from .serializers import (
-    HintResultSerializer,
     MathGameSerializer,
     StepsInputSerializer,
     SubmitInputSerializer,
@@ -50,21 +49,18 @@ def submit(request: Request, day: date) -> Response:
     return Response(MathGameSerializer(math_game).data)
 
 
-@extend_schema(request=StepsInputSerializer, responses=HintResultSerializer)
+@extend_schema(request=None, responses=MathGameSerializer)
+@api_view(["POST"])
+def give_up(request: Request, day: date) -> Response:
+    """End the game as failed with score 0; the board comes back with the example solution."""
+    math_game = services.give_up(get_guest_id(request), day)
+    return Response(MathGameSerializer(math_game).data)
+
+
+@extend_schema(request=None, responses=MathGameSerializer)
 @api_view(["POST"])
 def hint(request: Request, day: date) -> Response:
-    """Help on from the board these steps make: the two numbers to combine next, or the first
-    step of a solution when the board can no longer reach the target. Each hint costs points."""
-    data = StepsInputSerializer(data=request.data)
-    data.is_valid(raise_exception=True)
-    math_game, given = services.hint(get_guest_id(request), day, data.to_steps())
-    body = {
-        "pair": list(given.pair) if given.pair else None,
-        "restart": (
-            {"left": given.restart.left, "op": given.restart.op.value, "right": given.restart.right}
-            if given.restart
-            else None
-        ),
-        "game": math_game,
-    }
-    return Response(HintResultSerializer(body).data)
+    """Reveal the next step of the solution (``hint_steps``), whatever the board looks like. Each
+    costs ``hint_penalty`` points; 409 ``nothing_to_hint`` once every step is shown."""
+    math_game = services.hint(get_guest_id(request), day)
+    return Response(MathGameSerializer(math_game).data)

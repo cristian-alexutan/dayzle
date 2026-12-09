@@ -2,10 +2,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { MaybeRefOrGetter } from 'vue'
 
+import { useEarnedBadgesQuery } from '@/api/earnedBadges'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import type { GameDay } from '../types'
-import { fetchGame, sendGuess, sendHeartbeat, sendHint } from './endpoints'
+import { fetchGame, sendGiveUp, sendGuess, sendHeartbeat, sendHint } from './endpoints'
 
 const gameKey = (day: GameDay) => ['word', 'game', day]
 
@@ -33,6 +34,20 @@ export function useHintMutation(day: GameDay) {
   })
 }
 
+/** Give up. The response is the finished game, so it replaces the cached one. */
+export function useGiveUpMutation(day: GameDay) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => sendGiveUp(day),
+    onSuccess: (game) => queryClient.setQueryData(gameKey(day), game),
+  })
+}
+
 export function useWordHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolean>) {
   useHeartbeat(() => sendHeartbeat(day), active)
+}
+
+/** The badges this finished game earned, for the end-of-game screen. */
+export function useEarnedBadges(day: GameDay) {
+  return useEarnedBadgesQuery('word', day, true)
 }

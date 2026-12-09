@@ -16,11 +16,13 @@ class CellInputSerializer(serializers.Serializer):
 
 class LogicGameSerializer(serializers.Serializer):
     """The player's board. ``solved``, ``score`` and ``duration_ms`` stay null until the game
-    ends. ``elapsed_ms`` is only for display. The solution is never sent, except the cells the
-    player paid for: ``hints``, each costing ``hint_penalty`` points."""
+    ends. ``elapsed_ms`` is only for display. The solution is sent only once the game is
+    finished (``solution``, the sun of every row); before that, only the cells the player paid
+    for: ``hints``, each costing ``hint_penalty`` points. ``given_up``: the player gave up."""
 
     date = serializers.DateField(source="puzzle.daily_puzzle.date")
     status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
+    given_up = serializers.BooleanField(source="result.given_up")
     size = serializers.IntegerField(source="puzzle.size")
     regions = serializers.ListField(
         child=serializers.ListField(child=serializers.IntegerField()), source="puzzle.regions"
@@ -34,9 +36,16 @@ class LogicGameSerializer(serializers.Serializer):
     score = serializers.SerializerMethodField()
     duration_ms = serializers.SerializerMethodField()
     elapsed_ms = serializers.SerializerMethodField()
+    solution = serializers.SerializerMethodField()
 
     def _finished(self, game) -> bool:
         return game.result.status == GameResult.Status.COMPLETED
+
+    # Secret until the game is finished: it would place every sun.
+    def get_solution(self, game) -> list[list[int]] | None:
+        if not self._finished(game):
+            return None
+        return [[row, col] for row, col in enumerate(game.puzzle.solution)]
 
     def get_suns(self, game) -> list[list[int]]:
         return game.result.details.get("suns", [])

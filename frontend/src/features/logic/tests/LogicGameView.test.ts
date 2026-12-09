@@ -244,6 +244,54 @@ describe('LogicGameView', () => {
     wrapper.unmount()
   })
 
+  it('gives up after the confirmation and shows the solution on the board', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame({ marks: [[0, 0]] })))
+    const gaveUp = makeGame({
+      status: 'completed',
+      given_up: true,
+      marks: [[0, 0]],
+      solved: false,
+      score: 0,
+      solution: [
+        [0, 0],
+        [1, 1],
+      ],
+    })
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, gaveUp))
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    expect(requestsTo('/give-up/')).toHaveLength(0)
+    document.body.querySelector<HTMLElement>('[data-test="give-up-confirm"]')!.click()
+    await flushPromises()
+
+    expect(requestsTo('/games/logic/today/give-up/')).toHaveLength(1)
+    const cells = wrapper.findAll('[data-test="cell"]')
+    expect(cells.map((cell) => cell.find('.pi-sun').exists())).toEqual([true, false, false, true])
+    expect(wrapper.find('[data-test="give-up"]').exists()).toBe(false)
+    vi.advanceTimersByTime(600)
+    await flushPromises()
+    const dialog = document.body.querySelector('[role="dialog"]')!.textContent
+    expect(dialog).toContain('Ai renunțat')
+    expect(dialog).toContain('0/1000')
+    expect(dialog).not.toContain('Timp')
+    wrapper.unmount()
+  })
+
+  it('stops the clock while the give-up question is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    vi.advanceTimersByTime(30_000)
+
+    expect(requestsTo('/heartbeat/')).toHaveLength(0)
+    wrapper.unmount()
+  })
+
   it('has no hint button once the game is finished, and the result shows the hints', async () => {
     const wrapper = await mountView(
       jsonResponse(

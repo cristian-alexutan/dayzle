@@ -20,6 +20,11 @@ export function sendHint(day: GameDay) {
   return http.post<LogicGame>(`/games/logic/${day}/hint/`)
 }
 
+/** End the game unsolved; the response is the finished game, with the solution. */
+export function sendGiveUp(day: GameDay) {
+  return http.post<LogicGame>(`/games/logic/${day}/give-up/`)
+}
+
 export function sendHeartbeat(day: GameDay) {
   return http.post<void>(`/results/logic/${day}/heartbeat/`)
 }

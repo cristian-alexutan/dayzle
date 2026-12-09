@@ -23,6 +23,7 @@ function makeGame(overrides: Partial<WordGame> = {}): WordGame {
   return {
     date: '2026-11-04',
     status: 'in_progress',
+    given_up: false,
     word_length: 5,
     max_attempts: 6,
     guesses: [],
@@ -159,7 +160,8 @@ describe('WordGameView', () => {
     pressEnter()
     await flushPromises()
 
-    expect(fetchMock).toHaveBeenCalledTimes(3)
+    // The game, the guess, the reload, and the badges the finished game earned.
+    expect(fetchMock).toHaveBeenCalledTimes(4)
     expect(wrapper.find('[data-test="rejection"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="enter"]').exists()).toBe(false)
     wrapper.unmount()
@@ -172,6 +174,21 @@ describe('WordGameView', () => {
     // Only the rules button stays; there is nothing to retry or hint.
     const buttons = wrapper.findAll('button')
     expect(buttons.map((button) => button.attributes('data-test'))).toEqual(['how-to-play'])
+    wrapper.unmount()
+  })
+
+  it('shows the locked message when a past puzzle needs a subscription', async () => {
+    const wrapper = await mountView(errorResponse(403, 'insufficient_tier'))
+
+    expect(wrapper.find('[data-test="locked-subscribe"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="load-error"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('asks a guest to sign in when a past puzzle is opened', async () => {
+    const wrapper = await mountView(errorResponse(401, 'authentication_required'))
+
+    expect(wrapper.find('[data-test="locked-signIn"]').exists()).toBe(true)
     wrapper.unmount()
   })
 
@@ -281,6 +298,59 @@ describe('WordGameView', () => {
 
     expect(document.body.querySelector('[data-test="how-to-play-rules"]')).toBeNull()
     expect(document.body.querySelector('[data-test="answer"]')).not.toBeNull()
+    wrapper.unmount()
+  })
+
+  it('gives up after the confirmation and shows the word in the result', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame({ guesses: [tunel] })))
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        200,
+        makeGame({
+          status: 'completed',
+          given_up: true,
+          guesses: [tunel],
+          answer: 'carte',
+          solved: false,
+          score: 0,
+          duration_ms: 40_000,
+        }),
+      ),
+    )
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    document.body.querySelector<HTMLElement>('[data-test="give-up-confirm"]')!.click()
+    await flushPromises()
+    vi.advanceTimersByTime(0)
+    await flushPromises()
+
+    const [url, init] = fetchMock.mock.calls[1]!
+    expect(url).toBe('/api/v1/games/word/today/give-up/')
+    expect(init.method).toBe('POST')
+    expect(wrapper.find('[data-test="give-up"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="enter"]').exists()).toBe(false)
+    const dialog = document.body.querySelector('[role="dialog"]')!.textContent
+    expect(dialog).toContain('Ai renunțat')
+    expect(dialog).toContain('carte')
+    wrapper.unmount()
+  })
+
+  it('ignores typing and stops the clock while the give-up question is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    typeWord('tunel')
+    vi.advanceTimersByTime(30_000)
+    await flushPromises()
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(wrapper.findAll('[data-test="tile"]')[0]!.text()).toBe('')
     wrapper.unmount()
   })
 

@@ -7,7 +7,7 @@ from apps.common.time import today_in_romania
 from apps.games.word import services
 from apps.games.word.exceptions import InvalidGuessError, NotAWordError, NothingToHintError
 from apps.games.word.models import Word, WordPuzzle
-from apps.puzzles.exceptions import ArchiveUnavailableError, NoPuzzleError
+from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import Game
 from apps.puzzles.tests.factories import DailyPuzzleFactory
 from apps.results.exceptions import AlreadyPlayedError
@@ -100,8 +100,8 @@ def test_a_day_without_a_word_has_no_puzzle():
         services.open_game(uuid.uuid4(), today_in_romania())
 
 
-def test_only_todays_word_is_playable(today):
-    with pytest.raises(ArchiveUnavailableError):
+def test_a_past_day_without_a_word_has_no_puzzle(today):
+    with pytest.raises(NoPuzzleError):
         services.open_game(uuid.uuid4(), today - timedelta(days=1))
 
 
@@ -183,3 +183,29 @@ def test_no_hint_after_the_game_is_finished(today):
 
     with pytest.raises(AlreadyPlayedError):
         services.hint(guest_id, today)
+
+
+def test_giving_up_fails_the_game_with_score_zero(today):
+    guest_id = uuid.uuid4()
+    services.guess(guest_id, today, "tunel")
+
+    game = services.give_up(guest_id, today)
+
+    assert game.result.status == GameResult.Status.COMPLETED
+    assert game.result.given_up is True
+    assert game.result.solved is False
+    assert game.result.score == 0
+    assert game.result.duration_ms is not None
+    assert len(game.result.details["guesses"]) == 1
+
+
+def test_a_given_up_game_cannot_be_played_again(today):
+    guest_id = uuid.uuid4()
+    services.give_up(guest_id, today)
+
+    with pytest.raises(AlreadyPlayedError):
+        services.guess(guest_id, today, "carte")
+    with pytest.raises(AlreadyPlayedError):
+        services.hint(guest_id, today)
+    with pytest.raises(AlreadyPlayedError):
+        services.give_up(guest_id, today)
