@@ -122,11 +122,24 @@ describe('HomeView', () => {
         expect(link.exists()).toBe(true)
         expect(link.attributes('href')).toBe(`/games/${key}/practice`)
         expect(link.find('i').classes()).toContain(locked ? 'pi-lock' : 'pi-refresh')
+        expect(link.attributes('aria-label')).toBe(
+          locked ? 'Antrenament (doar pentru abonați)' : undefined,
+        )
       }
     },
   )
 
-  it('opens the practice page, which asks to subscribe, for a user without access', async () => {
+  it('shows no lock while the session is still loading', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})))
+    const { wrapper, router } = mountHome()
+    await router.isReady()
+    await flushPromises()
+
+    const link = wrapper.find('[data-test="game-practice-word"]')
+    expect(link.find('i').classes()).toContain('pi-refresh')
+  })
+
+  it('links a user without access to the practice page, which explains how to get it', async () => {
     stubSession('user')
     const { wrapper, router } = mountHome()
     await router.isReady()

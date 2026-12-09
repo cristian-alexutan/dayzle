@@ -48,10 +48,15 @@ const GAMES: readonly GameItem[] = [
 
 const { t } = useI18n()
 const session = useSessionQuery()
-/** Subscribers and admins can practice. */
-const canPractice = computed(() => {
-  const tier = session.data.value?.user?.tier
-  return tier === 'subscriber' || tier === 'admin'
+/**
+ * Practice is for subscribers and admins; everyone else sees its link with a lock. Until the
+ * session has loaded nobody is shown as locked, so subscribers don't see the lock flash.
+ */
+const practiceLocked = computed(() => {
+  const loaded = session.data.value
+  if (!loaded) return false
+  const tier = loaded.user?.tier
+  return tier !== 'subscriber' && tier !== 'admin'
 })
 </script>
 
@@ -106,8 +111,10 @@ const canPractice = computed(() => {
                 :to="game.practicePath"
                 class="game-card__practice-link"
                 :data-test="`game-practice-${game.key}`"
+                :aria-label="practiceLocked ? t('home.practiceLocked') : undefined"
+                :title="practiceLocked ? t('home.practiceLocked') : undefined"
               >
-                <i :class="canPractice ? 'pi pi-refresh' : 'pi pi-lock'" aria-hidden="true" />
+                <i :class="practiceLocked ? 'pi pi-lock' : 'pi pi-refresh'" aria-hidden="true" />
                 <span>{{ t('home.practice') }}</span>
               </RouterLink>
               <RouterLink

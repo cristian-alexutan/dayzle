@@ -217,7 +217,8 @@
     "play": "Play",
     "practice": "Practice",
     "subtitle": "Five fresh daily puzzles every day. Pick a game and start playing!",
-    "title": "Today's games"
+    "title": "Today's games",
+    "practiceLocked": "Practice (subscribers only)"
   },
   "leaderboards": {
     "title": "Leaderboards",
