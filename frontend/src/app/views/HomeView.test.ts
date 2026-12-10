@@ -72,25 +72,28 @@ describe('HomeView', () => {
     expect(router.currentRoute.value.path).toBe('/games/word')
   })
 
-  it.each([
-    ['subscriber', true],
-    ['admin', true],
-    ['user', false],
-  ])('shows the practice links only to subscribers and admins (tier: %s)', async (tier, shown) => {
-    const session = {
-      is_authenticated: true,
-      guest_id: '11111111-1111-1111-1111-111111111111',
-      user: {
-        id: 1,
-        username: 'ana',
-        email: '',
-        first_name: '',
-        last_name: '',
-        display_name: 'ana',
-        is_subscriber: tier === 'subscriber',
-        tier,
-      },
-    }
+  function stubSession(tier: 'subscriber' | 'admin' | 'user' | 'guest') {
+    const session =
+      tier === 'guest'
+        ? {
+            is_authenticated: false,
+            guest_id: '11111111-1111-1111-1111-111111111111',
+            user: null,
+          }
+        : {
+            is_authenticated: true,
+            guest_id: '11111111-1111-1111-1111-111111111111',
+            user: {
+              id: 1,
+              username: 'ana',
+              email: '',
+              first_name: '',
+              last_name: '',
+              display_name: 'ana',
+              is_subscriber: tier === 'subscriber',
+              tier,
+            },
+          }
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -99,16 +102,52 @@ describe('HomeView', () => {
         }),
       ),
     )
+  }
+
+  it.each([
+    ['subscriber', false],
+    ['admin', false],
+    ['user', true],
+    ['guest', true],
+  ] as const)(
+    'shows the practice links to everyone, locked without access (tier: %s)',
+    async (tier, locked) => {
+      stubSession(tier)
+      const { wrapper, router } = mountHome()
+      await router.isReady()
+      await flushPromises()
+
+      for (const key of ['word', 'logic', 'math', 'trivia', 'geo']) {
+        const link = wrapper.find(`[data-test="game-practice-${key}"]`)
+        expect(link.exists()).toBe(true)
+        expect(link.attributes('href')).toBe(`/games/${key}/practice`)
+        expect(link.find('i').classes()).toContain(locked ? 'pi-lock' : 'pi-refresh')
+        expect(link.attributes('aria-label')).toBe(
+          locked ? 'Antrenament (doar pentru abonați)' : undefined,
+        )
+      }
+    },
+  )
+
+  it('shows no lock while the session is still loading', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})))
     const { wrapper, router } = mountHome()
     await router.isReady()
     await flushPromises()
 
     const link = wrapper.find('[data-test="game-practice-word"]')
-    expect(link.exists()).toBe(shown)
-    if (shown) expect(link.attributes('href')).toBe('/games/word/practice')
-    expect(wrapper.find('[data-test="game-practice-math"]').exists()).toBe(shown)
-    expect(wrapper.find('[data-test="game-practice-trivia"]').exists()).toBe(shown)
-    expect(wrapper.find('[data-test="game-practice-geo"]').exists()).toBe(shown)
-    expect(wrapper.find('[data-test="game-practice-logic"]').exists()).toBe(shown)
+    expect(link.find('i').classes()).toContain('pi-refresh')
+  })
+
+  it('links a user without access to the practice page, which explains how to get it', async () => {
+    stubSession('user')
+    const { wrapper, router } = mountHome()
+    await router.isReady()
+    await flushPromises()
+
+    await wrapper.find('[data-test="game-practice-word"]').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe('/games/word/practice')
   })
 })

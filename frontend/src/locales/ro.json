@@ -217,7 +217,8 @@
     "play": "Joacă",
     "practice": "Antrenament",
     "subtitle": "Cinci provocări zilnice noi în fiecare zi. Alege un joc și începe!",
-    "title": "Jocurile zilei"
+    "title": "Jocurile zilei",
+    "practiceLocked": "Antrenament (doar pentru abonați)"
   },
   "leaderboards": {
     "title": "Clasamente",
