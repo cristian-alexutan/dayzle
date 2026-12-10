@@ -34,6 +34,8 @@ const signedInSession: SessionState = {
     first_name: 'Andrei',
     last_name: 'Maxim',
     display_name: 'Andrei Maxim',
+    is_subscriber: false,
+    tier: 'user',
   },
 }
 
@@ -47,16 +49,30 @@ afterEach(() => {
 })
 
 describe('app router and layout', () => {
-  it('defines routes for home, login, and all five games', () => {
+  it('defines routes for home, profile, login, archive, all five games and their leaderboards', () => {
     const paths = appRoutes.map((route) => route.path)
     expect(paths).toEqual([
       '/',
+      '/profile',
       '/login',
+      '/archive',
       '/games/word',
+      '/games/word/archive/:day(\\d{4}-\\d{2}-\\d{2})',
+      '/games/word/practice',
       '/games/math',
+      '/games/math/archive/:day(\\d{4}-\\d{2}-\\d{2})',
+      '/games/math/practice',
       '/games/logic',
+      '/games/logic/archive/:day(\\d{4}-\\d{2}-\\d{2})',
+      '/games/logic/practice',
       '/games/trivia',
+      '/games/trivia/archive/:day(\\d{4}-\\d{2}-\\d{2})',
+      '/games/trivia/practice',
       '/games/geo',
+      '/games/geo/archive/:day(\\d{4}-\\d{2}-\\d{2})',
+      '/games/geo/practice',
+      '/leaderboards',
+      '/leaderboards/:game(word|logic|math|trivia|geo)',
     ])
   })
 
@@ -84,6 +100,24 @@ describe('app router and layout', () => {
     await router.push('/games/trivia')
     await flushPromises()
     expect(wrapper.find('[data-test="trivia-game"]').exists()).toBe(true)
+    fetchSpy.mockRestore()
+  })
+
+  it('opens a fresh game page when moving between the daily game and its practice', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => {}))
+    const router = createAppRouter(createMemoryHistory(), () => guestSession)
+    await router.push('/games/word')
+    await router.isReady()
+    mountWithPlugins(App, { global: { plugins: [router] } })
+    await flushPromises()
+
+    await router.push('/games/word/practice')
+    await flushPromises()
+
+    expect(fetchSpy.mock.calls.map(([url]) => url)).toEqual([
+      '/api/v1/games/word/today/',
+      '/api/v1/games/word/practice/',
+    ])
     fetchSpy.mockRestore()
   })
 

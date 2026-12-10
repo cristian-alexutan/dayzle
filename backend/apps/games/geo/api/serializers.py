@@ -28,11 +28,13 @@ class BoundsSerializer(serializers.Serializer):
 
 
 class RegionSerializer(serializers.Serializer):
-    """A region the player can choose. Its bounds limit the guess map; they aren't secret."""
+    """A region the player can choose. Its bounds limit the guess map; they aren't secret.
+    ``has_daily_game``: false for a region that's only for practice."""
 
     key = serializers.CharField()
     name = serializers.CharField()
     bounds = BoundsSerializer()
+    has_daily_game = serializers.BooleanField()
 
 
 class PointSerializer(serializers.Serializer):
@@ -47,27 +49,58 @@ class RoundResultSerializer(serializers.Serializer):
     guess = PointSerializer()
     location = PointSerializer()
     distance_m = serializers.IntegerField()
+    # Points after the hint's cost, if the round had one.
     score = serializers.IntegerField()
+    hinted = serializers.BooleanField(default=False)
 
 
-class GeoGameSerializer(serializers.Serializer):
-    """The player's game. Only the current round's panorama is sent, never its coordinates.
+class MissedRoundSerializer(serializers.Serializer):
+    """A round the player didn't guess because they gave up, with its real location."""
 
-    A location's coordinates appear only in ``results``, after its round is guessed. ``solved``
-    and ``duration_ms`` stay null until the fifth guess.
+    round = serializers.IntegerField()
+    location = PointSerializer()
+
+
+class HintCircleSerializer(serializers.Serializer):
+    """A hint: a circle that holds the round's spot, which is never at its center."""
+
+    round = serializers.IntegerField()
+    center = PointSerializer()
+    radius_m = serializers.IntegerField()
+
+
+class PracticeInputSerializer(serializers.Serializer):
+    region = serializers.SlugField(
+        required=False,
+        help_text="The region's key. Defaults to the region of the last practice, or the "
+        "default region.",
+    )
+
+
+class _GeoBoardSerializer(serializers.Serializer):
+    """A game, daily or practice. Only the current round's panorama is sent, never its
+    coordinates.
+
+    A location's coordinates appear only in ``results``, after its round is guessed, or in
+    ``missed_rounds`` once the player gave up (``given_up``). ``solved`` stays null until the
+    game ends.
     """
 
-    date = serializers.DateField(source="puzzle.daily_puzzle.date")
-    region = RegionSerializer(source="puzzle.region")
-    status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
+    region = RegionSerializer()
+    status = serializers.ChoiceField(
+        choices=GameResult.Status.choices, source="result.status", read_only=True
+    )
+    given_up = serializers.BooleanField(source="result.given_up")
     rounds = serializers.SerializerMethodField()
     current_round = serializers.SerializerMethodField()
     panorama_id = serializers.SerializerMethodField()
     results = serializers.SerializerMethodField()
+    missed_rounds = serializers.SerializerMethodField()
     total_score = serializers.SerializerMethodField()
     max_score = serializers.SerializerMethodField()
+    hints = serializers.SerializerMethodField()
+    hint_penalty = serializers.SerializerMethodField()
     solved = serializers.SerializerMethodField()
-    duration_ms = serializers.SerializerMethodField()
 
     def _guesses(self, game) -> list[dict]:
         return game.result.details.get("guesses", [])
@@ -98,9 +131,38 @@ class GeoGameSerializer(serializers.Serializer):
                     "location": {"lat": location.latitude, "lng": location.longitude},
                     "distance_m": given["distance_m"],
                     "score": given["score"],
+                    "hinted": given.get("hinted", False),
                 }
             )
         return RoundResultSerializer(rows, many=True).data
+
+    @extend_schema_field(MissedRoundSerializer(many=True))
+    def get_missed_rounds(self, game) -> list[dict]:
+        """The rounds left unguessed, with their locations; empty until the game ends."""
+        if not self._finished(game):
+            return []
+        rows = [
+            {"round": number, "location": {"lat": location.latitude, "lng": location.longitude}}
+            for number, location in enumerate(game.locations, start=1)
+            if number > len(self._guesses(game))
+        ]
+        return MissedRoundSerializer(rows, many=True).data
+
+    @extend_schema_field(HintCircleSerializer(many=True))
+    def get_hints(self, game) -> list[dict]:
+        """The hint circles taken, one per round at most; the current round's is the last."""
+        circles = [
+            {
+                "round": hint["round"],
+                "center": {"lat": hint["lat"], "lng": hint["lng"]},
+                "radius_m": hint["radius_m"],
+            }
+            for hint in game.result.details.get("hints", [])
+        ]
+        return HintCircleSerializer(circles, many=True).data
+
+    def get_hint_penalty(self, game) -> int:
+        return rules.HINT_PENALTY
 
     def get_total_score(self, game) -> int:
         return rules.total_score(given["score"] for given in self._guesses(game))
@@ -111,5 +173,16 @@ class GeoGameSerializer(serializers.Serializer):
     def get_solved(self, game) -> bool | None:
         return game.result.solved if self._finished(game) else None
 
+
+class GeoGameSerializer(_GeoBoardSerializer):
+    """The player's daily game; ``duration_ms`` stays null until the game ends."""
+
+    date = serializers.DateField(source="puzzle.daily_puzzle.date")
+    duration_ms = serializers.SerializerMethodField()
+
     def get_duration_ms(self, game) -> int | None:
         return game.result.duration_ms if self._finished(game) else None
+
+
+class GeoPracticeSerializer(_GeoBoardSerializer):
+    """The player's practice game, in a region they chose, apart from the daily one."""

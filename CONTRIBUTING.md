@@ -192,7 +192,9 @@ on the shared pieces described in the README (Shared building blocks for games).
    `duration_ms` from it. Never compute a duration in your game.
    Raise a `DomainError` subclass (in your app's `exceptions.py`) for game-specific errors.
 5. **Scoring:** turn the raw result into `score`, where higher is always better (it's what
-   leaderboards will sort on, then `duration_ms`). Document the formula in a docstring.
+   leaderboards sort on, then `duration_ms`, so put everything that should count in it, hints
+   included). Document the formula in a docstring. A score stored in fractions of a point
+   (like Trivia's halves) needs its scale in `SCORE_SCALES` in `apps/leaderboards/rules.py`.
 6. **API** (`api/`): thin views that take `guest_id = get_guest_id(request)`, validate input
    with a serializer, call one service and serialize the output. URLs use `<game_day:day>/`.
    **Serializers never include secret fields while the game is in progress**; reveal them only
@@ -200,6 +202,18 @@ on the shared pieces described in the README (Shared building blocks for games).
 7. **Tests** in `tests/`: services (rules, scoring, play-once) and API (status codes, no secrets
    in responses). Use the `api_client` fixture and the factories in
    `apps/puzzles/tests/factories.py` and `apps/results/tests/factories.py`.
+8. **Practice** (subscribers only, see README "MVP scope"): endpoints under `practice/`
+   (`GET practice/`, `POST practice/new/` and the game's moves) with
+   `@permission_classes([IsSubscriber])` (`apps.common.permissions`: 401 for a guest, 403
+   `insufficient_tier` for a user without a subscription) that keep each round in a
+   `results.PracticeGame` (what the
+   server picked in `content`, never sent; progress in `details`), never in `GameResult`. Pick
+   content that isn't a daily puzzle from today on. Use `results.services`: `open_practice` and
+   `start_practice` (they take a function that makes the content, and lock per player so two
+   requests at once start only one), then `lock_practice_in_progress` inside a transaction
+   before `save_practice_progress`, `complete_practice` or `give_up_practice`. Word (a bank)
+   and Math (a generator) are examples. Practice time is counted like a daily's; a timed game
+   (Logic) beats `POST /api/v1/results/<game>/practice/heartbeat/`.
 
 ### Frontend
 
@@ -218,6 +232,10 @@ on the shared pieces described in the README (Shared building blocks for games).
    call `POST /results/<game>/today/heartbeat/` every 15 s. Stop when the page is hidden or the
    game is finished. The timer on screen only displays time; the backend measures it.
 7. **Tests** in `tests/`, mounting components with `mountWithPlugins` from `@/tests/utils`.
+8. **Practice:** the game view with a `practice` prop on `/games/<game>/practice`, no clock (unless
+   the score depends on time, like Logic's), a "play again" button, and `LockedPage` with the
+   practice message when `lockedVariantFor` (`shared/utils/lockedVariant.ts`) says the request was
+   refused. Add `practicePath` to the game's card in `app/views/HomeView.vue`.
 
 ## Dependencies
 

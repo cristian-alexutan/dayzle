@@ -1,4 +1,3 @@
-import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 
 import { mountWithPlugins } from '@/tests/utils'
@@ -7,9 +6,8 @@ import AnswerOption from '../components/AnswerOption.vue'
 import QuestionCard from '../components/QuestionCard.vue'
 import TriviaProgress from '../components/TriviaProgress.vue'
 import TriviaResult from '../components/TriviaResult.vue'
-import TriviaRules from '../components/TriviaRules.vue'
 import type { ChoiceState } from '../types'
-import { finishedGame, questions } from './fixtures'
+import { answerTo, finishedGame, makeGame, questions } from './fixtures'
 
 describe('AnswerOption', () => {
   it('emits select when clicked', async () => {
@@ -108,6 +106,35 @@ describe('TriviaResult', () => {
     expect(rows[1]!.text()).toContain('Choice 2.1')
   })
 
+  it('shows the questions left unanswered after giving up, with their correct answer', () => {
+    const game = makeGame({
+      status: 'completed',
+      given_up: true,
+      answers: [answerTo(1, true), answerTo(2, false)],
+      score: 1,
+      solved: false,
+      duration_ms: 20_000,
+      solution: questions.map((question) => ({
+        question: question.id,
+        correct_choice: question.id * 10 + 1,
+      })),
+    })
+    const wrapper = mountWithPlugins(TriviaResult, { props: { game } })
+
+    expect(wrapper.find('[data-test="result-title"]').text()).toBe('Ai renunțat')
+    expect(wrapper.text()).toContain('1/5')
+    const rows = wrapper.findAll('[data-test="result-row"]')
+    expect(rows.map((row) => row.attributes('aria-label'))).toEqual([
+      'Răspuns corect',
+      'Răspuns greșit',
+      'Fără răspuns',
+      'Fără răspuns',
+      'Fără răspuns',
+    ])
+    expect(rows[4]!.classes()).toContain('trivia-result__row--unanswered')
+    expect(rows[4]!.text()).toContain('Choice 5.1')
+  })
+
   it('celebrates a perfect quiz', () => {
     const wrapper = mountWithPlugins(TriviaResult, {
       props: { game: finishedGame([true, true, true, true, true]) },
@@ -115,21 +142,19 @@ describe('TriviaResult', () => {
     expect(wrapper.text()).toContain('5/5')
     expect(wrapper.find('[data-test="result-title"]').text()).toContain('Perfect')
   })
-})
 
-describe('TriviaRules', () => {
-  it('shows the rules and closes with its button', async () => {
-    const rules = mountWithPlugins(TriviaRules, {
-      props: { visible: true },
-      attachTo: document.body,
-    })
-    await flushPromises()
+  it('shows half points and marks the questions answered with a hint', () => {
+    const finished = finishedGame([true, true, true, true, true])
+    const game = {
+      ...finished,
+      answers: finished.answers.map((answer, index) => ({ ...answer, hinted: index === 0 })),
+      hints: [{ question: 1, removed: [12, 13] }],
+      score: 4.5,
+    }
+    const wrapper = mountWithPlugins(TriviaResult, { props: { game } })
 
-    const dialog = document.body.querySelector('[data-test="rules"]')
-    expect(dialog?.textContent).toContain('scorul e din 5')
-    ;(document.body.querySelector('[data-test="rules-start"]') as HTMLElement).click()
-    expect(rules.emitted('update:visible')![0]).toEqual([false])
-    rules.unmount()
-    document.body.innerHTML = ''
+    expect(wrapper.text()).toContain('4,5/5')
+    expect(wrapper.findAll('[data-test="result-hinted"]')).toHaveLength(1)
+    expect(wrapper.find('[data-test="result-hints"]').text()).toContain('1 indiciu')
   })
 })

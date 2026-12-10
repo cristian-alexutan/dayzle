@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from apps.common.time import today_in_romania
 from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import DailyPuzzle, Game
 from apps.puzzles.selectors import get_playable_puzzle
@@ -22,3 +23,9 @@ def get_playable_math_puzzle(day: date) -> MathPuzzle:
 def has_players(daily_puzzle: DailyPuzzle) -> bool:
     """Whether anyone has opened this day's game, so its saved steps depend on the numbers."""
     return GameResult.objects.filter(daily_puzzle=daily_puzzle).exists()
+
+
+def upcoming_puzzles() -> set[tuple[int, tuple[int, ...]]]:
+    """``(target, numbers)`` of every daily puzzle from today on."""
+    rows = MathPuzzle.objects.filter(daily_puzzle__date__gte=today_in_romania())
+    return {(target, tuple(numbers)) for target, numbers in rows.values_list("target", "numbers")}

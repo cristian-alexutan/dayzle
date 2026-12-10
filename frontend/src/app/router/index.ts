@@ -13,7 +13,9 @@ import {
   type SessionReader,
   type SessionState,
 } from '@/features/auth'
+import { archiveRoutes } from '@/features/archive'
 import { geoRoutes } from '@/features/geo'
+import { leaderboardRoutes } from '@/features/leaderboards'
 import { logicRoutes } from '@/features/logic'
 import { mathRoutes } from '@/features/math'
 import { triviaRoutes } from '@/features/trivia'
@@ -27,12 +29,19 @@ export const appRoutes: RouteRecordRaw[] = [
     name: 'home',
     component: () => import('../views/HomeView.vue'),
   },
+  {
+    path: '/profile',
+    name: 'profile',
+    component: () => import('../views/ProfileView.vue'),
+  },
   ...authRoutes,
+  ...archiveRoutes,
   ...wordRoutes,
   ...mathRoutes,
   ...logicRoutes,
   ...triviaRoutes,
   ...geoRoutes,
+  ...leaderboardRoutes,
 ]
 
 export function createAppRouter(

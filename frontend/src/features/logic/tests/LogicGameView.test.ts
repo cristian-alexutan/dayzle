@@ -222,4 +222,96 @@ describe('LogicGameView', () => {
     expect(wrapper.find('[data-test="no-puzzle"]').exists()).toBe(true)
     wrapper.unmount()
   })
+
+  it('takes a hint and highlights the cell, without placing a sun', async () => {
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, makeGame({ hints: [[1, 0]] })))
+
+    await wrapper.find('[data-test="hint"]').trigger('click')
+    await flushPromises()
+
+    expect(requestsTo('/games/logic/today/hint/')).toHaveLength(1)
+    const cells = wrapper.findAll('[data-test="cell"]')
+    expect(cells[2]!.classes()).toContain('logic-cell--hinted')
+    expect(cells[2]!.find('[data-test="sun"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('says the player has everything when there is nothing left to hint', async () => {
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValueOnce(errorResponse(409, 'nothing_to_hint'))
+    // After an error the board is loaded again, in case the screen is out of date.
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, makeGame()))
+
+    await wrapper.find('[data-test="hint"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="hint-notice"]').text()).toContain('Poți s-o faci!')
+    expect(wrapper.find('[data-test="error"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('gives up after the confirmation and shows the solution on the board', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame({ marks: [[0, 0]] })))
+    const gaveUp = makeGame({
+      status: 'completed',
+      given_up: true,
+      marks: [[0, 0]],
+      solved: false,
+      score: 0,
+      solution: [
+        [0, 0],
+        [1, 1],
+      ],
+    })
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, gaveUp))
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    expect(requestsTo('/give-up/')).toHaveLength(0)
+    document.body.querySelector<HTMLElement>('[data-test="give-up-confirm"]')!.click()
+    await flushPromises()
+
+    expect(requestsTo('/games/logic/today/give-up/')).toHaveLength(1)
+    const cells = wrapper.findAll('[data-test="cell"]')
+    expect(cells.map((cell) => cell.find('.pi-sun').exists())).toEqual([true, false, false, true])
+    expect(wrapper.find('[data-test="give-up"]').exists()).toBe(false)
+    vi.advanceTimersByTime(600)
+    await flushPromises()
+    const dialog = document.body.querySelector('[role="dialog"]')!.textContent
+    expect(dialog).toContain('Ai renunțat')
+    expect(dialog).toContain('0/1000')
+    expect(dialog).not.toContain('Timp')
+    wrapper.unmount()
+  })
+
+  it('stops the clock while the give-up question is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    vi.advanceTimersByTime(30_000)
+
+    expect(requestsTo('/heartbeat/')).toHaveLength(0)
+    wrapper.unmount()
+  })
+
+  it('has no hint button once the game is finished, and the result shows the hints', async () => {
+    const wrapper = await mountView(
+      jsonResponse(
+        200,
+        makeGame({ status: 'completed', solved: true, score: 650, hints: [[0, 0]] }),
+      ),
+    )
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="hint"]').exists()).toBe(false)
+    expect(document.body.querySelector('[data-test="result-hints"]')?.textContent).toContain(
+      '1 indiciu (−100 puncte)',
+    )
+    wrapper.unmount()
+  })
 })

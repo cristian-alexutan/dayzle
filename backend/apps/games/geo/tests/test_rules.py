@@ -51,6 +51,32 @@ def test_total_and_solved_threshold():
     assert rules.MAX_SCORE == 5000
 
 
+SQUARE = [Point(46.0, 23.0), Point(47.0, 23.0), Point(47.0, 24.0), Point(46.0, 24.0)]
+# A triangle: the half of the square north-west of its diagonal.
+TRIANGLE = [Point(46.0, 23.0), Point(47.0, 23.0), Point(47.0, 24.0)]
+
+
+def test_a_point_inside_an_outline():
+    assert rules.inside_outline(Point(46.5, 23.5), SQUARE)
+    assert rules.inside_outline(Point(46.9, 23.1), TRIANGLE)
+
+
+def test_a_point_outside_an_outline():
+    assert not rules.inside_outline(Point(45.5, 23.5), SQUARE)
+    assert not rules.inside_outline(Point(46.5, 24.5), SQUARE)
+    # Inside the triangle's bounding box, but on the far side of its diagonal.
+    assert not rules.inside_outline(Point(46.1, 23.9), TRIANGLE)
+
+
+def test_the_margin_keeps_points_away_from_the_edge():
+    # 0.02° of latitude is about 2.2 km from the northern edge.
+    near_edge = Point(46.98, 23.5)
+    assert rules.inside_outline(near_edge, SQUARE)
+    assert rules.inside_outline(near_edge, SQUARE, margin_m=2000)
+    assert not rules.inside_outline(near_edge, SQUARE, margin_m=3000)
+    assert rules.inside_outline(Point(46.5, 23.5), SQUARE, margin_m=30_000)
+
+
 def test_bounds_contain_their_edges_and_nothing_outside():
     bounds = Bounds(south=46.0, west=23.0, north=47.0, east=24.0)
 
@@ -75,3 +101,61 @@ def test_spacing():
     assert rules.is_spaced([PIATA_UNIRII, PIATA_MUZEULUI], 250)
     assert not rules.is_spaced([PIATA_UNIRII, PIATA_MUZEULUI], 1000)
     assert rules.is_spaced([PIATA_UNIRII], 1000)
+
+
+def test_a_hint_takes_300_points_off_the_round_down_to_zero():
+    assert rules.hinted_round_score(900, hinted=True) == 600
+    assert rules.hinted_round_score(200, hinted=True) == 0
+    assert rules.hinted_round_score(900, hinted=False) == 900
+
+
+CLUJ_BOUNDS = Bounds(south=46.72, west=23.5, north=46.82, east=23.7)
+RADIUS = rules.hint_radius_m(CLUJ_BOUNDS)
+
+
+def _off_center(center: Point, spot: Point) -> bool:
+    distance = rules.distance_m(center, spot)
+    return 0.25 * RADIUS - 1 <= distance <= 0.75 * RADIUS + 1
+
+
+def test_the_hint_circle_holds_the_spot_but_is_never_centered_on_it():
+    rng = random.Random(7)
+    for _ in range(200):
+        center = rules.hint_circle(PIATA_UNIRII, CLUJ_BOUNDS, RADIUS, rng)
+        assert _off_center(center, PIATA_UNIRII)
+
+
+def test_the_hint_circle_stays_inside_the_region_when_it_can():
+    rng = random.Random(3)
+    # 2.5 km inside the region's south-west corner: only circles leaning north-east fit.
+    near_corner = Point(46.7425, 23.5328)
+    for _ in range(100):
+        center = rules.hint_circle(near_corner, CLUJ_BOUNDS, RADIUS, rng)
+        assert rules.circle_overflow(center, RADIUS, CLUJ_BOUNDS) == 0
+        assert _off_center(center, near_corner)
+
+
+def test_on_the_very_edge_the_hint_circle_leans_inside_as_far_as_it_can():
+    rng = random.Random(5)
+    on_edge = Point(46.72, 23.6)  # on the southern edge: no circle around it fits
+    center = rules.hint_circle(on_edge, CLUJ_BOUNDS, RADIUS, rng)
+
+    assert center.lat > on_edge.lat
+    assert _off_center(center, on_edge)
+    # Close to the best possible: the center 0.75 of the radius inside the edge.
+    assert rules.circle_overflow(center, RADIUS, CLUJ_BOUNDS) < 0.3 * RADIUS
+
+
+def test_circle_overflow_is_zero_inside_and_counts_each_side():
+    middle = Point(46.77, 23.6)
+    assert rules.circle_overflow(middle, 2500, CLUJ_BOUNDS) == 0
+    assert rules.circle_overflow(Point(46.72, 23.6), 2500, CLUJ_BOUNDS) == 2500
+
+
+def test_the_hint_radius_follows_the_region_size():
+    real_cluj = Bounds(south=46.735, west=23.53, north=46.805, east=23.67)  # 7.8 × 10.7 km
+    zalau = Bounds(south=47.16, west=23.03, north=47.205, east=23.09)  # 5 × 4.5 km
+    assert rules.hint_radius_m(real_cluj) == 2500
+    assert rules.hint_radius_m(zalau) == 1450
+    # The same share of the shorter side everywhere.
+    assert rules.hint_radius_m(zalau) / 4540 == pytest.approx(rules.HINT_RADIUS_SHARE, abs=0.01)

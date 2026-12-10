@@ -9,6 +9,7 @@ import type { MathGame } from '../types'
 const exact: MathGame = {
   date: '2026-11-07',
   status: 'completed',
+  given_up: false,
   target: 253,
   numbers: [1, 2, 2, 25, 50, 100],
   max_steps: 5,
@@ -31,6 +32,9 @@ const exact: MathGame = {
   ],
   min_operations: 3,
   difficulty: 'medium',
+  hints: 0,
+  hint_steps: [],
+  hint_penalty: 100,
 }
 
 const close: MathGame = {
@@ -110,6 +114,13 @@ describe('MathResult', () => {
     await flushPromises()
 
     expect(dialog()).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('lists the hints and what they cost', async () => {
+    const wrapper = await mountResult({ ...exact, hints: 2, score: 800 })
+
+    expect(text('[data-test="result-hints"]')).toBe('2 indicii (−200 puncte)')
     wrapper.unmount()
   })
 })

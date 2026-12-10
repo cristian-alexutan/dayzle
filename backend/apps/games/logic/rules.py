@@ -7,6 +7,8 @@ A cell is a ``(row, col)`` pair, counted from 0. ``regions[row][col]`` is the re
 cell (0 to size - 1), and ``solution[row]`` is the column of the sun on that row.
 """
 
+import random
+
 Cell = tuple[int, int]
 Regions = list[list[int]]
 
@@ -55,10 +57,11 @@ def conflicts(cell: Cell, suns: list[Cell], regions: Regions) -> list[Cell]:
 
 
 # The score starts at 1000 and goes down evenly to 0 over 2 minutes per row (12 minutes for a
-# 6 × 6 grid). Each rejected sun costs 50 more points.
+# 6 × 6 grid). Each rejected sun costs 50 more points, and each hint 100.
 MAX_SCORE = 1000
 TIME_LIMIT_PER_ROW_MS = 2 * 60 * 1000
 MISTAKE_PENALTY = 50
+HINT_PENALTY = 100
 
 
 def is_full(suns: list[Cell], size: int) -> bool:
@@ -67,16 +70,24 @@ def is_full(suns: list[Cell], size: int) -> bool:
     return len(suns) == size
 
 
-def score(size: int, duration_ms: int, mistakes: int) -> int:
+def score(size: int, duration_ms: int, mistakes: int, hints: int = 0) -> int:
     """The final score, from 0 to 1000 (higher is better):
-    ``max(0, round(1000 × (1 − duration / limit)) − 50 × mistakes)``, with ``limit`` = 2 minutes
-    per row.
+    ``max(0, round(1000 × (1 − duration / limit)) − 50 × mistakes − 100 × hints)``, with
+    ``limit`` = 2 minutes per row.
 
-    For example, a 6 × 6 grid solved in 3 minutes with 1 mistake scores 750 − 50 = 700.
+    For example, a 6 × 6 grid solved in 3 minutes with 1 mistake and 1 hint scores
+    750 − 50 − 100 = 600.
     """
     limit_ms = size * TIME_LIMIT_PER_ROW_MS
     time_points = round(MAX_SCORE * (1 - duration_ms / limit_ms))
-    return max(0, time_points - MISTAKE_PENALTY * mistakes)
+    return max(0, time_points - MISTAKE_PENALTY * mistakes - HINT_PENALTY * hints)
+
+
+def hint_candidates(solution: list[int], suns: list[Cell], hints: list[Cell]) -> list[Cell]:
+    """The cells a hint may show: the solution's sun of every row that doesn't have it on the
+    board yet and wasn't hinted before. A row with a sun in the wrong cell still counts."""
+    known = set(suns) | set(hints)
+    return [(row, col) for row, col in enumerate(solution) if (row, col) not in known]
 
 
 def count_solutions(regions: Regions, limit: int = 2) -> int:
@@ -167,3 +178,72 @@ def validate_puzzle(size: int, regions: Regions, solution: list[int]) -> list[st
     if count_solutions(regions) != 1:
         problems.append("The grid has more than one solution.")
     return problems
+
+
+# Grid sizes a practice puzzle can be generated in, and the one used when none is chosen.
+PRACTICE_SIZES = (5, 6, 7, 8)
+DEFAULT_PRACTICE_SIZE = DEMO_SIZE
+# Grids drawn before the generator gives up. An 8 × 8 grid needs about 2000 on average.
+GENERATION_TRIES = 15_000
+
+
+class GenerationFailedError(Exception):
+    """No grid with exactly one solution was found within ``GENERATION_TRIES``."""
+
+
+def random_suns(size: int, rng: random.Random) -> list[int]:
+    """A random solution: one sun per row and column, none touching the one on the row above."""
+
+    def place(cols: list[int]) -> list[int] | None:
+        if len(cols) == size:
+            return cols
+        free = [
+            col for col in range(size) if col not in cols and (not cols or abs(cols[-1] - col) > 1)
+        ]
+        rng.shuffle(free)
+        for col in free:
+            found = place([*cols, col])
+            if found:
+                return found
+        return None
+
+    found = place([])
+    if found is None:
+        raise GenerationFailedError()
+    return found
+
+
+def grow_regions(solution: list[int], rng: random.Random) -> Regions:
+    """Regions grown at random around each sun, one per row, each a single connected piece."""
+    size = len(solution)
+    regions = [[-1] * size for _ in range(size)]
+    for row, col in enumerate(solution):
+        regions[row][col] = row
+    empty = size * size - size
+    while empty:
+        row, col = rng.randrange(size), rng.randrange(size)
+        if regions[row][col] != -1:
+            continue
+        neighbors = [
+            regions[r][c]
+            for r, c in ((row - 1, col), (row + 1, col), (row, col - 1), (row, col + 1))
+            if is_in_grid((r, c), size) and regions[r][c] != -1
+        ]
+        if neighbors:
+            regions[row][col] = rng.choice(neighbors)
+            empty -= 1
+    return regions
+
+
+def generate(size: int, rng: random.Random) -> tuple[Regions, list[int]]:
+    """A random puzzle of this size with exactly one solution: its regions and solution.
+
+    Draws a solution, grows a region around each sun and keeps the grid when the solver finds
+    no other solution. ``GenerationFailedError`` after ``GENERATION_TRIES`` grids.
+    """
+    for _ in range(GENERATION_TRIES):
+        solution = random_suns(size, rng)
+        regions = grow_regions(solution, rng)
+        if count_solutions(regions) == 1:
+            return regions, solution
+    raise GenerationFailedError()

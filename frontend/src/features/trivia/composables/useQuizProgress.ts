@@ -1,7 +1,7 @@
 // useQuizProgress: where the player is in the quiz, rebuilt from the server's answers.
 import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue'
 
-import type { Answer, ChoiceState, TriviaGame } from '../types'
+import type { Answer, ChoiceState, TriviaBoardGame } from '../types'
 
 export type QuestionOutcome = 'correct' | 'wrong' | 'pending'
 
@@ -10,7 +10,7 @@ export type QuestionOutcome = 'correct' | 'wrong' | 'pending'
  * the server left it. Right after an answer, that question stays on screen with its feedback
  * (`reviewing`) until the player moves on with `next()`.
  */
-export function useQuizProgress(game: MaybeRefOrGetter<TriviaGame | undefined>) {
+export function useQuizProgress(game: MaybeRefOrGetter<TriviaBoardGame | undefined>) {
   const reviewing = ref<number | null>(null)
 
   const questions = computed(() => toValue(game)?.questions ?? [])
@@ -39,6 +39,13 @@ export function useQuizProgress(game: MaybeRefOrGetter<TriviaGame | undefined>) 
   )
   const isLast = computed(() => currentIndex.value === questions.value.length - 1)
 
+  /** The choices a hint removed from the current question (none without a hint). */
+  const removedChoices = computed(() => {
+    const id = currentQuestion.value?.id
+    return toValue(game)?.hints.find((hint) => hint.question === id)?.removed ?? []
+  })
+  const currentHinted = computed(() => removedChoices.value.length > 0)
+
   const outcomes = computed<QuestionOutcome[]>(() =>
     questions.value.map((question) => {
       const answer = answersByQuestion.value.get(question.id)
@@ -49,6 +56,7 @@ export function useQuizProgress(game: MaybeRefOrGetter<TriviaGame | undefined>) 
 
   /** How a choice of the current question is drawn. */
   function choiceState(choiceId: number): ChoiceState {
+    if (removedChoices.value.includes(choiceId)) return 'removed'
     const answer = currentAnswer.value
     if (!answer) return 'idle'
     if (choiceId === answer.correct_choice) return 'correct'
@@ -70,6 +78,7 @@ export function useQuizProgress(game: MaybeRefOrGetter<TriviaGame | undefined>) 
     currentIndex,
     currentQuestion,
     currentAnswer,
+    currentHinted,
     isLast,
     outcomes,
     finished,

@@ -12,6 +12,7 @@ from apps.games.geo import rules, services, streetview
 from apps.games.geo.exceptions import (
     AlreadyAnsweredError,
     InvalidGuessError,
+    NothingToHintError,
     RegionLockedError,
     StreetViewError,
     TemporaryStreetViewError,
@@ -19,7 +20,7 @@ from apps.games.geo.exceptions import (
 )
 from apps.games.geo.models import GeoPuzzle, Location, Region
 from apps.games.geo.selectors import ordered_locations, pick_locations
-from apps.puzzles.exceptions import ArchiveUnavailableError, NoPuzzleError
+from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import DailyPuzzle, Game
 from apps.puzzles.tests.factories import DailyPuzzleFactory
 from apps.results.exceptions import AlreadyPlayedError
@@ -115,8 +116,8 @@ def test_inactive_locations_are_never_picked(guest):
         services.open_game(guest, CLUJ, today())
 
 
-def test_past_days_are_archive_and_future_days_have_no_puzzle(guest, bank):
-    with pytest.raises(ArchiveUnavailableError):
+def test_past_and_future_days_without_a_game_have_no_puzzle(guest, bank):
+    with pytest.raises(NoPuzzleError):
         services.open_game(guest, CLUJ, today() - timedelta(days=1))
     with pytest.raises(NoPuzzleError):
         services.open_game(guest, CLUJ, today() + timedelta(days=1))
@@ -503,3 +504,111 @@ def test_seed_without_a_key_uses_an_existing_bank(settings, bank):
     services.seed_puzzle(day)
 
     assert GeoPuzzle.objects.filter(daily_puzzle=day).exists()
+
+
+# Hints
+
+
+def test_a_hint_saves_a_circle_around_the_current_spot(guest, bank):
+    game = services.open_game(guest, CLUJ, today())
+
+    game = services.hint(guest, CLUJ, today())
+
+    [circle] = game.result.details["hints"]
+    radius = rules.hint_radius_m(game.puzzle.region.bounds)
+    assert circle["round"] == 1 and circle["radius_m"] == radius
+    center = rules.Point(circle["lat"], circle["lng"])
+    assert rules.distance_m(center, game.locations[0].point) < radius
+
+
+def test_one_hint_per_round(guest, bank):
+    game = services.open_game(guest, CLUJ, today())
+    services.hint(guest, CLUJ, today())
+
+    with pytest.raises(NothingToHintError):
+        services.hint(guest, CLUJ, today())
+
+    game = play_round(guest, services.open_game(guest, CLUJ, today()))
+    game = services.hint(guest, CLUJ, today())
+    assert [circle["round"] for circle in game.result.details["hints"]] == [1, 2]
+
+
+def test_a_hinted_round_scores_300_less_and_other_rounds_are_untouched(guest, bank):
+    game = services.open_game(guest, CLUJ, today())
+    services.hint(guest, CLUJ, today())
+
+    game = play_round(guest, services.open_game(guest, CLUJ, today()))
+    game = play_round(guest, game)
+
+    first, second = game.result.details["guesses"]
+    assert (first["score"], first["hinted"]) == (700, True)
+    assert (second["score"], second["hinted"]) == (1000, False)
+    assert len(game.result.details["hints"]) == 1
+
+
+def test_the_total_counts_the_hint_cost(guest, bank):
+    game = services.open_game(guest, CLUJ, today())
+    services.hint(guest, CLUJ, today())
+    game = services.open_game(guest, CLUJ, today())
+    for _ in range(rules.ROUNDS):
+        game = play_round(guest, game)
+
+    assert game.result.status == GameResult.Status.COMPLETED
+    assert game.result.score == 4700
+
+
+def test_no_hint_after_the_game_is_finished(guest, bank):
+    game = services.open_game(guest, CLUJ, today())
+    for _ in range(rules.ROUNDS):
+        game = play_round(guest, game)
+
+    with pytest.raises(AlreadyPlayedError):
+        services.hint(guest, CLUJ, today())
+
+
+def test_giving_up_keeps_the_guessed_rounds_and_scores_the_rest_zero(guest, bank):
+    game = services.open_game(guest, CLUJ, today())
+    game = play_round(guest, game)
+    play_round(guest, game, offset=0.009)
+
+    game = services.give_up(guest, CLUJ, today())
+
+    result = game.result
+    assert result.status == GameResult.Status.COMPLETED
+    assert result.given_up is True
+    assert result.solved is False
+    assert result.score == 1000 + 513
+    assert result.duration_ms is not None
+    assert len(result.details["guesses"]) == 2
+
+
+def test_a_given_up_game_cant_be_played_again(guest, bank):
+    game = services.open_game(guest, CLUJ, today())
+    services.give_up(guest, CLUJ, today())
+
+    with pytest.raises(AlreadyPlayedError):
+        play_round(guest, game)
+    with pytest.raises(AlreadyPlayedError):
+        services.hint(guest, CLUJ, today())
+    with pytest.raises(AlreadyPlayedError):
+        services.give_up(guest, CLUJ, today())
+
+
+def test_a_past_day_never_makes_a_new_game(guest, bank):
+    yesterday = today() - timedelta(days=1)
+    daily = DailyPuzzleFactory(game=Game.GEO, date=yesterday)
+    existing = GeoPuzzleFactory(daily_puzzle=daily)
+    other = RegionFactory()
+    LocationFactory.create_batch(
+        5,
+        region=other,
+        latitude=factory.Iterator([47.03, 47.045, 47.06, 47.075, 47.09]),
+        longitude=21.93,
+    )
+
+    # The region that played that day opens its existing game.
+    assert services.open_game(guest, CLUJ, yesterday).puzzle == existing
+    # A region without a game that day gets no new one.
+    with pytest.raises(NoPuzzleError):
+        services.open_game(uuid.uuid4(), other.key, yesterday)
+    assert GeoPuzzle.objects.count() == 1

@@ -4,20 +4,25 @@ export const cluj: Region = {
   key: 'cluj-napoca',
   name: 'Cluj-Napoca',
   bounds: { south: 46.72, west: 23.5, north: 46.82, east: 23.7 },
+  has_daily_game: true,
 }
 
 export const newGame: GeoGame = {
   date: '2026-11-08',
   region: cluj,
   status: 'in_progress',
+  given_up: false,
   rounds: 5,
   current_round: 1,
   panorama_id: 'pano-1',
   results: [],
   total_score: 0,
   max_score: 5000,
+  hints: [],
+  hint_penalty: 300,
   solved: null,
   duration_ms: null,
+  missed_rounds: [],
 }
 
 const guessedRound = (round: number) => ({
@@ -26,6 +31,7 @@ const guessedRound = (round: number) => ({
   location: { lat: 46.771, lng: 23.59 },
   distance_m: 780,
   score: 594,
+  hinted: false,
 })
 
 export const afterFirstGuess: GeoGame = {

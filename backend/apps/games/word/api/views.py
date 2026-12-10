@@ -3,14 +3,15 @@
 from datetime import date
 
 from drf_spectacular.utils import extend_schema
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from apps.common.permissions import IsSubscriber
 from apps.common.players import get_guest_id
 
 from .. import services
-from .serializers import GuessInputSerializer, WordGameSerializer
+from .serializers import GuessInputSerializer, WordGameSerializer, WordPracticeSerializer
 
 
 @extend_schema(responses=WordGameSerializer)
@@ -29,3 +30,64 @@ def guess(request: Request, day: date) -> Response:
     data.is_valid(raise_exception=True)
     word_game = services.guess(get_guest_id(request), day, data.validated_data["guess"])
     return Response(WordGameSerializer(word_game).data)
+
+
+@extend_schema(request=None, responses=WordGameSerializer)
+@api_view(["POST"])
+def hint(request: Request, day: date) -> Response:
+    """Reveal a letter of the word not discovered yet (409 ``nothing_to_hint`` if none is left)."""
+    word_game = services.hint(get_guest_id(request), day)
+    return Response(WordGameSerializer(word_game).data)
+
+
+@extend_schema(request=None, responses=WordGameSerializer)
+@api_view(["POST"])
+def give_up(request: Request, day: date) -> Response:
+    """End the game as failed; the board comes back with the word (409 if already finished)."""
+    word_game = services.give_up(get_guest_id(request), day)
+    return Response(WordGameSerializer(word_game).data)
+
+
+def _practice_response(practice) -> Response:
+    return Response(WordPracticeSerializer(practice).data)
+
+
+@extend_schema(responses=WordPracticeSerializer)
+@api_view(["GET"])
+@permission_classes([IsSubscriber])
+def practice(request: Request) -> Response:
+    """The subscriber's current practice board (subscribers and admins only)."""
+    return _practice_response(services.open_practice(get_guest_id(request)))
+
+
+@extend_schema(request=None, responses=WordPracticeSerializer)
+@api_view(["POST"])
+@permission_classes([IsSubscriber])
+def practice_new(request: Request) -> Response:
+    """Start a new practice with another random word, finished or not."""
+    return _practice_response(services.new_practice(get_guest_id(request)))
+
+
+@extend_schema(request=GuessInputSerializer, responses=WordPracticeSerializer)
+@api_view(["POST"])
+@permission_classes([IsSubscriber])
+def practice_guess(request: Request) -> Response:
+    data = GuessInputSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    practice = services.practice_guess(get_guest_id(request), data.validated_data["guess"])
+    return _practice_response(practice)
+
+
+@extend_schema(request=None, responses=WordPracticeSerializer)
+@api_view(["POST"])
+@permission_classes([IsSubscriber])
+def practice_hint(request: Request) -> Response:
+    return _practice_response(services.practice_hint(get_guest_id(request)))
+
+
+@extend_schema(request=None, responses=WordPracticeSerializer)
+@api_view(["POST"])
+@permission_classes([IsSubscriber])
+def practice_give_up(request: Request) -> Response:
+    """End the practice unsolved; the board comes back with the word."""
+    return _practice_response(services.practice_give_up(get_guest_id(request)))

@@ -27,7 +27,12 @@ class Region(TimeStampedModel):
     )
     # A day's locations are at least this far apart from each other.
     min_spacing_m = models.PositiveIntegerField(default=1000)
+    # A country's border as [lat, lng] points, when the bounds alone would take in its
+    # neighbours too. Locations must lie inside it; guesses only inside the bounds.
+    outline = models.JSONField(default=list, blank=True)
     is_active = models.BooleanField(default=True)
+    # Whether the region has daily games; without, it's only for practice.
+    has_daily_game = models.BooleanField(default=True)
     # The region played when the request names none. Exactly one region should have it.
     is_default = models.BooleanField(default=False)
 
@@ -51,6 +56,16 @@ class Region(TimeStampedModel):
     @property
     def bounds(self) -> rules.Bounds:
         return rules.Bounds(south=self.south, west=self.west, north=self.north, east=self.east)
+
+    def can_hold(self, point: rules.Point) -> bool:
+        """Whether a location can be here: inside the bounds and, for a region with an outline,
+        at least ``rules.OUTLINE_MARGIN_M`` inside it."""
+        if not self.bounds.contains(point):
+            return False
+        if not self.outline:
+            return True
+        outline = [rules.Point(lat, lng) for lat, lng in self.outline]
+        return rules.inside_outline(point, outline, rules.OUTLINE_MARGIN_M)
 
 
 class Location(TimeStampedModel):

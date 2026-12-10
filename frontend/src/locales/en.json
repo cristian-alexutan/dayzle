@@ -1,4 +1,23 @@
 {
+  "archive": {
+    "title": "Archive",
+    "subtitle": "Play the puzzles you missed. Each one can be played once.",
+    "signIn": "Sign in to see the archive",
+    "filter": "Filter by game",
+    "all": "All games",
+    "loading": "Loading the archive",
+    "empty": "There are no past puzzles yet.",
+    "play": "Play",
+    "continue": "Continue",
+    "errors": {
+      "generic": "The archive could not be loaded."
+    },
+    "status": {
+      "not_played": "Not played",
+      "in_progress": "In progress",
+      "completed": "Played"
+    }
+  },
   "auth": {
     "backHome": "Back to games",
     "continueAsGuest": "Continue as guest",
@@ -15,9 +34,92 @@
     "title": "Your account",
     "unconfigured": "Set VITE_GOOGLE_CLIENT_ID in frontend/.env to enable the Google Sign-In button. You can continue playing as a guest."
   },
+  "badges": {
+    "title": "Badges",
+    "loading": "Loading your badges",
+    "signIn": "Sign in to see your badges",
+    "errors": {
+      "generic": "Your badges could not be loaded."
+    },
+    "level": "Level {level}",
+    "earned": "Earned",
+    "earnedTitle": "New badge",
+    "signInToEarn": "Sign in to earn badges",
+    "items": {
+      "streak": {
+        "name": "Streak",
+        "rule": "Finish a daily game 7, 30 and 100 days in a row"
+      },
+      "regular": {
+        "name": "Regular",
+        "rule": "Finish 10, 50 and 100 games"
+      },
+      "completionist": {
+        "name": "Completionist",
+        "rule": "Finish all 5 games on the same day"
+      },
+      "first_try": {
+        "name": "First try",
+        "rule": "Solve Cuvântăl with 1 guess"
+      },
+      "perfect_quiz": {
+        "name": "Perfect quiz",
+        "rule": "Score 5 out of 5 in Trivia"
+      },
+      "flawless": {
+        "name": "Flawless",
+        "rule": "Solve Sunspots with 0 mistakes"
+      },
+      "on_target": {
+        "name": "On target",
+        "rule": "Reach the target exactly in Numărăl"
+      },
+      "bullseye": {
+        "name": "Bullseye",
+        "rule": "Score 1000 in a RoGuesser round"
+      }
+    }
+  },
   "common": {
+    "giveUp": {
+      "cancel": "Keep playing",
+      "confirm": "Give up",
+      "label": "Give up",
+      "result": "You gave up",
+      "text": "The game ends here and you see the solution. You can't play it again today.",
+      "title": "Give up?"
+    },
+    "howToPlay": {
+      "close": "Got it",
+      "rulesHeading": "Rules",
+      "scoringHeading": "Score",
+      "title": "How to play"
+    },
+    "locked": {
+      "signIn": {
+        "message": "Sign in to see this",
+        "button": "Sign in"
+      },
+      "subscribe": {
+        "message": "The archive is for subscribers",
+        "button": "Subscribe"
+      }
+    },
     "retry": "Try again",
-    "time": "Time"
+    "time": "Time",
+    "seeLeaderboard": "See the leaderboard",
+    "practice": {
+      "locked": {
+        "signIn": "Sign in to practice",
+        "subscribe": "Unlimited practice is for subscribers"
+      }
+    },
+    "newGame": {
+      "title": "Start a new game?",
+      "text": "The game in progress is lost.",
+      "cancel": "Keep playing",
+      "confirm": "New game"
+    }
   },
   "geo": {
     "backToPanorama": "Back to the image",
@@ -31,6 +133,12 @@
       "stale": "The game changed in the meantime, so it was reloaded."
     },
     "guess": "Confirm the spot",
+    "hint": {
+      "label": "Hint",
+      "nothingLeft": "This round already has its hint: the spot is in the circle.",
+      "inCircle": "The spot is somewhere in the circle. Put your pin there.",
+      "used": "Hint: −{points} points"
+    },
     "loading": "Loading the game",
     "map": {
       "guess": "Map to pick the place on",
@@ -46,9 +154,19 @@
     "panorama": "The round's Street View image",
     "placePin": "Tap the map where you think this place is.",
     "points": "{score} points",
+    "practice": {
+      "chooseRegion": "Choose a region",
+      "lost": "Try again!",
+      "newGame": "New game",
+      "playAgain": "Play again",
+      "region": "Region",
+      "title": "GeoGuesser · Practice",
+      "tooFew": "This region doesn't have enough places yet. Pick another one."
+    },
     "regionLocked": "You already started today's game in {region}. You can finish it there.",
     "result": {
       "lost": "Try again tomorrow!",
+      "missed": "Not guessed",
       "round": "Round {round}",
       "rounds": "The game's rounds",
       "won": "Well done!"
@@ -59,6 +177,7 @@
     "title": "GeoGuesser"
   },
   "header": {
+    "archive": "Archive",
     "home": "Home",
     "language": "Language",
     "login": "Sign in",
@@ -68,13 +187,15 @@
       "auto": "Theme: automatic",
       "dark": "Theme: dark",
       "light": "Theme: light"
-    }
+    },
+    "leaderboards": "Leaderboards"
   },
   "home": {
+    "archive": "Archive",
     "games": {
       "geo": {
-        "description": "Spot 5 locations across Cluj-Napoca from photos and drop your pin as close as possible.",
-        "title": "ClujGuesser"
+        "description": "Spot 5 places across Romania from photos and drop your pin as close as possible.",
+        "title": "RoGuesser"
       },
       "logic": {
         "description": "Place exactly one sun in each row, column and colored region without any two touching.",
@@ -94,26 +215,64 @@
       }
     },
     "play": "Play",
+    "practice": "Practice",
     "subtitle": "Five fresh daily puzzles every day. Pick a game and start playing!",
     "title": "Today's games"
+  },
+  "leaderboards": {
+    "title": "Leaderboards",
+    "gaveUp": "gave up",
+    "games": "Games",
+    "scope": "Leaderboard",
+    "scopes": {
+      "global": "Global",
+      "friends": "Friends"
+    },
+    "today": "Today's game. It resets with tomorrow's puzzle.",
+    "rank": "#",
+    "player": "Player",
+    "result": "Result",
+    "you": "(you)",
+    "points": "{points} point | {points} points",
+    "empty": "Nobody has finished today's game yet.",
+    "guestNote": "Sign in to appear on the leaderboard.",
+    "friendsSignIn": "Sign in to see how you rank against your friends.",
+    "friendsSoon": "The friends leaderboard is coming soon.",
+    "errors": {
+      "generic": "The leaderboard couldn't be loaded."
+    }
   },
   "logic": {
     "board": "Game grid",
     "cell": {
       "empty": "Row {row}, column {col}: empty",
       "mark": "Row {row}, column {col}: X",
-      "sun": "Row {row}, column {col}: sun"
+      "sun": "Row {row}, column {col}: sun",
+      "hinted": "hint: a sun goes here"
     },
     "errors": {
       "generic": "Something went wrong. Please try again."
     },
+    "hint": {
+      "label": "Hint",
+      "nothingLeft": "Every row has its sun or a hint. You can do it!"
+    },
     "loading": "Loading the game",
     "mistakes": "Mistakes",
     "noPuzzle": "There is no puzzle for today. Come back tomorrow!",
+    "practice": {
+      "newGrid": "New grid",
+      "noGrid": "Couldn't make a grid right now. Try again.",
+      "playAgain": "Play again",
+      "size": "Size",
+      "sizeOption": "{size} × {size}",
+      "title": "Sunspots · Practice"
+    },
     "result": {
       "mistakes": "No mistakes | 1 mistake | {count} mistakes",
       "see": "See result",
-      "title": "Congratulations!"
+      "title": "Congratulations!",
+      "hints": "No hints | 1 hint (−{points} points) | {count} hints (−{points} points)"
     },
     "title": "Sunspots",
     "toolbar": {
@@ -133,7 +292,8 @@
       "controls": {
         "mark": "Tap a cell once to put an X where you know there's no sun. X marks are just your notes.",
         "sun": "Tap it again for a sun, and once more to empty it. A sun that breaks a rule is rejected and counts as a mistake.",
-        "score": "Your score starts at 1000 and goes down with time, and each mistake costs 50 points. Once every sun is placed, the puzzle is solved."
+        "score": "Your score starts at 1000 and goes down with time, and each mistake costs 50 points. Once every sun is placed, the puzzle is solved.",
+        "hint": "Stuck? A hint shows a cell where a sun goes, for 100 points. You place the sun yourself: first remove your suns that clash with it, or it counts as a mistake."
       },
       "start": "Got it"
     }
@@ -151,6 +311,11 @@
       "generic": "Something went wrong. Please try again."
     },
     "finish": "Finish with the closest number",
+    "hint": {
+      "label": "Hint",
+      "steps": "Steps of the solution",
+      "nothingLeft": "You have the whole solution. You can do it!"
+    },
     "history": {
       "count": "{count} of {max} steps",
       "empty": "No steps yet. Tap a number, then an operation and a second number.",
@@ -165,6 +330,11 @@
       "label": "Operations",
       "multiply": "Multiplication",
       "subtract": "Subtraction"
+    },
+    "practice": {
+      "newPuzzle": "New puzzle",
+      "playAgain": "Play again",
+      "title": "Numărăl · Practice"
     },
     "refused": {
       "not_positive": "Subtraction must give a positive number: {step} isn't allowed.",
@@ -185,7 +355,9 @@
       "see": "See result",
       "solution": "One possible solution",
       "steps": "{count} step · fewest {min} | {count} steps · fewest {min}",
-      "stepsLabel": "Steps"
+      "stepsLabel": "Steps",
+      "hints": "No hints | 1 hint (−{points} points) | {count} hints (−{points} points)",
+      "hintsLabel": "Hints"
     },
     "subtitle": "Puzzle of the day · {date}",
     "target": "Target",
@@ -199,6 +371,22 @@
     },
     "title": "Numărăl",
     "undo": "Undo step"
+  },
+  "profile": {
+    "title": "Your profile",
+    "loading": "Loading your profile"
+  },
+  "subscription": {
+    "title": "Subscription",
+    "loading": "Loading your subscription",
+    "active": "Your subscription is active. The archive is open to you.",
+    "inactive": "You are not subscribed. Subscribe to unlock the archive.",
+    "admin": "As an admin you can use everything, the archive included.",
+    "activate": "Subscribe",
+    "cancel": "Cancel subscription",
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    }
   },
   "trivia": {
     "categories": {
@@ -217,17 +405,29 @@
       "right": "Correct!",
       "wrong": "Wrong. The correct answer: {answer}"
     },
+    "hint": {
+      "label": "Hint",
+      "nothingLeft": "Only two choices left. You can do it!"
+    },
     "loading": "Loading the quiz",
     "next": "Next question",
     "noPuzzle": "There is no quiz for today. Come back tomorrow!",
     "option": {
       "correct": "Correct answer",
-      "wrong": "Wrong answer"
+      "wrong": "Wrong answer",
+      "unanswered": "No answer",
+      "removed": "removed by the hint"
     },
     "outcome": {
       "correct": "Question {number}: correct",
       "pending": "Question {number}: not answered",
       "wrong": "Question {number}: wrong"
+    },
+    "practice": {
+      "newQuiz": "New quiz",
+      "playAgain": "Play again",
+      "title": "Trivia · Practice",
+      "tooFew": "There aren't enough questions for a practice quiz right now. Try again later."
     },
     "progress": "Question {current}/{total}",
     "progressDots": "Your answers",
@@ -235,26 +435,20 @@
       "comeback": "Come back tomorrow for a new quiz!",
       "done": "Quiz complete!",
       "none": "Try again tomorrow!",
-      "perfect": "Perfect! Every answer right!"
+      "perfect": "Perfect! Every answer right!",
+      "hinted": "with a hint",
+      "hints": "No hints | 1 hint (half a point) | {count} hints (half a point each)"
     },
     "seeResult": "See result",
     "title": "Trivia",
     "rules": {
-      "title": "How to play",
-      "rulesHeading": "Rules",
-      "scoringHeading": "Scoring",
-      "rules": {
-        "questions": "You get 5 questions a day, from different topics and of different difficulty.",
-        "answer": "Pick one of the 4 answers. You find out right away whether it's right and, if not, which one was.",
-        "final": "Once picked, an answer can't be changed, and the questions come one at a time."
-      },
-      "scoring": {
-        "points": "Each right answer is worth one point, so the score is out of 5. 5/5 is a perfect quiz.",
-        "once": "The daily quiz can be played once. Tomorrow brings new questions.",
-        "time": "The clock only runs while you play, and your time shows at the end, next to your score."
-      },
-      "start": "Got it",
-      "help": "Rules"
+      "questions": "You get 5 questions a day, from different topics and of different difficulty.",
+      "answer": "Pick one of the 4 answers. You find out right away whether it's right and, if not, which one was.",
+      "final": "Once picked, an answer can't be changed, and the questions come one at a time.",
+      "points": "Each right answer is worth one point, so the score is out of 5. Get every answer right for a perfect quiz.",
+      "hint": "Stuck? The 50/50 hint crosses out two wrong answers, once per question. A right answer after a hint is worth only half a point.",
+      "once": "The daily quiz can be played once. Tomorrow brings new questions.",
+      "time": "The clock only runs while you play. On equal scores, whoever finished faster ranks higher on the leaderboard."
     }
   },
   "word": {
@@ -266,14 +460,33 @@
       "not_a_word": "The word is not in the list",
       "tooShort": "The word must have 5 letters"
     },
+    "hint": {
+      "label": "Hint",
+      "nothingLeft": "You have all the letters. You can do it!",
+      "revealed": "Letters from hints: {letters}"
+    },
     "keyboard": "Keyboard",
     "loading": "Loading the game",
     "noPuzzle": "There is no word for today. Come back tomorrow!",
+    "practice": {
+      "lost": "You'll get the next one!",
+      "newWord": "New word",
+      "playAgain": "Play again",
+      "title": "Cuvântăl · Practice"
+    },
     "result": {
       "answer": "The word",
+      "guesses": "No guesses | 1 guess | {count} guesses",
+      "hints": "No hints | 1 hint | {count} hints",
       "lost": "Try again tomorrow!",
       "see": "See result",
       "won": "Congratulations!"
+    },
+    "rules": {
+      "colors": "After each guess the letters change color: green is in the word and in the right place, yellow is in the word but elsewhere, gray is not in the word.",
+      "guess": "Guess the 5-letter word in at most 6 tries. Every guess must be a word from the list.",
+      "hint": "Stuck? A hint reveals a letter of the word you haven't found yet. Each hint costs {points} points.",
+      "score": "Solving on the first try is worth 6 points, and each extra guess costs 1. A solved word always gets at least 1 point."
     },
     "title": "Cuvântăl"
   }

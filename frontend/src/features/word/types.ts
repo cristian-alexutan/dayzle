@@ -8,8 +8,16 @@ export interface Guess {
   colors: LetterColor[]
 }
 
-/** The player's game. `answer`, `solved`, `score` and `duration_ms` are null until it ends. */
+/** The player's daily game. `answer`, `solved`, `score` and `duration_ms` are null until it ends. */
 export type WordGame = Omit<components['schemas']['WordGame'], 'guesses'> & { guesses: Guess[] }
+
+/** A subscriber's practice game: a random word, apart from the daily one. */
+export type WordPractice = Omit<components['schemas']['WordPractice'], 'guesses'> & {
+  guesses: Guess[]
+}
+
+/** A board the view can show: the daily game or a practice. */
+export type WordBoardGame = WordGame | WordPractice
 
 /** The day in the URL: `today` or a date such as `2026-10-27`. */
 export type GameDay = string

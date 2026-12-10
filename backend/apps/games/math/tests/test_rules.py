@@ -286,3 +286,9 @@ def test_generate_gives_up_after_the_attempts():
 
     with pytest.raises(GenerationFailedError):
         rules.generate(Difficulty.EASY, OnlyTinyNumbers(), attempts=3)
+
+
+def test_each_hint_takes_100_points_off_down_to_zero():
+    assert rules.score(0, hints=2) == 800
+    assert rules.score(5, hints=1) == 700
+    assert rules.score(40, hints=1) == 0

@@ -269,6 +269,51 @@ describe('GeoGameView', () => {
     wrapper.unmount()
   })
 
+  it('gives up after the confirmation and shows every round on the end screen', async () => {
+    const wrapper = await mountView(jsonResponse(200, afterFirstGuess))
+    const missed = [2, 3, 4, 5].map((round) => ({ round, location: { lat: 46.8, lng: 23.6 } }))
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        ...afterFirstGuess,
+        status: 'completed',
+        given_up: true,
+        current_round: null,
+        panorama_id: null,
+        solved: false,
+        duration_ms: 40_000,
+        missed_rounds: missed,
+      }),
+    )
+
+    await click(wrapper, '[data-test="give-up"]')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    document.body.querySelector<HTMLElement>('[data-test="give-up-confirm"]')!.click()
+    await flushPromises()
+
+    const [url, init] = fetchMock.mock.calls[1]!
+    expect(url).toBe('/api/v1/games/geo/today/give-up/')
+    expect(init.method).toBe('POST')
+    const result = wrapper.findComponent(GeoResult)
+    expect(result.find('h2').text()).toBe('Ai renunțat')
+    expect(result.text()).toContain('594/5000')
+    expect(result.findAll('[data-test="result-round"]')).toHaveLength(1)
+    expect(result.findAll('[data-test="result-missed"]')).toHaveLength(4)
+    expect(result.findComponent(GeoMap).props('missed')).toEqual(missed)
+    wrapper.unmount()
+  })
+
+  it('stops the clock while the give-up question is open', async () => {
+    vi.useFakeTimers()
+    const wrapper = await mountView(jsonResponse(200, afterFirstGuess))
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await click(wrapper, '[data-test="give-up"]')
+    await vi.advanceTimersByTimeAsync(30_000)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
   it('keeps the pin and explains when the server refuses a point outside the region', async () => {
     const wrapper = await mountView(jsonResponse(200, newGame))
 
@@ -375,6 +420,43 @@ describe('GeoGameView', () => {
     await vi.advanceTimersByTimeAsync(15_000)
 
     expect(fetchMock.mock.calls[1]![0]).toBe('/api/v1/results/geo/today/heartbeat/')
+    wrapper.unmount()
+  })
+
+  it('takes the hint, then shows the map with its circle', async () => {
+    const wrapper = await mountView(jsonResponse(200, newGame))
+    const hint = { round: 1, center: { lat: 46.77, lng: 23.6 }, radius_m: 1000 }
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { ...newGame, hints: [hint] }))
+
+    await click(wrapper, '[data-test="hint"]')
+
+    expect(fetchMock.mock.calls[1]![0]).toBe('/api/v1/games/geo/today/hint/')
+    const map = wrapper.findComponent(GeoMap)
+    expect(map.props('hint')).toEqual(hint)
+    expect(isHidden(wrapper, GeoMap)).toBe(false)
+    expect(wrapper.text()).toContain('Locul e undeva în cerc')
+    wrapper.unmount()
+  })
+
+  it('says the round already has its hint after a second one', async () => {
+    const wrapper = await mountView(jsonResponse(200, newGame))
+    fetchMock.mockResolvedValueOnce(errorResponse(409, 'nothing_to_hint'))
+
+    await click(wrapper, '[data-test="hint"]')
+
+    expect(wrapper.find('[data-test="hint-notice"]').text()).toContain('locul e în cerc')
+    expect(wrapper.find('[data-test="guess-error"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('shows the hint cost on the reveal of a hinted round', async () => {
+    const wrapper = await mountView(jsonResponse(200, newGame))
+    const [round] = afterFirstGuess.results
+    const hinted = { ...afterFirstGuess, results: [{ ...round!, score: 294, hinted: true }] }
+
+    await guess(wrapper, jsonResponse(200, hinted))
+
+    expect(wrapper.find('[data-test="reveal-hinted"]').text()).toBe('Indiciu: −300 puncte')
     wrapper.unmount()
   })
 })

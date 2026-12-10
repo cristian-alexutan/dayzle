@@ -100,7 +100,7 @@ GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
+    "DEFAULT_PERMISSION_CLASSES": ["apps.puzzles.permissions.ArchiveAccess"],
     "EXCEPTION_HANDLER": "apps.common.exceptions.exception_handler",
 }
 

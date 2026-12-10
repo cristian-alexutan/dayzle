@@ -5,14 +5,14 @@ from datetime import timedelta
 from django.core.management.base import BaseCommand
 
 from apps.common.time import today_in_romania
-from apps.games.geo.selectors import active_regions
+from apps.games.geo.selectors import daily_regions
 from apps.games.geo.services import ensure_daily_game
 from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import DailyPuzzle, Game
 
 
 class Command(BaseCommand):
-    help = "Make every active region's Geo game for today and the coming days."
+    help = "Make every daily region's Geo game for today and the coming days."
 
     def add_arguments(self, parser):
         parser.add_argument("--days", type=int, default=7, help="Number of days to make.")
@@ -23,7 +23,7 @@ class Command(BaseCommand):
             daily_puzzle, _ = DailyPuzzle.objects.get_or_create(
                 game=Game.GEO, date=today + timedelta(days=offset)
             )
-            for region in active_regions():
+            for region in daily_regions():
                 try:
                     ensure_daily_game(daily_puzzle, region)
                 except NoPuzzleError:

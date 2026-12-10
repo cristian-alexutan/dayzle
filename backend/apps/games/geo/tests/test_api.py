@@ -4,6 +4,7 @@ from datetime import timedelta
 import pytest
 
 from apps.common.time import today_in_romania
+from apps.games.geo import rules
 
 from .factories import GeoPuzzleFactory, LocationFactory, RegionFactory
 
@@ -11,6 +12,8 @@ pytestmark = pytest.mark.django_db
 
 GAME_URL = "/api/v1/games/geo/today/"
 GUESS_URL = "/api/v1/games/geo/today/guess/"
+HINT_URL = "/api/v1/games/geo/today/hint/"
+GIVE_UP_URL = "/api/v1/games/geo/today/give-up/"
 
 
 @pytest.fixture
@@ -52,6 +55,7 @@ def test_regions_lists_the_default_region_first(api_client):
         "key": "cluj-napoca",
         "name": "Cluj-Napoca",
         "bounds": {"south": 46.735, "west": 23.53, "north": 46.805, "east": 23.67},
+        "has_daily_game": True,
     }
     assert [region["name"] for region in response.json()] == ["Cluj-Napoca", "Alba Iulia"]
 
@@ -86,6 +90,7 @@ def test_a_guess_reveals_its_location_and_the_next_panorama_only(api_client, loc
             "location": {"lat": locations[0].latitude, "lng": locations[0].longitude},
             "distance_m": 0,
             "score": 1000,
+            "hinted": False,
         }
     ]
     assert data["current_round"] == 2
@@ -186,12 +191,12 @@ def test_today_is_made_on_first_open(api_client):
     assert response.json()["date"] == today_in_romania().isoformat()
 
 
-def test_past_and_future_days(api_client, puzzle):
+def test_past_days_are_closed_to_guests_and_future_days_have_no_puzzle(api_client, puzzle):
     yesterday = (today_in_romania() - timedelta(days=1)).isoformat()
     tomorrow = (today_in_romania() + timedelta(days=1)).isoformat()
 
     assert api_client.get(f"/api/v1/games/geo/{yesterday}/").json()["error"]["code"] == (
-        "archive_unavailable"
+        "authentication_required"
     )
     assert api_client.get(f"/api/v1/games/geo/{tomorrow}/").json()["error"]["code"] == ("no_puzzle")
 
@@ -203,3 +208,61 @@ def test_heartbeat_keeps_the_clock_running(api_client, puzzle):
     api_client.get(GAME_URL)
 
     assert api_client.post(heartbeat).status_code == 204
+
+
+def test_a_hint_draws_a_circle_that_holds_the_spot_without_giving_it_away(api_client, locations):
+    api_client.get(GAME_URL)
+
+    response = api_client.post(HINT_URL)
+
+    assert response.status_code == 200
+    data = response.json()
+    [circle] = data["hints"]
+    radius = rules.hint_radius_m(locations[0].region.bounds)
+    assert circle["round"] == 1 and circle["radius_m"] == radius
+    center = rules.Point(circle["center"]["lat"], circle["center"]["lng"])
+    assert 0.25 * radius - 1 <= rules.distance_m(center, locations[0].point) <= 0.75 * radius + 1
+    assert data["hint_penalty"] == 300
+    assert_hidden(response, locations)
+
+
+def test_a_second_hint_in_a_round_is_nothing_to_hint(api_client, locations):
+    api_client.get(GAME_URL)
+    api_client.post(HINT_URL)
+
+    response = api_client.post(HINT_URL)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "nothing_to_hint"
+
+
+def test_giving_up_reveals_the_rounds_not_guessed(api_client, locations):
+    guess(api_client, 1, locations[0].latitude, locations[0].longitude)
+    in_progress = api_client.get(GAME_URL).json()
+    assert in_progress["given_up"] is False
+    assert in_progress["missed_rounds"] == []
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "completed"
+    assert data["given_up"] is True
+    assert data["solved"] is False
+    assert data["total_score"] == 1000
+    assert data["current_round"] is None
+    assert data["panorama_id"] is None
+    assert len(data["results"]) == 1
+    assert data["missed_rounds"] == [
+        {"round": number, "location": {"lat": location.latitude, "lng": location.longitude}}
+        for number, location in enumerate(locations[1:], start=2)
+    ]
+
+
+def test_giving_up_twice_is_already_played(api_client, puzzle):
+    api_client.post(GIVE_UP_URL)
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "already_played"

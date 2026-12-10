@@ -32,9 +32,9 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-const rulesDialog = () => document.body.querySelector('[data-test="rules"]')
+const rulesDialog = () => document.body.querySelector('[data-test="how-to-play-rules"]')
 const clickRulesStart = () =>
-  (document.body.querySelector('[data-test="rules-start"]') as HTMLElement).click()
+  (document.body.querySelector('[data-test="how-to-play-close"]') as HTMLElement).click()
 
 describe('TriviaGameView', () => {
   it('shows a spinner while loading', () => {
@@ -216,11 +216,24 @@ describe('TriviaGameView', () => {
     second.unmount()
   })
 
+  it('loads practice right away the first time, since it has no clock', async () => {
+    localStorage.clear()
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, makeGame()))
+    const wrapper = mountWithPlugins(TriviaGameView, {
+      props: { practice: true },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    expect(rulesDialog()).not.toBeNull()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
   it('opens the rules again from the rules button', async () => {
     const wrapper = await mountView(jsonResponse(200, makeGame()))
     expect(rulesDialog()).toBeNull()
 
-    await wrapper.find('[data-test="help"]').trigger('click')
+    await wrapper.find('[data-test="how-to-play"]').trigger('click')
     await flushPromises()
     expect(rulesDialog()).not.toBeNull()
 
@@ -233,6 +246,92 @@ describe('TriviaGameView', () => {
 
   it('keeps the rules button on the result screen', async () => {
     const wrapper = await mountView(jsonResponse(200, finishedGame([true, true, true, true, true])))
-    expect(wrapper.find('[data-test="help"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="how-to-play"]').exists()).toBe(true)
+  })
+
+  it('takes a 50/50: two wrong choices are crossed out and cannot be picked', async () => {
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, makeGame({ hints: [{ question: 1, removed: [12, 14] }] })),
+    )
+
+    await wrapper.find('[data-test="hint"]').trigger('click')
+    await flushPromises()
+
+    expect(fetchMock.mock.calls[1]![0]).toBe('/api/v1/games/trivia/today/hint/')
+    const [first, second, third, fourth] = options(wrapper)
+    expect(second!.classes()).toContain('answer-option--removed')
+    expect(second!.attributes('disabled')).toBeDefined()
+    expect(fourth!.classes()).toContain('answer-option--removed')
+    expect(first!.attributes('disabled')).toBeUndefined()
+    expect(third!.attributes('disabled')).toBeUndefined()
+  })
+
+  it('says the player has what they need when the question already had its hint', async () => {
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValueOnce(errorResponse(409, 'nothing_to_hint'))
+
+    await wrapper.find('[data-test="hint"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="hint-notice"]').text()).toContain('Poți s-o faci!')
+    expect(wrapper.find('[data-test="answer-error"]').exists()).toBe(false)
+  })
+
+  it('gives up right from the feedback of an answer and shows the result', async () => {
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, makeGame({ answers: [answerTo(1, true)] })))
+    await options(wrapper)[0]!.trigger('click')
+    await flushPromises()
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        ...finishedGame([true]),
+        given_up: true,
+        solved: false,
+        solution: [1, 2, 3, 4, 5].map((question) => ({
+          question,
+          correct_choice: question * 10 + 1,
+        })),
+      }),
+    )
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    document.body.querySelector<HTMLElement>('[data-test="give-up-confirm"]')!.click()
+    await flushPromises()
+
+    const [url, init] = fetchMock.mock.calls[2]!
+    expect(url).toBe('/api/v1/games/trivia/today/give-up/')
+    expect(init.method).toBe('POST')
+    expect(wrapper.find('[data-test="result-title"]').text()).toBe('Ai renunțat')
+    expect(wrapper.findAll('[data-test="result-row"]')).toHaveLength(5)
+    expect(wrapper.find('[data-test="give-up"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('stops the clock while the give-up question is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    vi.advanceTimersByTime(30_000)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
+  it('hides the hint while an answer is shown and once the quiz is over', async () => {
+    const answered = await mountView(jsonResponse(200, makeGame({ answers: [answerTo(1, true)] })))
+    expect(answered.find('[data-test="hint"]').exists()).toBe(true) // question 2 is waiting
+    answered.unmount()
+
+    const finished = await mountView(
+      jsonResponse(200, finishedGame([true, true, true, true, true])),
+    )
+    expect(finished.find('[data-test="hint"]').exists()).toBe(false)
   })
 })

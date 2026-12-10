@@ -24,6 +24,7 @@ function jsonResponse(status: number, body: unknown) {
 const newGame: MathGame = {
   date: '2026-11-07',
   status: 'in_progress',
+  given_up: false,
   target: 253,
   numbers: [1, 2, 3, 25, 50, 100],
   max_steps: 5,
@@ -37,6 +38,9 @@ const newGame: MathGame = {
   solution: null,
   min_operations: null,
   difficulty: null,
+  hints: 0,
+  hint_steps: [],
+  hint_penalty: 100,
 }
 
 const solvedSteps: PlayedStep[] = [

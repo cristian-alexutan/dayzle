@@ -1,20 +1,36 @@
-<!-- GeoGameView: the daily GeoGuesser game inside the shared game frame. -->
+<!-- GeoGameView: the daily GeoGuesser game, or a subscriber's practice in a region they choose,
+     inside the shared game frame. -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppButton from '@/shared/components/AppButton.vue'
 import AppMessage from '@/shared/components/AppMessage.vue'
+import AppSelect from '@/shared/components/AppSelect.vue'
 import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
+import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import GiveUpButton from '@/shared/components/GiveUpButton.vue'
+import LockedPage from '@/shared/components/LockedPage.vue'
+import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
+import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
+import { useGameDay } from '@/shared/composables/useGameDay'
+import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 
 import {
   errorCode,
   errorDetails,
   useGeoGameQuery,
   useGeoHeartbeat,
+  useGiveUpMutation,
   useGuessMutation,
+  useHintMutation,
+  useNewPracticeMutation,
+  usePracticeGiveUpMutation,
+  usePracticeGuessMutation,
+  usePracticeHintMutation,
+  usePracticeQuery,
   useRegionsQuery,
 } from '../api/queries'
 import GeoMap from '../components/GeoMap.vue'
@@ -23,11 +39,20 @@ import GeoResult from '../components/GeoResult.vue'
 import StreetViewPanorama from '../components/StreetViewPanorama.vue'
 import { useDistanceFormat } from '../composables/useDistanceFormat'
 import { usePinPlacement } from '../composables/usePinPlacement'
-import type { RegionKey, RoundResult } from '../types'
+import type { GeoBoardGame, RegionKey, RoundResult } from '../types'
 
-const DAY = 'today'
+const props = defineProps<{ practice?: boolean }>()
+
+const DAY = useGameDay()
 /** Errors that mean the saved game moved on (another tab, a double click): reload it. */
-const STALE_CODES = new Set(['already_answered', 'already_played', 'region_locked', 'invalid'])
+const STALE_CODES = new Set([
+  'already_answered',
+  'already_played',
+  'region_locked',
+  'invalid',
+  'authentication_required',
+  'insufficient_tier',
+])
 /** A guess closer than this to the real spot is celebrated with confetti. */
 const CONFETTI_UNDER_M = 100
 
@@ -37,13 +62,17 @@ const formatDistance = useDistanceFormat()
 /** The region played: the backend's default one, unless the player continues in another. */
 const region = ref<RegionKey>(undefined)
 
-const query = useGeoGameQuery(DAY, region)
-const guess = useGuessMutation(DAY, region)
+const query = props.practice ? usePracticeQuery() : useGeoGameQuery(DAY, region)
+const guess = props.practice ? usePracticeGuessMutation() : useGuessMutation(DAY, region)
+const hintMutation = props.practice ? usePracticeHintMutation() : useHintMutation(DAY, region)
+const giveUp = props.practice ? usePracticeGiveUpMutation() : useGiveUpMutation(DAY, region)
+const newGame = useNewPracticeMutation()
 
-const game = computed(() => query.data.value)
+const game = computed<GeoBoardGame | undefined>(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
 
 const code = computed(() => errorCode(query.error.value))
+const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => code.value === 'no_puzzle')
 /** The region doesn't exist or is switched off: a setup problem, not a day without a game. */
 const noRegion = computed(() => code.value === 'no_region')
@@ -54,7 +83,7 @@ const lockedKey = computed(() => {
   const key = errorDetails(query.error.value)?.region
   return typeof key === 'string' && key ? key : null
 })
-const regions = useRegionsQuery(() => lockedKey.value !== null)
+const regions = useRegionsQuery(() => props.practice || lockedKey.value !== null)
 /** Its name for the player, or the key until the regions have loaded. */
 const lockedName = computed(
   () => regions.data.value?.find((item) => item.key === lockedKey.value)?.name ?? lockedKey.value,
@@ -65,7 +94,10 @@ function continueInLockedRegion() {
   region.value = lockedKey.value ?? undefined
 }
 
-useGeoHeartbeat(DAY, inProgress)
+const giveUpVisible = ref(false)
+
+// The clock doesn't run while the give-up question is open, and never in practice.
+useGeoHeartbeat(DAY, () => !props.practice && inProgress.value && !giveUpVisible.value)
 
 const { pin, outside, place, clear } = usePinPlacement({
   bounds: () => game.value?.region.bounds,
@@ -116,6 +148,33 @@ watch(
   },
 )
 
+/** The current round's hint circle, once taken. */
+const roundHint = computed(
+  () => game.value?.hints.find((given) => given.round === game.value?.current_round) ?? null,
+)
+
+/** A friendly message, such as when the round already had its hint. */
+const hintNotice = ref<string | null>(null)
+
+/** Take the round's hint, then show the map with its circle. */
+function takeHint() {
+  guessError.value = null
+  hintNotice.value = null
+  hintMutation.mutate(undefined, {
+    onSuccess: openMap,
+    onError: (error) => {
+      const errorCodeValue = errorCode(error)
+      if (errorCodeValue === 'nothing_to_hint') {
+        hintNotice.value = t('geo.hint.nothingLeft')
+        openMap()
+      } else if (errorCodeValue && STALE_CODES.has(errorCodeValue)) {
+        guessError.value = t('geo.errors.stale')
+        query.refetch()
+      } else guessError.value = t('geo.errors.generic')
+    },
+  })
+}
+
 /** Shown when the server refuses a guess or can't be reached. */
 const guessError = ref<string | null>(null)
 
@@ -147,9 +206,67 @@ function sendGuess() {
   )
 }
 
+function confirmGiveUp() {
+  guessError.value = null
+  hintNotice.value = null
+  giveUp.mutate(undefined, {
+    onSuccess: clear,
+    onError: (error) => {
+      const errorCodeValue = errorCode(error)
+      if (errorCodeValue && STALE_CODES.has(errorCodeValue)) {
+        guessError.value = t('geo.errors.stale')
+        query.refetch()
+      } else guessError.value = t('geo.errors.generic')
+    },
+  })
+}
+
+/** Why the last new practice game couldn't start, such as a region without enough places. */
+const practiceError = ref<string | null>(null)
+
+/**
+ * Start a new practice game: in another region when the player picks one, else in the same.
+ * A new region gets a new map, since a map stays framed on the region it was made for.
+ */
+function startPractice(regionKey?: string) {
+  practiceError.value = null
+  guessError.value = null
+  hintNotice.value = null
+  const changesRegion = regionKey !== undefined && regionKey !== game.value?.region.key
+  newGame.mutate(regionKey, {
+    onSuccess: () => {
+      revealed.value = null
+      view.value = 'panorama'
+      if (changesRegion) mapOpened.value = false
+      clear()
+    },
+    onError: (error) => {
+      const errorCodeValue = errorCode(error)
+      if (lockedVariantFor(errorCodeValue)) query.refetch()
+      else if (errorCodeValue === 'no_puzzle') practiceError.value = t('geo.practice.tooFew')
+      else practiceError.value = t('geo.errors.generic')
+    },
+  })
+}
+
+/** A new game or another region drops the game, so the player is asked first once they've played. */
+const {
+  visible: newGameVisible,
+  request: requestNewGame,
+  confirm: confirmNewGame,
+} = useConfirmedRestart(
+  () =>
+    inProgress.value &&
+    ((game.value?.results.length ?? 0) > 0 || (game.value?.hints.length ?? 0) > 0),
+  startPractice,
+)
+
+const regionOptions = computed(() => regions.data.value ?? [])
+
 function nextRound() {
   revealed.value = null
   guessError.value = null
+  hintNotice.value = null
   view.value = 'panorama'
 }
 
@@ -160,139 +277,220 @@ const hint = computed(() => {
 })
 
 /** The title around its first "o", which is drawn as a globe: "Ge", "Guesser". */
+const title = computed(() => t(props.practice ? 'geo.practice.title' : 'geo.title'))
 const titleParts = computed(() => {
-  const title = t('geo.title')
-  const at = title.indexOf('o')
-  return at < 0 ? null : [title.slice(0, at), title.slice(at + 1)]
+  const at = title.value.indexOf('o')
+  return at < 0 ? null : [title.value.slice(0, at), title.value.slice(at + 1)]
 })
 </script>
 
 <template>
-  <GameShell :title="t('geo.title')" wide>
+  <GameShell :title="title" wide>
     <template #title>
       <span v-if="titleParts" class="geo-title" data-test="title">
-        <span class="geo-title__label">{{ t('geo.title') }}</span>
+        <span class="geo-title__label">{{ title }}</span>
         <span aria-hidden="true">
           {{ titleParts[0] }}<i class="pi pi-globe geo-title__globe" />{{ titleParts[1] }}
         </span>
       </span>
-      <template v-else>{{ t('geo.title') }}</template>
+      <template v-else>{{ title }}</template>
+    </template>
+    <template v-if="game && (phase === 'guess' || practice)" #actions>
+      <GameActionButton
+        v-if="practice"
+        :label="t('geo.practice.newGame')"
+        icon="pi pi-sync"
+        :loading="newGame.isPending.value"
+        :disabled="guess.isPending.value || hintMutation.isPending.value || giveUp.isPending.value"
+        data-test="new-game"
+        @click="requestNewGame()"
+      />
+      <NewGameConfirm v-if="practice" v-model:visible="newGameVisible" @confirm="confirmNewGame" />
+      <GameActionButton
+        v-if="phase === 'guess'"
+        :label="t('geo.hint.label')"
+        icon="pi pi-lightbulb"
+        :loading="hintMutation.isPending.value"
+        :disabled="guess.isPending.value || giveUp.isPending.value"
+        data-test="hint"
+        @click="takeHint"
+      />
+      <GiveUpButton
+        v-if="phase === 'guess'"
+        v-model:visible="giveUpVisible"
+        :loading="giveUp.isPending.value"
+        :disabled="guess.isPending.value || hintMutation.isPending.value"
+        @confirm="confirmGiveUp"
+      />
     </template>
     <AppSpinner v-if="query.isPending.value" :aria-label="t('geo.loading')" />
-    <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
-      {{ t('geo.noPuzzle') }}
-    </AppMessage>
-    <div v-else-if="lockedKey !== null" class="geo-game__locked" data-test="region-locked">
-      <AppMessage severity="info">
-        {{ t('geo.regionLocked', { region: lockedName }) }}
-      </AppMessage>
-      <AppButton
-        :label="t('geo.continueIn', { region: lockedName })"
-        icon="pi pi-arrow-right"
-        icon-pos="right"
-        data-test="continue-region"
-        @click="continueInLockedRegion"
-      />
-    </div>
-    <ErrorState
-      v-else-if="query.isError.value"
-      :message="t(noRegion ? 'geo.errors.noRegion' : 'geo.errors.generic')"
-      :retryable="!noRegion"
-      @retry="query.refetch()"
+    <LockedPage
+      v-else-if="lockedVariant"
+      :variant="lockedVariant"
+      :message="practice ? t(`common.practice.locked.${lockedVariant}`) : undefined"
     />
-    <template v-else-if="game">
-      <template v-if="phase !== 'result'">
-        <ConfettiBurst
-          v-if="revealed && revealed.distance_m < CONFETTI_UNDER_M"
-          :key="revealed.round"
+    <template v-else>
+      <div v-if="practice" class="geo-game__practice" data-test="practice-bar">
+        <label for="geo-practice-region">{{ t('geo.practice.region') }}</label>
+        <AppSelect
+          input-id="geo-practice-region"
+          :model-value="game?.region.key"
+          :options="regionOptions"
+          option-label="name"
+          option-value="key"
+          :placeholder="t('geo.practice.chooseRegion')"
+          :loading="regions.isPending.value"
+          :disabled="
+            newGame.isPending.value ||
+            guess.isPending.value ||
+            hintMutation.isPending.value ||
+            giveUp.isPending.value
+          "
+          data-test="practice-region"
+          @update:model-value="requestNewGame"
         />
-        <div class="geo-game__status">
-          <span data-test="round">
-            {{
-              t('geo.round', { round: revealed?.round ?? game.current_round, rounds: game.rounds })
-            }}
-          </span>
-          <span data-test="score">
-            {{ t('geo.score', { score: game.total_score, max: game.max_score }) }}
-          </span>
-        </div>
-        <!--
-          One panorama and one map serve the whole game (each new one is a billed Google load).
-          Both layers keep their size while hidden, so Google never draws into a 0×0 box.
-        -->
-        <div class="geo-game__stage geo-frame--stage" :data-view="shown" data-test="stage">
-          <StreetViewPanorama
-            v-if="game.panorama_id"
-            class="geo-game__layer"
-            :class="{ 'geo-game__layer--hidden': shown !== 'panorama' }"
-            :panorama-id="game.panorama_id"
+      </div>
+      <p v-if="practiceError" class="geo-game__error" role="alert" data-test="practice-error">
+        <i class="pi pi-exclamation-circle" aria-hidden="true" />
+        <span>{{ practiceError }}</span>
+      </p>
+      <AppMessage v-if="noPuzzle" severity="info" data-test="no-puzzle">
+        {{ t(practice ? 'geo.practice.tooFew' : 'geo.noPuzzle') }}
+      </AppMessage>
+      <div v-else-if="lockedKey !== null" class="geo-game__locked" data-test="region-locked">
+        <AppMessage severity="info">
+          {{ t('geo.regionLocked', { region: lockedName }) }}
+        </AppMessage>
+        <AppButton
+          :label="t('geo.continueIn', { region: lockedName })"
+          icon="pi pi-arrow-right"
+          icon-pos="right"
+          data-test="continue-region"
+          @click="continueInLockedRegion"
+        />
+      </div>
+      <ErrorState
+        v-else-if="query.isError.value"
+        :message="t(noRegion ? 'geo.errors.noRegion' : 'geo.errors.generic')"
+        :retryable="!noRegion"
+        @retry="query.refetch()"
+      />
+      <template v-else-if="game">
+        <template v-if="phase !== 'result'">
+          <ConfettiBurst
+            v-if="revealed && revealed.distance_m < CONFETTI_UNDER_M"
+            :key="revealed.round"
           />
-          <GeoMap
-            v-if="mapOpened"
-            class="geo-game__layer"
-            :class="{ 'geo-game__layer--hidden': shown !== 'map' }"
-            :bounds="game.region.bounds"
-            :pin="phase === 'guess' ? pin : null"
-            :results="mapResults"
-            :disabled="guess.isPending.value"
-            :aria-label="t(phase === 'reveal' ? 'geo.map.reveal' : 'geo.map.guess')"
-            @place="place"
-          />
-        </div>
+          <div class="geo-game__status">
+            <span data-test="round">
+              {{
+                t('geo.round', {
+                  round: revealed?.round ?? game.current_round,
+                  rounds: game.rounds,
+                })
+              }}
+            </span>
+            <span data-test="score">
+              {{ t('geo.score', { score: game.total_score, max: game.max_score }) }}
+            </span>
+          </div>
+          <!--
+            One panorama and one map serve the whole game (each new one is a billed Google load).
+            Both layers keep their size while hidden, so Google never draws into a 0×0 box.
+          -->
+          <div class="geo-game__stage geo-frame--stage" :data-view="shown" data-test="stage">
+            <StreetViewPanorama
+              v-if="game.panorama_id"
+              class="geo-game__layer"
+              :class="{ 'geo-game__layer--hidden': shown !== 'panorama' }"
+              :panorama-id="game.panorama_id"
+            />
+            <GeoMap
+              v-if="mapOpened"
+              :key="game.region.key"
+              class="geo-game__layer"
+              :class="{ 'geo-game__layer--hidden': shown !== 'map' }"
+              :bounds="game.region.bounds"
+              :pin="phase === 'guess' ? pin : null"
+              :results="mapResults"
+              :disabled="guess.isPending.value"
+              :hint="phase === 'guess' ? roundHint : null"
+              :aria-label="t(phase === 'reveal' ? 'geo.map.reveal' : 'geo.map.guess')"
+              @place="place"
+            />
+          </div>
 
-        <template v-if="phase === 'guess'">
-          <p v-if="hint" class="geo-game__error" role="alert" data-test="guess-error">
-            <i class="pi pi-exclamation-circle" aria-hidden="true" />
-            <span>{{ hint }}</span>
-          </p>
-          <AppButton
-            v-if="view === 'panorama'"
-            class="geo-game__action"
-            :label="t('geo.openMap')"
-            icon="pi pi-map"
-            data-test="open-map"
-            @click="openMap"
-          />
-          <template v-else>
-            <p v-if="!hint" class="geo-game__help">{{ t('geo.placePin') }}</p>
-            <div class="geo-game__actions">
-              <AppButton
-                :label="t('geo.backToPanorama')"
-                icon="pi pi-image"
-                severity="secondary"
-                outlined
-                data-test="back-to-panorama"
-                @click="backToPanorama"
-              />
-              <AppButton
-                :label="t('geo.guess')"
-                icon="pi pi-map-marker"
-                :disabled="!pin || guess.isPending.value"
-                :loading="guess.isPending.value"
-                data-test="guess"
-                @click="sendGuess"
-              />
-            </div>
+          <template v-if="phase === 'guess'">
+            <p v-if="hint" class="geo-game__error" role="alert" data-test="guess-error">
+              <i class="pi pi-exclamation-circle" aria-hidden="true" />
+              <span>{{ hint }}</span>
+            </p>
+            <AppButton
+              v-if="view === 'panorama'"
+              class="geo-game__action"
+              :label="t('geo.openMap')"
+              icon="pi pi-map"
+              data-test="open-map"
+              @click="openMap"
+            />
+            <template v-else>
+              <p v-if="!hint && hintNotice" class="geo-game__notice" data-test="hint-notice">
+                {{ hintNotice }}
+              </p>
+              <p v-else-if="!hint" class="geo-game__help">
+                {{ t(roundHint ? 'geo.hint.inCircle' : 'geo.placePin') }}
+              </p>
+              <div class="geo-game__actions">
+                <AppButton
+                  :label="t('geo.backToPanorama')"
+                  icon="pi pi-image"
+                  severity="secondary"
+                  outlined
+                  data-test="back-to-panorama"
+                  @click="backToPanorama"
+                />
+                <AppButton
+                  :label="t('geo.guess')"
+                  icon="pi pi-map-marker"
+                  :disabled="!pin || guess.isPending.value || giveUp.isPending.value"
+                  :loading="guess.isPending.value"
+                  data-test="guess"
+                  @click="sendGuess"
+                />
+              </div>
+            </template>
+          </template>
+
+          <template v-else-if="revealed">
+            <p class="geo-game__reveal" data-test="reveal">
+              <strong>{{ t('geo.points', { score: revealed.score }) }}</strong>
+              <span>{{
+                t('geo.distance', { distance: formatDistance(revealed.distance_m) })
+              }}</span>
+              <span v-if="revealed.hinted" data-test="reveal-hinted">
+                <i class="pi pi-lightbulb" aria-hidden="true" />
+                {{ t('geo.hint.used', { points: game.hint_penalty }) }}
+              </span>
+            </p>
+            <AppButton
+              class="geo-game__action"
+              :label="t(inProgress ? 'geo.next' : 'geo.seeResult')"
+              icon="pi pi-arrow-right"
+              icon-pos="right"
+              data-test="next"
+              @click="nextRound"
+            />
           </template>
         </template>
 
-        <template v-else-if="revealed">
-          <p class="geo-game__reveal" data-test="reveal">
-            <strong>{{ t('geo.points', { score: revealed.score }) }}</strong>
-            <span>{{ t('geo.distance', { distance: formatDistance(revealed.distance_m) }) }}</span>
-          </p>
-          <AppButton
-            class="geo-game__action"
-            :label="t(inProgress ? 'geo.next' : 'geo.seeResult')"
-            icon="pi pi-arrow-right"
-            icon-pos="right"
-            data-test="next"
-            @click="nextRound"
-          />
-        </template>
+        <GeoResult
+          v-else
+          :game="game"
+          :practice="practice"
+          :starting="newGame.isPending.value"
+          @play-again="startPractice()"
+        />
       </template>
-
-      <GeoResult v-else :game="game" />
     </template>
   </GameShell>
 </template>
@@ -315,6 +513,19 @@ const titleParts = computed(() => {
   vertical-align: 0.04em;
 }
 
+.geo-game__practice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  font-weight: 600;
+}
+
+.geo-game__practice :deep(.p-select) {
+  flex: 1;
+  max-width: 20rem;
+}
+
 .geo-game__locked {
   display: flex;
   flex-direction: column;
@@ -327,6 +538,14 @@ const titleParts = computed(() => {
   justify-content: space-between;
   width: 100%;
   font-weight: 600;
+}
+
+/* A hint notice: the theme's green, like the app's other notices. */
+.geo-game__notice {
+  margin: 0;
+  color: var(--dz-primary-strong);
+  font-weight: 600;
+  text-align: center;
 }
 
 .geo-game__help {

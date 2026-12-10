@@ -3,7 +3,7 @@ from datetime import timedelta
 import pytest
 
 from apps.common.time import today_in_romania
-from apps.puzzles.exceptions import ArchiveUnavailableError, NoPuzzleError
+from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import Game
 from apps.puzzles.selectors import get_missing_days, get_playable_puzzle
 
@@ -25,12 +25,11 @@ def test_missing_puzzle_raises_no_puzzle():
         get_playable_puzzle(Game.WORD, today_in_romania())
 
 
-def test_past_puzzle_is_not_playable_yet():
+def test_past_puzzle_is_returned_for_the_archive():
     yesterday = today_in_romania() - timedelta(days=1)
-    DailyPuzzleFactory(date=yesterday)
+    puzzle = DailyPuzzleFactory(date=yesterday)
 
-    with pytest.raises(ArchiveUnavailableError):
-        get_playable_puzzle(Game.WORD, yesterday)
+    assert get_playable_puzzle(Game.WORD, yesterday) == puzzle
 
 
 def test_future_puzzle_is_reported_as_missing():

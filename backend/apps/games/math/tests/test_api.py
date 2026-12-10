@@ -7,6 +7,8 @@ pytestmark = pytest.mark.django_db
 GAME_URL = "/api/v1/games/math/today/"
 PROGRESS_URL = "/api/v1/games/math/today/progress/"
 SUBMIT_URL = "/api/v1/games/math/today/submit/"
+HINT_URL = "/api/v1/games/math/today/hint/"
+GIVE_UP_URL = "/api/v1/games/math/today/give-up/"
 
 SECRETS = ("solution", "min_operations", "difficulty")
 RESULTS = ("final_result", "distance", "operations", "solved", "score", "duration_ms")
@@ -127,3 +129,55 @@ def test_each_guest_has_their_own_game(api_client, client):
 
     assert other["status"] == "in_progress"
     assert other["solution"] is None
+
+
+def test_hints_reveal_the_solution_one_step_at_a_time(api_client):
+    assert api_client.get(GAME_URL).data["hint_steps"] == []
+
+    first = api_client.post(HINT_URL).data
+    second = api_client.post(HINT_URL).data
+
+    assert first["hint_steps"] == [{"left": 100, "op": "*", "right": 2, "result": 200}]
+    assert second["hint_steps"] == [
+        {"left": 100, "op": "*", "right": 2, "result": 200},
+        {"left": 50, "op": "+", "right": 3, "result": 53},
+    ]
+    assert (second["hints"], second["hint_penalty"]) == (2, 100)
+    # Only the steps paid for: the rest of the solution stays secret.
+    assert second["solution"] is None
+    assert api_client.get(GAME_URL).data["hint_steps"] == second["hint_steps"]
+
+
+def test_no_more_hints_once_the_solution_is_shown(api_client):
+    for _ in range(3):
+        api_client.post(HINT_URL)
+
+    response = api_client.post(HINT_URL)
+
+    assert response.status_code == 409
+    assert response.data["error"]["code"] == "nothing_to_hint"
+
+
+def test_giving_up_reveals_the_solution_with_score_zero(api_client):
+    api_client.post(PROGRESS_URL, body((100, "*", 2)), format="json")
+    assert api_client.get(GAME_URL).data["given_up"] is False
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 200
+    data = response.data
+    assert data["status"] == "completed"
+    assert data["given_up"] is True
+    assert data["solved"] is False
+    assert data["score"] == 0
+    assert data["solution"][-1]["result"] == 253
+    assert data["steps"] == [{"left": 100, "op": "*", "right": 2, "result": 200}]
+
+
+def test_giving_up_twice_is_already_played(api_client):
+    api_client.post(GIVE_UP_URL)
+
+    response = api_client.post(GIVE_UP_URL)
+
+    assert response.status_code == 409
+    assert response.data["error"]["code"] == "already_played"

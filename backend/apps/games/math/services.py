@@ -3,18 +3,36 @@
 import random
 import uuid
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 
-from apps.puzzles.models import DailyPuzzle
+from django.db import transaction
+
+from apps.puzzles.models import DailyPuzzle, Game
 from apps.results.exceptions import AlreadyPlayedError
-from apps.results.models import GameResult
-from apps.results.services import complete, save_progress, start_or_resume
+from apps.results.models import GameResult, PracticeGame
+from apps.results.services import (
+    complete,
+    complete_practice,
+    give_up_practice,
+    lock_practice_in_progress,
+    save_practice_progress,
+    save_progress,
+    start_or_resume,
+    start_practice,
+)
+from apps.results.services import give_up as give_up_result
+from apps.results.services import open_practice as open_current_practice
 
 from . import rules
-from .exceptions import GenerationFailedError, InvalidNumbersError, NoStepsError
+from .exceptions import (
+    GenerationFailedError,
+    InvalidNumbersError,
+    NoStepsError,
+    NothingToHintError,
+)
 from .models import MathPuzzle
-from .selectors import get_playable_math_puzzle
+from .selectors import get_playable_math_puzzle, upcoming_puzzles
 
 # seed_dev gives the coming days all three difficulties in turn.
 SEED_DIFFICULTIES = (rules.Difficulty.EASY, rules.Difficulty.MEDIUM, rules.Difficulty.HARD)
@@ -116,7 +134,30 @@ def open_game(guest_id: uuid.UUID, day: date) -> MathGame:
     return MathGame(start_or_resume(guest_id, math_puzzle.daily_puzzle), math_puzzle)
 
 
-def _replay_for(game: MathGame, steps: Sequence[rules.Step]) -> rules.Replay:
+@dataclass(frozen=True)
+class PracticePuzzle:
+    """A practice puzzle, read from ``PracticeGame.content``: the same fields as a
+    ``MathPuzzle``, so practice plays through the daily game's code."""
+
+    target: int
+    numbers: list[int]
+    difficulty: str
+    min_operations: int
+    solution: list[dict]
+
+
+@dataclass(frozen=True)
+class MathPractice:
+    """A subscriber's practice game: the practice and its puzzle (solution secret until the end)."""
+
+    result: PracticeGame
+    math_puzzle: PracticePuzzle
+
+
+Board = MathGame | MathPractice
+
+
+def _replay_for(game: Board, steps: Sequence[rules.Step]) -> rules.Replay:
     """Replay the steps from the puzzle's starting numbers; nothing the browser computed counts.
 
     A finished game is reported as already played before its steps are even looked at.
@@ -126,21 +167,44 @@ def _replay_for(game: MathGame, steps: Sequence[rules.Step]) -> rules.Replay:
     return rules.replay(game.math_puzzle.numbers, game.math_puzzle.target, steps)
 
 
-def _finish(game: MathGame, replay: rules.Replay) -> MathGame:
-    """Complete the game, scored with ``rules.score`` on the distance to the target.
+def _lock(game: Board) -> GameResult | PracticeGame:
+    """Lock the result, so a hint and a step at the same time can't lose each other's change."""
+    if isinstance(game.result, PracticeGame):
+        return lock_practice_in_progress(game.result)
+    locked = GameResult.objects.select_for_update().get(pk=game.result.pk)
+    if locked.status == GameResult.Status.COMPLETED:
+        raise AlreadyPlayedError()
+    return locked
 
-    ``details`` keeps the steps, final result, distance and number of operations.
+
+def _save(result: GameResult | PracticeGame, details: dict) -> GameResult | PracticeGame:
+    if isinstance(result, PracticeGame):
+        return save_practice_progress(result, details)
+    return save_progress(result, details)
+
+
+@transaction.atomic
+def _finish(game: Board, replay: rules.Replay) -> Board:
+    """Complete the game, scored with ``rules.score`` on the distance to the target and the
+    hints taken.
+
+    ``details`` keeps the steps, final result, distance, number of operations and hints.
     """
+    result = _lock(game)
+    hints = result.details.get("hints", 0)
     details = {
         "steps": steps_to_json(replay.steps),
         "final_result": replay.final_result,
         "distance": replay.distance,
         "operations": len(replay.steps),
+        "hints": hints,
     }
-    result = complete(
-        game.result, solved=replay.solved, score=rules.score(replay.distance), details=details
-    )
-    return MathGame(result, game.math_puzzle)
+    outcome = {"solved": replay.solved, "score": rules.score(replay.distance, hints)}
+    if isinstance(result, PracticeGame):
+        result = complete_practice(result, details=details, **outcome)
+    else:
+        result = complete(result, details=details, **outcome)
+    return replace(game, result=result)
 
 
 def save_steps(guest_id: uuid.UUID, day: date, steps: Sequence[rules.Step]) -> MathGame:
@@ -151,12 +215,18 @@ def save_steps(guest_id: uuid.UUID, day: date, steps: Sequence[rules.Step]) -> M
     before a submit. An invalid step raises ``InvalidStepError`` and nothing is saved, so the
     game goes on from the last valid board.
     """
-    game = open_game(guest_id, day)
+    return _save_steps(open_game(guest_id, day), steps)
+
+
+def _save_steps(game: Board, steps: Sequence[rules.Step]) -> Board:
     replay = _replay_for(game, steps)
     if replay.solved:
         return _finish(game, replay)
-    result = save_progress(game.result, {"steps": steps_to_json(replay.steps)})
-    return MathGame(result, game.math_puzzle)
+    with transaction.atomic():
+        result = _lock(game)
+        details = {**result.details, "steps": steps_to_json(replay.steps)}
+        result = _save(result, details)
+    return replace(game, result=result)
 
 
 def submit(guest_id: uuid.UUID, day: date, steps: Sequence[rules.Step]) -> MathGame:
@@ -164,8 +234,110 @@ def submit(guest_id: uuid.UUID, day: date, steps: Sequence[rules.Step]) -> MathG
 
     The final result is the computed number closest to the target; at least one step is needed.
     """
-    game = open_game(guest_id, day)
+    return _submit(open_game(guest_id, day), steps)
+
+
+def _submit(game: Board, steps: Sequence[rules.Step]) -> Board:
     replay = _replay_for(game, steps)
     if not steps:
         raise NoStepsError()
     return _finish(game, replay)
+
+
+def give_up(guest_id: uuid.UUID, day: date) -> MathGame:
+    """End the game unsolved with score 0; the board then shows the example solution.
+
+    The saved steps and hints are kept as they are.
+    """
+    game = open_game(guest_id, day)
+    with transaction.atomic():
+        result = give_up_result(_lock(game), score=0)
+    return MathGame(result, game.math_puzzle)
+
+
+def hint(guest_id: uuid.UUID, day: date) -> MathGame:
+    """Reveal the next step of the puzzle's solution (a shortest one, found when the puzzle was
+    made), whatever the player's board looks like. ``details["hints"]`` counts the steps shown;
+    each costs ``rules.HINT_PENALTY`` points at the end. ``NothingToHintError`` once every step
+    is shown.
+    """
+    return _hint(open_game(guest_id, day))
+
+
+def _hint(game: Board) -> Board:
+    with transaction.atomic():
+        result = _lock(game)
+        shown = result.details.get("hints", 0)
+        if shown >= len(game.math_puzzle.solution):
+            raise NothingToHintError()
+        result = _save(result, {**result.details, "hints": shown + 1})
+    return replace(game, result=result)
+
+
+PRACTICE_DRAWS = 5
+
+
+def _random_content(rng: random.Random) -> PuzzleContent:
+    """A puzzle of a random difficulty, trying the others if the generator finds none."""
+    difficulties = list(rules.Difficulty)
+    rng.shuffle(difficulties)
+    for difficulty in difficulties:
+        try:
+            return generate_puzzle(difficulty, rng)
+        except GenerationFailedError:
+            continue
+    return prepare_puzzle(FALLBACK_NUMBERS, FALLBACK_TARGET)
+
+
+def _practice_content(rng: random.Random) -> PuzzleContent:
+    """A fresh puzzle that isn't a daily one from today on, so practice can't spoil a day."""
+    upcoming = upcoming_puzzles()
+    content = _random_content(rng)
+    for _ in range(PRACTICE_DRAWS):
+        if (content.target, tuple(content.numbers)) not in upcoming:
+            break
+        content = _random_content(rng)
+    return content
+
+
+def _as_practice(practice: PracticeGame) -> MathPractice:
+    return MathPractice(practice, PracticePuzzle(**practice.content))
+
+
+def _make_content(rng: random.Random | None):
+    def make(previous: PracticeGame | None) -> dict:
+        content = _practice_content(rng or random.Random())
+        return {**asdict(content), "difficulty": str(content.difficulty)}
+
+    return make
+
+
+def new_practice(player_id: uuid.UUID, rng: random.Random | None = None) -> MathPractice:
+    """Start a practice with a freshly generated puzzle of a random difficulty."""
+    return _as_practice(start_practice(player_id, Game.MATH, _make_content(rng)))
+
+
+def open_practice(player_id: uuid.UUID) -> MathPractice:
+    """The player's current practice, finished or not, or a new one if they have none."""
+    return _as_practice(open_current_practice(player_id, Game.MATH, _make_content(None)))
+
+
+def practice_save_steps(player_id: uuid.UUID, steps: Sequence[rules.Step]) -> MathPractice:
+    return _save_steps(open_practice(player_id), steps)
+
+
+def practice_submit(player_id: uuid.UUID, steps: Sequence[rules.Step]) -> MathPractice:
+    return _submit(open_practice(player_id), steps)
+
+
+def practice_give_up(player_id: uuid.UUID) -> MathPractice:
+    """End the practice unsolved with score 0; the board then shows the example solution."""
+    game = open_practice(player_id)
+    with transaction.atomic():
+        result = give_up_practice(_lock(game))
+    return replace(game, result=result)
+
+
+def practice_hint(player_id: uuid.UUID) -> MathPractice:
+    """Reveal the next step of the practice puzzle's solution, like ``hint``."""
+    return _hint(open_practice(player_id))

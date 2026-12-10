@@ -11,10 +11,11 @@ from apps.games.math.exceptions import (
     InvalidNumbersError,
     InvalidStepError,
     NoStepsError,
+    NothingToHintError,
 )
 from apps.games.math.models import MathPuzzle
 from apps.games.math.rules import Difficulty, Operator, Step
-from apps.puzzles.exceptions import ArchiveUnavailableError, NoPuzzleError
+from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import Game
 from apps.puzzles.tests.factories import DailyPuzzleFactory
 from apps.results.exceptions import AlreadyPlayedError
@@ -179,6 +180,7 @@ def test_saving_a_step_that_reaches_the_target_finishes_the_game(today):
         "final_result": 253,
         "distance": 0,
         "operations": 3,
+        "hints": 0,
     }
 
 
@@ -235,6 +237,87 @@ def test_a_day_without_content_has_no_puzzle():
         services.open_game(uuid.uuid4(), today_in_romania())
 
 
-def test_only_todays_puzzle_is_playable(today):
-    with pytest.raises(ArchiveUnavailableError):
+def test_a_past_day_without_a_puzzle_has_no_puzzle(today):
+    with pytest.raises(NoPuzzleError):
         services.open_game(uuid.uuid4(), today - timedelta(days=1))
+
+
+def test_each_hint_reveals_the_next_step_of_the_solution(today):
+    guest_id = uuid.uuid4()
+    services.save_steps(guest_id, today, steps("50 + 25"))  # a board off the solution's path
+
+    first = services.hint(guest_id, today)
+    second = services.hint(guest_id, today)
+
+    assert first.result.details["hints"] == 1
+    assert second.result.details["hints"] == 2
+    # The board is left as it was.
+    assert second.result.details["steps"] == [{"left": 50, "op": "+", "right": 25, "result": 75}]
+
+
+def test_hints_run_out_once_the_whole_solution_is_shown(today):
+    guest_id = uuid.uuid4()
+    for _ in range(3):  # today's solution has 3 steps
+        services.hint(guest_id, today)
+
+    with pytest.raises(NothingToHintError):
+        services.hint(guest_id, today)
+    assert services.open_game(guest_id, today).result.details["hints"] == 3
+
+
+def test_hints_lower_the_final_score(today):
+    guest_id = uuid.uuid4()
+    services.hint(guest_id, today)
+    services.hint(guest_id, today)
+
+    game = services.save_steps(guest_id, today, steps(*SOLVED))
+
+    assert game.result.score == 800
+    assert game.result.details["hints"] == 2
+
+
+def test_saving_steps_keeps_the_hints(today):
+    guest_id = uuid.uuid4()
+    services.hint(guest_id, today)
+
+    game = services.save_steps(guest_id, today, steps("100 * 2"))
+
+    assert game.result.details["hints"] == 1
+
+
+def test_no_hint_after_the_game_is_finished(today):
+    guest_id = uuid.uuid4()
+    services.save_steps(guest_id, today, steps(*SOLVED))
+
+    with pytest.raises(AlreadyPlayedError):
+        services.hint(guest_id, today)
+
+
+def test_giving_up_scores_zero_and_keeps_the_board(today):
+    guest_id = uuid.uuid4()
+    services.save_steps(guest_id, today, steps("100 * 2"))
+    services.hint(guest_id, today)
+
+    game = services.give_up(guest_id, today)
+
+    assert game.result.status == GameResult.Status.COMPLETED
+    assert game.result.given_up is True
+    assert game.result.solved is False
+    assert game.result.score == 0
+    assert game.result.duration_ms is not None
+    assert len(game.result.details["steps"]) == 1
+    assert game.result.details["hints"] == 1
+
+
+def test_a_given_up_game_cannot_be_played_again(today):
+    guest_id = uuid.uuid4()
+    services.give_up(guest_id, today)
+
+    with pytest.raises(AlreadyPlayedError):
+        services.save_steps(guest_id, today, steps(*SOLVED))
+    with pytest.raises(AlreadyPlayedError):
+        services.submit(guest_id, today, steps(*SOLVED))
+    with pytest.raises(AlreadyPlayedError):
+        services.hint(guest_id, today)
+    with pytest.raises(AlreadyPlayedError):
+        services.give_up(guest_id, today)

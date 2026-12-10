@@ -10,6 +10,8 @@ class NoPuzzleError(DomainError):
 
 
 class ArchiveUnavailableError(DomainError):
+    """Past days that have no archive (used by the leaderboards)."""
+
     status_code = 403
     code = "archive_unavailable"
     default_message = "Past puzzles are not available yet."

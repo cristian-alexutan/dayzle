@@ -1,4 +1,23 @@
 {
+  "archive": {
+    "title": "Arhivă",
+    "subtitle": "Joacă puzzle-urile pe care le-ai ratat. Fiecare se poate juca o singură dată.",
+    "signIn": "Autentifică-te ca să vezi arhiva",
+    "filter": "Filtrează după joc",
+    "all": "Toate jocurile",
+    "loading": "Se încarcă arhiva",
+    "empty": "Încă nu există puzzle-uri din zilele trecute.",
+    "play": "Joacă",
+    "continue": "Continuă",
+    "errors": {
+      "generic": "Arhiva nu a putut fi încărcată."
+    },
+    "status": {
+      "not_played": "Nejucat",
+      "in_progress": "În desfășurare",
+      "completed": "Jucat"
+    }
+  },
   "auth": {
     "backHome": "Înapoi la jocuri",
     "continueAsGuest": "Continuă ca vizitator",
@@ -15,9 +34,92 @@
     "title": "Contul tău",
     "unconfigured": "Setează VITE_GOOGLE_CLIENT_ID în frontend/.env pentru a activa butonul Google Sign-In. Poți continua ca vizitator."
   },
+  "badges": {
+    "title": "Insigne",
+    "loading": "Se încarcă insignele",
+    "signIn": "Autentifică-te ca să vezi insignele",
+    "errors": {
+      "generic": "Insignele nu au putut fi încărcate."
+    },
+    "level": "Nivelul {level}",
+    "earned": "Câștigată",
+    "earnedTitle": "Insignă nouă",
+    "signInToEarn": "Autentifică-te ca să câștigi insigne",
+    "items": {
+      "streak": {
+        "name": "Serie",
+        "rule": "Termină un joc zilnic 7, 30 și 100 de zile la rând"
+      },
+      "regular": {
+        "name": "Obișnuit",
+        "rule": "Termină 10, 50 și 100 de jocuri"
+      },
+      "completionist": {
+        "name": "Completist",
+        "rule": "Termină toate cele 5 jocuri în aceeași zi"
+      },
+      "first_try": {
+        "name": "Din prima",
+        "rule": "Rezolvă Cuvântăl din 1 încercare"
+      },
+      "perfect_quiz": {
+        "name": "Quiz perfect",
+        "rule": "Obține 5 din 5 la Trivia"
+      },
+      "flawless": {
+        "name": "Impecabil",
+        "rule": "Rezolvă Sunspots fără nicio greșeală"
+      },
+      "on_target": {
+        "name": "Fix la țintă",
+        "rule": "Atinge exact ținta în Numărăl"
+      },
+      "bullseye": {
+        "name": "În plin",
+        "rule": "Obține 1000 de puncte într-o rundă RoGuesser"
+      }
+    }
+  },
   "common": {
+    "giveUp": {
+      "cancel": "Continui jocul",
+      "confirm": "Renunț",
+      "label": "Renunță",
+      "result": "Ai renunțat",
+      "text": "Jocul se termină aici și vezi soluția. Nu-l mai poți relua azi.",
+      "title": "Renunți?"
+    },
+    "howToPlay": {
+      "close": "Am înțeles",
+      "rulesHeading": "Reguli",
+      "scoringHeading": "Punctaj",
+      "title": "Cum se joacă"
+    },
+    "locked": {
+      "signIn": {
+        "message": "Autentifică-te ca să vezi asta",
+        "button": "Autentifică-te"
+      },
+      "subscribe": {
+        "message": "Arhiva este pentru abonați",
+        "button": "Abonează-te"
+      }
+    },
     "retry": "Încearcă din nou",
-    "time": "Timp"
+    "time": "Timp",
+    "seeLeaderboard": "Vezi clasamentul",
+    "practice": {
+      "locked": {
+        "signIn": "Autentifică-te ca să te antrenezi",
+        "subscribe": "Antrenamentul nelimitat e doar pentru abonați"
+      }
+    },
+    "newGame": {
+      "title": "Începi un joc nou?",
+      "text": "Jocul în curs se pierde.",
+      "cancel": "Continui jocul",
+      "confirm": "Joc nou"
+    }
   },
   "geo": {
     "backToPanorama": "Înapoi la imagine",
@@ -31,6 +133,12 @@
       "stale": "Jocul s-a schimbat între timp, așa că l-am reîncărcat."
     },
     "guess": "Confirmă locul",
+    "hint": {
+      "label": "Indiciu",
+      "nothingLeft": "Runda asta are deja indiciul: locul e în cerc.",
+      "inCircle": "Locul e undeva în cerc. Pune pinul acolo.",
+      "used": "Indiciu: −{points} puncte"
+    },
     "loading": "Se încarcă jocul",
     "map": {
       "guess": "Harta pe care alegi locul",
@@ -46,9 +154,19 @@
     "panorama": "Imaginea Street View a rundei",
     "placePin": "Apasă pe hartă unde crezi că este locul.",
     "points": "{score} puncte",
+    "practice": {
+      "chooseRegion": "Alege regiunea",
+      "lost": "Mai încearcă!",
+      "newGame": "Joc nou",
+      "playAgain": "Joacă din nou",
+      "region": "Regiune",
+      "title": "GeoGuesser · Antrenament",
+      "tooFew": "Regiunea aleasă nu are încă destule locuri. Alege alta."
+    },
     "regionLocked": "Ai început deja jocul de azi în {region}. Îl poți termina acolo.",
     "result": {
       "lost": "Mai încearcă mâine!",
+      "missed": "Neghicită",
       "round": "Runda {round}",
       "rounds": "Rundele jocului",
       "won": "Bravo!"
@@ -59,6 +177,7 @@
     "title": "GeoGuesser"
   },
   "header": {
+    "archive": "Arhivă",
     "home": "Acasă",
     "language": "Limbă",
     "login": "Autentificare",
@@ -68,13 +187,15 @@
       "auto": "Temă: automată",
       "dark": "Temă: închisă",
       "light": "Temă: deschisă"
-    }
+    },
+    "leaderboards": "Clasamente"
   },
   "home": {
+    "archive": "Arhivă",
     "games": {
       "geo": {
-        "description": "Recunoaște 5 locuri din Cluj-Napoca după fotografie și plasează pinul cât mai aproape.",
-        "title": "ClujGuesser"
+        "description": "Recunoaște 5 locuri din România după fotografie și plasează pinul cât mai aproape.",
+        "title": "RoGuesser"
       },
       "logic": {
         "description": "Pune exact un soare pe fiecare rând, coloană și regiune colorată, fără să se atingă.",
@@ -94,26 +215,64 @@
       }
     },
     "play": "Joacă",
+    "practice": "Antrenament",
     "subtitle": "Cinci provocări zilnice noi în fiecare zi. Alege un joc și începe!",
     "title": "Jocurile zilei"
+  },
+  "leaderboards": {
+    "title": "Clasamente",
+    "gaveUp": "a renunțat",
+    "games": "Jocuri",
+    "scope": "Clasament",
+    "scopes": {
+      "global": "Global",
+      "friends": "Prieteni"
+    },
+    "today": "Jocul de azi. Se resetează cu puzzle-ul de mâine.",
+    "rank": "#",
+    "player": "Jucător",
+    "result": "Rezultat",
+    "you": "(tu)",
+    "points": "{points} punct | {points} puncte",
+    "empty": "Nimeni n-a terminat încă jocul de azi.",
+    "guestNote": "Conectează-te ca să apari în clasament.",
+    "friendsSignIn": "Conectează-te ca să vezi cum te clasezi printre prieteni.",
+    "friendsSoon": "Clasamentul cu prietenii vine în curând.",
+    "errors": {
+      "generic": "Clasamentul nu a putut fi încărcat."
+    }
   },
   "logic": {
     "board": "Grila jocului",
     "cell": {
       "empty": "Rândul {row}, coloana {col}: goală",
       "mark": "Rândul {row}, coloana {col}: X",
-      "sun": "Rândul {row}, coloana {col}: soare"
+      "sun": "Rândul {row}, coloana {col}: soare",
+      "hinted": "indiciu: aici e un soare"
     },
     "errors": {
       "generic": "Ceva nu a mers. Încearcă din nou."
     },
+    "hint": {
+      "label": "Indiciu",
+      "nothingLeft": "Fiecare rând are soarele lui sau un indiciu. Poți s-o faci!"
+    },
     "loading": "Se încarcă jocul",
     "mistakes": "Greșeli",
     "noPuzzle": "Nu există un puzzle pentru astăzi. Revino mâine!",
+    "practice": {
+      "newGrid": "Grilă nouă",
+      "noGrid": "Nu am putut face o grilă acum. Încearcă din nou.",
+      "playAgain": "Joacă din nou",
+      "size": "Mărime",
+      "sizeOption": "{size} × {size}",
+      "title": "Sunspots · Antrenament"
+    },
     "result": {
       "mistakes": "Nicio greșeală | O greșeală | {count} greșeli",
       "see": "Vezi rezultatul",
-      "title": "Felicitări!"
+      "title": "Felicitări!",
+      "hints": "Fără indicii | 1 indiciu (−{points} puncte) | {count} indicii (−{points} puncte)"
     },
     "title": "Sunspots",
     "toolbar": {
@@ -133,7 +292,8 @@
       "controls": {
         "mark": "Atinge o celulă o dată ca să pui un X acolo unde știi că nu e soare. X-urile sunt doar notițele tale.",
         "sun": "Atinge-o din nou ca să pui un soare și încă o dată ca s-o golești. Un soare care încalcă o regulă e respins și se numără ca greșeală.",
-        "score": "Scorul pornește de la 1000 și scade cu timpul, iar fiecare greșeală costă 50 de puncte. Când ai pus toți sorii, ai rezolvat puzzle-ul."
+        "score": "Scorul pornește de la 1000 și scade cu timpul, iar fiecare greșeală costă 50 de puncte. Când ai pus toți sorii, ai rezolvat puzzle-ul.",
+        "hint": "Te-ai blocat? Un indiciu îți arată o căsuță în care e un soare, pentru 100 de puncte. Soarele îl pui tu: întâi scoate sorii tăi care se lovesc de el, altfel contează ca greșeală."
       },
       "start": "Am înțeles"
     }
@@ -151,6 +311,11 @@
       "generic": "Ceva nu a mers. Încearcă din nou."
     },
     "finish": "Termină cu cel mai apropiat număr",
+    "hint": {
+      "label": "Indiciu",
+      "steps": "Pașii soluției",
+      "nothingLeft": "Ai toată soluția. Poți s-o faci!"
+    },
     "history": {
       "count": "{count} din {max} pași",
       "empty": "Încă niciun pas. Atinge un număr, apoi o operație și un al doilea număr.",
@@ -165,6 +330,11 @@
       "label": "Operații",
       "multiply": "Înmulțire",
       "subtract": "Scădere"
+    },
+    "practice": {
+      "newPuzzle": "Puzzle nou",
+      "playAgain": "Joacă din nou",
+      "title": "Numărăl · Antrenament"
     },
     "refused": {
       "not_positive": "Scăderea trebuie să dea un număr pozitiv: {step} nu se poate.",
@@ -185,7 +355,9 @@
       "see": "Vezi rezultatul",
       "solution": "O soluție posibilă",
       "steps": "{count} pas · minimul {min} | {count} pași · minimul {min}",
-      "stepsLabel": "Pași"
+      "stepsLabel": "Pași",
+      "hints": "Fără indicii | 1 indiciu (−{points} puncte) | {count} indicii (−{points} puncte)",
+      "hintsLabel": "Indicii"
     },
     "subtitle": "Puzzle-ul zilei · {date}",
     "target": "Ținta",
@@ -199,6 +371,22 @@
     },
     "title": "Numărăl",
     "undo": "Anulează pasul"
+  },
+  "profile": {
+    "title": "Profilul tău",
+    "loading": "Se încarcă profilul"
+  },
+  "subscription": {
+    "title": "Abonament",
+    "loading": "Se încarcă abonamentul",
+    "active": "Abonamentul tău este activ. Arhiva este deschisă pentru tine.",
+    "inactive": "Nu ești abonat. Abonează-te ca să deblochezi arhiva.",
+    "admin": "Ca administrator poți folosi tot, inclusiv arhiva.",
+    "activate": "Abonează-te",
+    "cancel": "Anulează abonamentul",
+    "errors": {
+      "generic": "Ceva nu a mers. Încearcă din nou."
+    }
   },
   "trivia": {
     "categories": {
@@ -217,17 +405,29 @@
       "right": "Corect!",
       "wrong": "Greșit. Răspunsul corect: {answer}"
     },
+    "hint": {
+      "label": "Indiciu",
+      "nothingLeft": "Au rămas doar două variante. Poți s-o faci!"
+    },
     "loading": "Se încarcă quiz-ul",
     "next": "Următoarea întrebare",
     "noPuzzle": "Nu există quiz pentru azi. Revino mâine!",
     "option": {
       "correct": "Răspuns corect",
-      "wrong": "Răspuns greșit"
+      "wrong": "Răspuns greșit",
+      "unanswered": "Fără răspuns",
+      "removed": "eliminată de indiciu"
     },
     "outcome": {
       "correct": "Întrebarea {number}: corect",
       "pending": "Întrebarea {number}: fără răspuns",
       "wrong": "Întrebarea {number}: greșit"
+    },
+    "practice": {
+      "newQuiz": "Quiz nou",
+      "playAgain": "Joacă din nou",
+      "title": "Trivia · Antrenament",
+      "tooFew": "Nu sunt destule întrebări pentru un quiz de antrenament acum. Încearcă mai târziu."
     },
     "progress": "Întrebarea {current}/{total}",
     "progressDots": "Răspunsurile tale",
@@ -235,26 +435,20 @@
       "comeback": "Revino mâine pentru un nou quiz!",
       "done": "Quiz terminat!",
       "none": "Mai încearcă mâine!",
-      "perfect": "Perfect! Toate răspunsurile corecte!"
+      "perfect": "Perfect! Toate răspunsurile corecte!",
+      "hinted": "cu indiciu",
+      "hints": "Fără indicii | 1 indiciu (jumătate de punct) | {count} indicii (câte jumătate de punct)"
     },
     "seeResult": "Vezi rezultatul",
     "title": "Trivia",
     "rules": {
-      "title": "Cum se joacă",
-      "rulesHeading": "Reguli",
-      "scoringHeading": "Punctaj",
-      "rules": {
-        "questions": "Primești 5 întrebări pe zi, din domenii diferite și de dificultăți diferite.",
-        "answer": "Alege unul dintre cele 4 răspunsuri. Afli imediat dacă e corect și, dacă nu, care era răspunsul bun.",
-        "final": "Un răspuns ales nu mai poate fi schimbat, iar întrebările vin pe rând, una câte una."
-      },
-      "scoring": {
-        "points": "Fiecare răspuns corect valorează un punct, deci scorul e din 5. Cu 5/5 ai un quiz perfect.",
-        "once": "Quiz-ul zilei se joacă o singură dată. Mâine primești întrebări noi.",
-        "time": "Ceasul merge doar cât joci, iar timpul tău apare la final, lângă scor."
-      },
-      "start": "Am înțeles",
-      "help": "Reguli"
+      "questions": "Primești 5 întrebări pe zi, din domenii diferite și de dificultăți diferite.",
+      "answer": "Alege unul dintre cele 4 răspunsuri. Afli imediat dacă e corect și, dacă nu, care era răspunsul bun.",
+      "final": "Un răspuns ales nu mai poate fi schimbat, iar întrebările vin pe rând, una câte una.",
+      "points": "Fiecare răspuns corect valorează un punct, deci scorul e din 5. Cu toate răspunsurile corecte ai un quiz perfect.",
+      "hint": "Te-ai blocat? Indiciul 50/50 taie două variante greșite, o dată pe întrebare. Un răspuns corect după indiciu valorează doar o jumătate de punct.",
+      "once": "Quiz-ul zilei se joacă o singură dată. Mâine primești întrebări noi.",
+      "time": "Ceasul merge doar cât joci. La scor egal, în clasament e mai sus cine a terminat mai repede."
     }
   },
   "word": {
@@ -266,14 +460,33 @@
       "not_a_word": "Cuvântul nu este în listă",
       "tooShort": "Cuvântul trebuie să aibă 5 litere"
     },
+    "hint": {
+      "label": "Indiciu",
+      "nothingLeft": "Ai toate literele. Poți s-o faci!",
+      "revealed": "Litere din indicii: {letters}"
+    },
     "keyboard": "Tastatură",
     "loading": "Se încarcă jocul",
     "noPuzzle": "Nu există un cuvânt pentru astăzi. Revino mâine!",
+    "practice": {
+      "lost": "Data viitoare iese!",
+      "newWord": "Cuvânt nou",
+      "playAgain": "Joacă din nou",
+      "title": "Cuvântăl · Antrenament"
+    },
     "result": {
       "answer": "Cuvântul",
+      "guesses": "Nicio încercare | 1 încercare | {count} încercări",
+      "hints": "Fără indicii | 1 indiciu | {count} indicii",
       "lost": "Mai încearcă mâine!",
       "see": "Vezi rezultatul",
       "won": "Felicitări!"
+    },
+    "rules": {
+      "colors": "După fiecare încercare literele își schimbă culoarea: verde e în cuvânt și la locul ei, galben e în cuvânt, dar în alt loc, gri nu e în cuvânt.",
+      "guess": "Ghicește cuvântul de 5 litere din cel mult 6 încercări. Fiecare încercare trebuie să fie un cuvânt din listă.",
+      "hint": "Te-ai blocat? Un indiciu îți arată o literă din cuvânt pe care n-ai găsit-o încă. Fiecare indiciu costă {points} puncte.",
+      "score": "Ghicit din prima valorează 6 puncte, iar fiecare încercare în plus costă 1. Un cuvânt ghicit primește mereu cel puțin 1 punct."
     },
     "title": "Cuvântăl"
   }

@@ -15,6 +15,7 @@ export function answerTo(question: number, correct: boolean): Answer {
     choice: correct ? correctChoice : correctChoice + 1,
     correct_choice: correctChoice,
     is_correct: correct,
+    hinted: false,
   }
 }
 
@@ -22,12 +23,15 @@ export function makeGame(overrides: Partial<TriviaGame> = {}): TriviaGame {
   return {
     date: '2026-11-11',
     status: 'in_progress',
+    given_up: false,
     questions,
     answers: [],
+    hints: [],
     score: null,
     max_score: 5,
     solved: null,
     duration_ms: null,
+    solution: null,
     ...overrides,
   }
 }

@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Dayzle: a web platform with five daily puzzle games: Cuvântăl (a Romanian Wordle), a Queens-style
-logic game, a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Cluj-Napoca.
+logic game, a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Romania.
 
 - `backend/`: REST API. Python 3.14, Django 6.1, Django REST Framework, PostgreSQL 16,
   drf-spectacular.
@@ -17,9 +17,10 @@ hand-authored in Django admin as a `DailyPuzzle(game, date)` calendar row plus a
 content model (except Geo, whose day is made from random locations on first open); only
 today's puzzle is playable; one `GameResult` per player and puzzle holds progress and the final
 `score` (higher is better) and server-measured `duration_ms` (active time only: heartbeats
-every 15 s while the game is visible, gaps capped at 30 s). Login,
-subscriptions, archive, leaderboards, stats and friends are deferred: don't build them unless
-asked. A custom `accounts.User` exists but is unused, except for Django admin logins.
+every 15 s while the game is visible, gaps capped at 30 s). Subscribers and admins (the
+`IsSubscriber` permission from `apps.common.permissions`) can practice: rounds kept in
+`results.PracticeGame`, never in `GameResult`, so practice never counts (all five games). Archive,
+leaderboards, stats and friends are deferred: don't build them unless asked.
 
 ## Git commits
 
@@ -159,9 +160,11 @@ Run frontend tools with Node 24: on the host, or in the `frontend` compose servi
 ### Shared frontend pieces
 
 - `src/api/http.ts`: `http` and `ApiError`.
-- `src/shared/components`: `AppButton`, `AppCard`, `AppDialog`, `AppMessage`, `AppSpinner` wrap
-  PrimeVue; use them instead of PrimeVue, and add a wrapper for any other component you need.
-  Also `GameShell`, `ResultCard`, `ErrorState`. `ShareButton` and `Timer` are still placeholders.
+- `src/shared/components`: `AppButton`, `AppCard`, `AppDialog`, `AppMessage`, `AppSelect`,
+  `AppSpinner` wrap PrimeVue; use them instead of PrimeVue, and add a wrapper for any other
+  component you need.
+  Also `GameShell`, `ResultCard`, `ErrorState`, `LockedPage`, `NewGameConfirm`. `ShareButton` and
+  `Timer` are still placeholders.
 - `src/shared/composables/useHeartbeat.ts`: beats every 15 s while active and the page is visible.
 - `src/shared/stores/theme.ts`: light, dark or auto, remembered in the browser.
 - `src/app/layouts/AppHeader.vue`: only the theme and RO/EN controls.
