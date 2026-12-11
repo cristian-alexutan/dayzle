@@ -7,6 +7,9 @@ export interface UserProfile {
   first_name: string
   last_name: string
   display_name: string
+  is_subscriber: boolean
+  /** What the account can use: `subscriber` and `admin` can play the archive. */
+  tier: 'user' | 'subscriber' | 'admin'
 }
 
 export interface SessionState {

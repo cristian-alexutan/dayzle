@@ -1,4 +1,5 @@
 from django.apps import AppConfig
+from django.db.models.signals import post_migrate
 
 
 class StatsConfig(AppConfig):
@@ -6,9 +7,7 @@ class StatsConfig(AppConfig):
     label = "stats"
 
     def ready(self) -> None:
-        from apps.results.signals import game_finished
+        from . import receivers  # noqa: F401
+        from .services import sync_definitions
 
-        from .services import on_game_finished
-
-        # Streaks follow every finished game; results never imports stats.
-        game_finished.connect(on_game_finished, dispatch_uid="stats.streaks")
+        post_migrate.connect(sync_definitions, sender=self)

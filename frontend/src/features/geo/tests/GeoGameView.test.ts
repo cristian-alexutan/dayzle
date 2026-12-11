@@ -269,6 +269,51 @@ describe('GeoGameView', () => {
     wrapper.unmount()
   })
 
+  it('gives up after the confirmation and shows every round on the end screen', async () => {
+    const wrapper = await mountView(jsonResponse(200, afterFirstGuess))
+    const missed = [2, 3, 4, 5].map((round) => ({ round, location: { lat: 46.8, lng: 23.6 } }))
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        ...afterFirstGuess,
+        status: 'completed',
+        given_up: true,
+        current_round: null,
+        panorama_id: null,
+        solved: false,
+        duration_ms: 40_000,
+        missed_rounds: missed,
+      }),
+    )
+
+    await click(wrapper, '[data-test="give-up"]')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    document.body.querySelector<HTMLElement>('[data-test="give-up-confirm"]')!.click()
+    await flushPromises()
+
+    const [url, init] = fetchMock.mock.calls[1]!
+    expect(url).toBe('/api/v1/games/geo/today/give-up/')
+    expect(init.method).toBe('POST')
+    const result = wrapper.findComponent(GeoResult)
+    expect(result.find('h2').text()).toBe('Ai renunțat')
+    expect(result.text()).toContain('594/5000')
+    expect(result.findAll('[data-test="result-round"]')).toHaveLength(1)
+    expect(result.findAll('[data-test="result-missed"]')).toHaveLength(4)
+    expect(result.findComponent(GeoMap).props('missed')).toEqual(missed)
+    wrapper.unmount()
+  })
+
+  it('stops the clock while the give-up question is open', async () => {
+    vi.useFakeTimers()
+    const wrapper = await mountView(jsonResponse(200, afterFirstGuess))
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await click(wrapper, '[data-test="give-up"]')
+    await vi.advanceTimersByTimeAsync(30_000)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
   it('keeps the pin and explains when the server refuses a point outside the region', async () => {
     const wrapper = await mountView(jsonResponse(200, newGame))
 
@@ -319,7 +364,8 @@ describe('GeoGameView', () => {
 
     expect(wrapper.find('[data-test="no-puzzle"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('GeoGuesser nu este disponibil acum.')
-    expect(wrapper.find('button').exists()).toBe(false)
+    // Only the rules ("?") are left to open.
+    expect(wrapper.find('button:not([data-test="how-to-play"])').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -360,7 +406,7 @@ describe('GeoGameView', () => {
     const wrapper = await mountView(errorResponse(500, 'server_error'))
     fetchMock.mockResolvedValueOnce(jsonResponse(200, afterFirstGuess))
 
-    await click(wrapper, 'button')
+    await click(wrapper, 'button:not([data-test="how-to-play"])')
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(wrapper.find('[data-test="round"]').exists()).toBe(true)

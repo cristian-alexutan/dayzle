@@ -24,7 +24,6 @@ export function makeGame(overrides: Partial<TriviaGame> = {}): TriviaGame {
     date: '2026-11-11',
     status: 'in_progress',
     given_up: false,
-    solution: null,
     questions,
     answers: [],
     hints: [],
@@ -32,6 +31,7 @@ export function makeGame(overrides: Partial<TriviaGame> = {}): TriviaGame {
     max_score: 5,
     solved: null,
     duration_ms: null,
+    solution: null,
     ...overrides,
   }
 }

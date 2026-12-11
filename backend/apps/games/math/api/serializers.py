@@ -42,16 +42,14 @@ class PlayedStepSerializer(serializers.Serializer):
     result = serializers.IntegerField()
 
 
-class MathGameSerializer(serializers.Serializer):
-    """The player's board. Results and the puzzle's secrets stay null until the game ends.
+class _MathBoardSerializer(serializers.Serializer):
+    """A board, daily or practice. Results and the puzzle's secrets stay null until the game ends.
 
     ``solution``, ``min_operations`` and ``difficulty`` are secret while playing, since they
     hint at the answer. ``given_up``: the player gave up (completed, unsolved, score 0, and no
     ``final_result``, ``distance`` or ``operations``).
     """
 
-    date = serializers.DateField(source="math_puzzle.daily_puzzle.date")
-    status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
     given_up = serializers.BooleanField(source="result.given_up")
     target = serializers.IntegerField(source="math_puzzle.target")
     numbers = serializers.ListField(child=serializers.IntegerField(), source="math_puzzle.numbers")
@@ -62,16 +60,22 @@ class MathGameSerializer(serializers.Serializer):
     operations = serializers.SerializerMethodField()
     solved = serializers.SerializerMethodField()
     score = serializers.SerializerMethodField()
-    duration_ms = serializers.SerializerMethodField()
     solution = serializers.SerializerMethodField()
     min_operations = serializers.SerializerMethodField()
     difficulty = serializers.SerializerMethodField()
     hints = serializers.SerializerMethodField()
+    hint_steps = serializers.SerializerMethodField()
     hint_penalty = serializers.SerializerMethodField()
 
     def get_hints(self, game) -> int:
-        """How many hints the player took; each costs ``hint_penalty`` points at the end."""
+        """How many steps of the solution hints have shown; each costs ``hint_penalty`` points."""
         return game.result.details.get("hints", 0)
+
+    # The solution's first steps, as many as hints have shown: only these are revealed early.
+    @extend_schema_field(PlayedStepSerializer(many=True))
+    def get_hint_steps(self, game) -> list[dict]:
+        shown = game.math_puzzle.solution[: game.result.details.get("hints", 0)]
+        return PlayedStepSerializer(shown, many=True).data
 
     def get_hint_penalty(self, game) -> int:
         return rules.HINT_PENALTY
@@ -104,9 +108,6 @@ class MathGameSerializer(serializers.Serializer):
     def get_score(self, game) -> int | None:
         return game.result.score if self._finished(game) else None
 
-    def get_duration_ms(self, game) -> int | None:
-        return game.result.duration_ms if self._finished(game) else None
-
     # Secret until the game is finished: the example solution gives the answer away.
     @extend_schema_field(PlayedStepSerializer(many=True, allow_null=True))
     def get_solution(self, game) -> list[dict] | None:
@@ -122,22 +123,20 @@ class MathGameSerializer(serializers.Serializer):
         return game.math_puzzle.difficulty if self._finished(game) else None
 
 
-class StepSerializer(serializers.Serializer):
-    left = serializers.IntegerField()
-    op = serializers.ChoiceField(choices=OPERATORS)
-    right = serializers.IntegerField()
+class MathGameSerializer(_MathBoardSerializer):
+    """The player's daily board."""
+
+    date = serializers.DateField(source="math_puzzle.daily_puzzle.date")
+    status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
+    duration_ms = serializers.SerializerMethodField()
+
+    def get_duration_ms(self, game) -> int | None:
+        return game.result.duration_ms if self._finished(game) else None
 
 
-class HintResultSerializer(serializers.Serializer):
-    """A hint and the updated board. Exactly one of ``pair`` and ``restart`` is set.
+class MathPracticeSerializer(_MathBoardSerializer):
+    """The player's practice board, a freshly generated puzzle apart from the daily one."""
 
-    ``pair``: the two numbers of the board to combine next (the operator stays secret).
-    ``restart``: the board can no longer reach the target; the first step of a solution from
-    the starting numbers, operator included.
-    """
-
-    pair = serializers.ListField(
-        child=serializers.IntegerField(), min_length=2, max_length=2, allow_null=True
+    status = serializers.ChoiceField(
+        choices=GameResult.Status.choices, source="result.status", read_only=True
     )
-    restart = StepSerializer(allow_null=True)
-    game = MathGameSerializer()

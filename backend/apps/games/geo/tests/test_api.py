@@ -55,6 +55,7 @@ def test_regions_lists_the_default_region_first(api_client):
         "key": "cluj-napoca",
         "name": "Cluj-Napoca",
         "bounds": {"south": 46.735, "west": 23.53, "north": 46.805, "east": 23.67},
+        "has_daily_game": True,
     }
     assert [region["name"] for region in response.json()] == ["Cluj-Napoca", "Alba Iulia"]
 
@@ -190,12 +191,12 @@ def test_today_is_made_on_first_open(api_client):
     assert response.json()["date"] == today_in_romania().isoformat()
 
 
-def test_past_and_future_days(api_client, puzzle):
+def test_past_days_are_closed_to_guests_and_future_days_have_no_puzzle(api_client, puzzle):
     yesterday = (today_in_romania() - timedelta(days=1)).isoformat()
     tomorrow = (today_in_romania() + timedelta(days=1)).isoformat()
 
     assert api_client.get(f"/api/v1/games/geo/{yesterday}/").json()["error"]["code"] == (
-        "archive_unavailable"
+        "authentication_required"
     )
     assert api_client.get(f"/api/v1/games/geo/{tomorrow}/").json()["error"]["code"] == ("no_puzzle")
 

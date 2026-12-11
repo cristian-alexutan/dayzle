@@ -1,7 +1,7 @@
 // useQuizProgress: where the player is in the quiz, rebuilt from the server's answers.
 import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue'
 
-import type { Answer, ChoiceState, TriviaGame } from '../types'
+import type { Answer, ChoiceState, TriviaBoardGame } from '../types'
 
 export type QuestionOutcome = 'correct' | 'wrong' | 'pending'
 
@@ -10,7 +10,7 @@ export type QuestionOutcome = 'correct' | 'wrong' | 'pending'
  * the server left it. Right after an answer, that question stays on screen with its feedback
  * (`reviewing`) until the player moves on with `next()`.
  */
-export function useQuizProgress(game: MaybeRefOrGetter<TriviaGame | undefined>) {
+export function useQuizProgress(game: MaybeRefOrGetter<TriviaBoardGame | undefined>) {
   const reviewing = ref<number | null>(null)
 
   const questions = computed(() => toValue(game)?.questions ?? [])

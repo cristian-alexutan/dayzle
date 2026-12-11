@@ -28,11 +28,13 @@ class BoundsSerializer(serializers.Serializer):
 
 
 class RegionSerializer(serializers.Serializer):
-    """A region the player can choose. Its bounds limit the guess map; they aren't secret."""
+    """A region the player can choose. Its bounds limit the guess map; they aren't secret.
+    ``has_daily_game``: false for a region that's only for practice."""
 
     key = serializers.CharField()
     name = serializers.CharField()
     bounds = BoundsSerializer()
+    has_daily_game = serializers.BooleanField()
 
 
 class PointSerializer(serializers.Serializer):
@@ -67,17 +69,27 @@ class HintCircleSerializer(serializers.Serializer):
     radius_m = serializers.IntegerField()
 
 
-class GeoGameSerializer(serializers.Serializer):
-    """The player's game. Only the current round's panorama is sent, never its coordinates.
+class PracticeInputSerializer(serializers.Serializer):
+    region = serializers.SlugField(
+        required=False,
+        help_text="The region's key. Defaults to the region of the last practice, or the "
+        "default region.",
+    )
+
+
+class _GeoBoardSerializer(serializers.Serializer):
+    """A game, daily or practice. Only the current round's panorama is sent, never its
+    coordinates.
 
     A location's coordinates appear only in ``results``, after its round is guessed, or in
-    ``missed_rounds`` once the player gave up (``given_up``). ``solved`` and ``duration_ms`` stay
-    null until the game ends.
+    ``missed_rounds`` once the player gave up (``given_up``). ``solved`` stays null until the
+    game ends.
     """
 
-    date = serializers.DateField(source="puzzle.daily_puzzle.date")
-    region = RegionSerializer(source="puzzle.region")
-    status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
+    region = RegionSerializer()
+    status = serializers.ChoiceField(
+        choices=GameResult.Status.choices, source="result.status", read_only=True
+    )
     given_up = serializers.BooleanField(source="result.given_up")
     rounds = serializers.SerializerMethodField()
     current_round = serializers.SerializerMethodField()
@@ -89,7 +101,6 @@ class GeoGameSerializer(serializers.Serializer):
     hints = serializers.SerializerMethodField()
     hint_penalty = serializers.SerializerMethodField()
     solved = serializers.SerializerMethodField()
-    duration_ms = serializers.SerializerMethodField()
 
     def _guesses(self, game) -> list[dict]:
         return game.result.details.get("guesses", [])
@@ -162,5 +173,16 @@ class GeoGameSerializer(serializers.Serializer):
     def get_solved(self, game) -> bool | None:
         return game.result.solved if self._finished(game) else None
 
+
+class GeoGameSerializer(_GeoBoardSerializer):
+    """The player's daily game; ``duration_ms`` stays null until the game ends."""
+
+    date = serializers.DateField(source="puzzle.daily_puzzle.date")
+    duration_ms = serializers.SerializerMethodField()
+
     def get_duration_ms(self, game) -> int | None:
         return game.result.duration_ms if self._finished(game) else None
+
+
+class GeoPracticeSerializer(_GeoBoardSerializer):
+    """The player's practice game, in a region they chose, apart from the daily one."""

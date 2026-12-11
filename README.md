@@ -54,11 +54,17 @@ each developer's location bank lives only in their database. Put a server key in
 week's worth for every active region; without a key, Geo is skipped. The default region is
 **Romania**: its locations are kept inside a simplified outline of the country, at least 5 km from
 the border, so none come from a neighbouring country inside its bounding box. Cluj-Napoca, the
-first region, is still playable with `?region=cluj-napoca`. Related commands:
-`python manage.py generate_locations [--region romania] [--count 50]` adds random panoramas,
-`check_panoramas [--days 7 | --all]` refreshes their coordinates from Google and deactivates
-removed ones (Google allows storing panorama IDs, but coordinates only as a cache, so run it
-regularly), and `prepare_geo_days [--days 7]` makes the coming days' games in advance.
+first region, is still playable with `?region=cluj-napoca`. București, Bacău, Galați, Satu Mare,
+Zalău and Huși are only for practice: they're active but have no daily games
+(`Region.has_daily_game` off), so `seed_dev` fills their banks without making days for them.
+That's 8 regions, so the first `seed_dev` with a key makes more Street View requests and takes
+longer. In production, run `generate_locations --region <key>` once for each city, since
+nothing fills their banks there.
+Related commands: `python manage.py generate_locations [--region romania] [--count 50]` adds
+random panoramas, `check_panoramas [--days 7 | --all]` refreshes their coordinates from Google
+and deactivates removed ones (Google allows storing panorama IDs, but coordinates only as a
+cache, so run it regularly), and `prepare_geo_days [--days 7]` makes the coming days' games in
+advance, for the regions with daily games.
 
 > **Set up before the backend foundation (PR #2) was merged?** The custom user model requires a
 > one-time database reset: `docker compose down -v`, then steps 3 and 4 again.
@@ -228,11 +234,28 @@ The first demo only needs the five games playable. Decisions for the MVP:
 - **Validation:** Word and GeoGuesser check every guess on the server (the answer is secret);
   the logic and math games give instant feedback in the browser and are fully re-checked on
   submit.
+- **Practice for subscribers.** A signed-in user subscribes or cancels on their profile page, and
+  an admin can tick `is_subscriber` on a user in Django admin (no payments yet). Subscribers and
+  admins can practice a game as often as they like (`/games/<game>/practice`, for all five games)
+  with a random puzzle that is never a daily one from today on (Math generates a fresh one, of a
+  random difficulty; a Trivia practice uses no question of today's or a coming day's quiz; Geo is
+  played in a region the player picks: Romania, the default, or one of seven cities; Sunspots
+  generates a grid with one solution, 5 × 5 to 8 × 8 as the player picks, timed and scored like
+  the daily). Practice is kept in `PracticeGame`, apart from `GameResult`, so it never uses up or
+  blocks the daily game and never counts for leaderboards, stats or streaks.
 - **UI library: PrimeVue** (Aura theme).
 
 **After the demo** (already decided): Google login with session cookies, guest results moving
 to the account on login, subscriptions set by admins, archive access for subscribers, per-game
-daily and friends leaderboards (`score` descending, then `duration_ms`), stats and streaks.
+daily and friends leaderboards, stats and streaks.
+
+**Leaderboards** (`GET /api/v1/leaderboards/<game>/today/`) rank today's completed results of
+signed-in players; guests can view them but aren't on them, and archive results never count.
+Every game ranks by `score` descending, then less time: each game's score already counts what
+matters to it (guesses, time, mistakes, hints), so the board agrees with the result card. Scores
+are shown as the game shows them (Trivia's half points: 7 → 3.5). A given-up game stays on the
+board with its score, below finished games with the same score (in Logic, last). See
+`apps/leaderboards/rules.py`.
 
 ## Architecture
 

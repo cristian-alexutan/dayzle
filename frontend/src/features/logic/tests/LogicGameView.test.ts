@@ -44,8 +44,6 @@ function requestsTo(path: string) {
 
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
-  // Most tests are about playing, so the first-time rules dialog stays closed.
-  localStorage.setItem('dayzle.logic.tutorialSeen', 'yes')
 })
 
 afterEach(() => {
@@ -198,22 +196,17 @@ describe('LogicGameView', () => {
     wrapper.unmount()
   })
 
-  it('opens the rules before loading the game the first time, and not again', async () => {
-    localStorage.clear()
-    const first = await mountView()
-    expect(document.body.querySelector('[data-test="tutorial"]')).not.toBeNull()
-    expect(fetchMock).not.toHaveBeenCalled() // the clock hasn't started
-
-    fetchMock.mockResolvedValueOnce(jsonResponse(200, makeGame()))
-    ;(document.body.querySelector('[data-test="tutorial-start"]') as HTMLElement).click()
-    await flushPromises()
+  it('loads the game right away and opens the rules from the ? button', async () => {
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
     expect(requestsTo('/games/logic/today/')).toHaveLength(1)
-    first.unmount()
-    document.body.innerHTML = ''
+    expect(document.body.querySelector('[data-test="how-to-play-rules"]')).toBeNull()
 
-    const second = await mountView(jsonResponse(200, makeGame()))
-    expect(document.body.querySelector('[data-test="tutorial"]')).toBeNull()
-    second.unmount()
+    await wrapper.find('[data-test="how-to-play"]').trigger('click')
+    await flushPromises()
+    const rules = document.body.querySelector('[data-test="rules-logic"]')
+    expect(rules?.textContent).toContain('diagonală')
+    expect(rules?.textContent).toContain('100 de puncte')
+    wrapper.unmount()
   })
 
   it('shows a message when there is no puzzle today', async () => {
@@ -248,6 +241,54 @@ describe('LogicGameView', () => {
 
     expect(wrapper.find('[data-test="hint-notice"]').text()).toContain('Poți s-o faci!')
     expect(wrapper.find('[data-test="error"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('gives up after the confirmation and shows the solution on the board', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame({ marks: [[0, 0]] })))
+    const gaveUp = makeGame({
+      status: 'completed',
+      given_up: true,
+      marks: [[0, 0]],
+      solved: false,
+      score: 0,
+      solution: [
+        [0, 0],
+        [1, 1],
+      ],
+    })
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, gaveUp))
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    expect(requestsTo('/give-up/')).toHaveLength(0)
+    document.body.querySelector<HTMLElement>('[data-test="give-up-confirm"]')!.click()
+    await flushPromises()
+
+    expect(requestsTo('/games/logic/today/give-up/')).toHaveLength(1)
+    const cells = wrapper.findAll('[data-test="cell"]')
+    expect(cells.map((cell) => cell.find('.pi-sun').exists())).toEqual([true, false, false, true])
+    expect(wrapper.find('[data-test="give-up"]').exists()).toBe(false)
+    vi.advanceTimersByTime(600)
+    await flushPromises()
+    const dialog = document.body.querySelector('[role="dialog"]')!.textContent
+    expect(dialog).toContain('Ai renunțat')
+    expect(dialog).toContain('0/1000')
+    expect(dialog).not.toContain('Timp')
+    wrapper.unmount()
+  })
+
+  it('stops the clock while the give-up question is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await wrapper.find('[data-test="give-up"]').trigger('click')
+    await flushPromises()
+    vi.advanceTimersByTime(30_000)
+
+    expect(requestsTo('/heartbeat/')).toHaveLength(0)
     wrapper.unmount()
   })
 

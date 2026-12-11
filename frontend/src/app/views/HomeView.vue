@@ -1,37 +1,63 @@
-<!--
-  HomeView: Landing page displaying cards for the five daily puzzle games, with the player's
-  daily streak, each game's streak and a panel with each game's stats (guests are asked to
-  sign in instead).
--->
+<!-- HomeView: Landing page displaying cards for the five daily puzzle games. -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { useStreaksQuery } from '@/api/stats'
-import { GameStatsPanel } from '@/features/stats'
+import { useSessionQuery } from '@/features/auth'
 import AppCard from '@/shared/components/AppCard.vue'
-import SignInPrompt from '@/shared/components/SignInPrompt.vue'
-import StreakBadge from '@/shared/components/StreakBadge.vue'
 
 interface GameItem {
   key: 'word' | 'logic' | 'math' | 'trivia' | 'geo'
   path: string
   icon: string
+  practicePath?: string
 }
 
 const GAMES: readonly GameItem[] = [
-  { key: 'word', path: '/games/word', icon: 'pi pi-align-left' },
-  { key: 'logic', path: '/games/logic', icon: 'pi pi-sun' },
-  { key: 'math', path: '/games/math', icon: 'pi pi-calculator' },
-  { key: 'trivia', path: '/games/trivia', icon: 'pi pi-question-circle' },
-  { key: 'geo', path: '/games/geo', icon: 'pi pi-map-marker' },
+  {
+    key: 'word',
+    path: '/games/word',
+    icon: 'pi pi-align-left',
+    practicePath: '/games/word/practice',
+  },
+  {
+    key: 'logic',
+    path: '/games/logic',
+    icon: 'pi pi-sun',
+    practicePath: '/games/logic/practice',
+  },
+  {
+    key: 'math',
+    path: '/games/math',
+    icon: 'pi pi-calculator',
+    practicePath: '/games/math/practice',
+  },
+  {
+    key: 'trivia',
+    path: '/games/trivia',
+    icon: 'pi pi-question-circle',
+    practicePath: '/games/trivia/practice',
+  },
+  {
+    key: 'geo',
+    path: '/games/geo',
+    icon: 'pi pi-map-marker',
+    practicePath: '/games/geo/practice',
+  },
 ]
 
 const { t } = useI18n()
-
-/** The player's streaks: null for a guest, undefined while loading or when they can't load. */
-const streaksQuery = useStreaksQuery()
-const streaks = computed(() => streaksQuery.data.value)
+const session = useSessionQuery()
+/**
+ * Practice is for subscribers and admins; everyone else sees its link with a lock. Until the
+ * session has loaded nobody is shown as locked, so subscribers don't see the lock flash.
+ */
+const practiceLocked = computed(() => {
+  const loaded = session.data.value
+  if (!loaded) return false
+  const tier = loaded.user?.tier
+  return tier !== 'subscriber' && tier !== 'admin'
+})
 </script>
 
 <template>
@@ -39,13 +65,6 @@ const streaks = computed(() => streaksQuery.data.value)
     <section class="home-page__hero">
       <h1 class="home-page__title" data-test="home-title">{{ t('home.title') }}</h1>
       <p class="home-page__subtitle">{{ t('home.subtitle') }}</p>
-      <p v-if="streaks" class="home-page__streak" data-test="platform-streak">
-        <span>{{ t('common.streak.platform') }}</span>
-        <StreakBadge :count="streaks.platform.current" size="large" />
-      </p>
-      <p v-else-if="streaks === null" class="home-page__streak">
-        <SignInPrompt :message="t('common.streak.signIn')" />
-      </p>
     </section>
 
     <section class="home-page__grid" :aria-label="t('home.title')">
@@ -74,24 +93,39 @@ const streaks = computed(() => streaksQuery.data.value)
           <p class="game-card__description" :data-test="`game-description-${game.key}`">
             {{ t(`home.games.${game.key}.description`) }}
           </p>
-          <GameStatsPanel :game="game.key" />
         </template>
 
         <template #footer>
           <div class="game-card__footer">
-            <StreakBadge
-              v-if="streaks"
-              :count="streaks.games[game.key].current"
-              :data-test="`game-streak-${game.key}`"
-            />
             <RouterLink
-              :to="game.path"
-              class="game-card__play-link"
-              :data-test="`game-play-${game.key}`"
+              :to="{ path: '/archive', query: { game: game.key } }"
+              class="game-card__archive-link"
+              :data-test="`game-archive-${game.key}`"
             >
-              <i class="pi pi-play" aria-hidden="true" />
-              <span>{{ t('home.play') }}</span>
+              <i class="pi pi-history" aria-hidden="true" />
+              <span>{{ t('home.archive') }}</span>
             </RouterLink>
+            <div class="game-card__actions">
+              <RouterLink
+                v-if="game.practicePath"
+                :to="game.practicePath"
+                class="game-card__practice-link"
+                :data-test="`game-practice-${game.key}`"
+                :aria-label="practiceLocked ? t('home.practiceLocked') : undefined"
+                :title="practiceLocked ? t('home.practiceLocked') : undefined"
+              >
+                <i :class="practiceLocked ? 'pi pi-lock' : 'pi pi-refresh'" aria-hidden="true" />
+                <span>{{ t('home.practice') }}</span>
+              </RouterLink>
+              <RouterLink
+                :to="game.path"
+                class="game-card__play-link"
+                :data-test="`game-play-${game.key}`"
+              >
+                <i class="pi pi-play" aria-hidden="true" />
+                <span>{{ t('home.play') }}</span>
+              </RouterLink>
+            </div>
           </div>
         </template>
       </AppCard>
@@ -126,20 +160,6 @@ const streaks = computed(() => streaksQuery.data.value)
   max-width: 36rem;
   font-size: 1.05rem;
   color: var(--dz-text-muted);
-}
-
-.home-page__streak {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 1rem 0 0;
-  color: var(--dz-text-muted);
-}
-
-/* Without a streak badge, the play button stays on the right. */
-.game-card__play-link {
-  margin-left: auto;
 }
 
 .home-page__grid {
@@ -214,7 +234,29 @@ const streaks = computed(() => streaksQuery.data.value)
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
   padding-top: 0.25rem;
+}
+
+.game-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.game-card__archive-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--dz-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.game-card__archive-link:hover {
+  color: var(--dz-text);
 }
 
 .game-card__play-link {
@@ -229,6 +271,23 @@ const streaks = computed(() => streaksQuery.data.value)
   font-weight: 700;
   text-decoration: none;
   transition: background-color 0.15s ease;
+}
+
+.game-card__practice-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--dz-border-strong);
+  border-radius: 9999px;
+  color: var(--dz-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.game-card__practice-link:hover {
+  border-color: var(--dz-primary-strong);
 }
 
 .game-card__play-link:hover {

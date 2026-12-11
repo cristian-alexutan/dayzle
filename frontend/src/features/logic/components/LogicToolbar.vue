@@ -1,4 +1,4 @@
-<!-- LogicToolbar: the clock and mistakes, and the buttons to undo, clear and see the rules. -->
+<!-- LogicToolbar: the clock and mistakes, and the buttons to undo and clear. -->
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
@@ -14,7 +14,7 @@ defineProps<{
   playing: boolean
 }>()
 
-defineEmits<{ undo: []; clear: []; help: [] }>()
+defineEmits<{ undo: []; clear: [] }>()
 
 const { t } = useI18n()
 </script>
@@ -52,15 +52,6 @@ const { t } = useI18n()
           @click="$emit('clear')"
         />
       </template>
-      <AppButton
-        icon="pi pi-question-circle"
-        :label="t('logic.toolbar.help')"
-        severity="secondary"
-        text
-        size="small"
-        data-test="help"
-        @click="$emit('help')"
-      />
     </div>
   </div>
 </template>

@@ -63,7 +63,26 @@ def test_regions_list_romania_first(api_client):
         "key": "romania",
         "name": "România",
         "bounds": {"south": 43.6, "west": 20.2, "north": 48.3, "east": 29.8},
+        "has_daily_game": True,
     }
+
+
+def test_the_practice_cities_are_active_without_daily_games(romania):
+    cities = Region.objects.filter(has_daily_game=False)
+
+    assert set(cities.values_list("key", flat=True)) == {
+        "bucuresti",
+        "bacau",
+        "galati",
+        "satu-mare",
+        "zalau",
+        "husi",
+    }
+    for city in cities:
+        assert city.is_active and not city.is_default
+        center = rules.Point((city.south + city.north) / 2, (city.west + city.east) / 2)
+        outline = [rules.Point(lat, lng) for lat, lng in romania.outline]
+        assert rules.inside_outline(center, outline, 0)
 
 
 def test_the_daily_game_is_played_across_romania(api_client, city_locations):

@@ -14,7 +14,15 @@ from .selectors import last_used_dates
 
 @admin.register(Region)
 class RegionAdmin(admin.ModelAdmin):
-    list_display = ["name", "key", "is_active", "is_default", "score_scale_m", "min_spacing_m"]
+    list_display = [
+        "name",
+        "key",
+        "is_active",
+        "has_daily_game",
+        "is_default",
+        "score_scale_m",
+        "min_spacing_m",
+    ]
     # Changing the bounds or outline would leave locations outside them, so they're fixed.
     readonly_fields = ["key", "name", "south", "west", "north", "east", "outline", "is_default"]
 

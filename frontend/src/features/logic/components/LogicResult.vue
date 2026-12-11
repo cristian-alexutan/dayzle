@@ -1,29 +1,32 @@
-<!-- LogicResult: the end-of-game dialog: the score out of 1000, the mistakes and the time. -->
+<!-- LogicResult: the end-of-game dialog: the score out of 1000, the mistakes and the time.
+     In practice, with a button to play again. -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AppButton from '@/shared/components/AppButton.vue'
 import AppDialog from '@/shared/components/AppDialog.vue'
-import GameStreak from '@/shared/components/GameStreak.vue'
+import EarnedBadges from '@/shared/components/EarnedBadges.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 
-import { useGameStreak } from '../api/queries'
-import type { LogicGame } from '../types'
+import { useEarnedBadges } from '../api/queries'
+import type { LogicBoardGame } from '../types'
 
-const props = defineProps<{ game: LogicGame }>()
+const props = defineProps<{ game: LogicBoardGame; practice?: boolean; starting?: boolean }>()
+const emit = defineEmits<{ playAgain: [] }>()
 const visible = defineModel<boolean>('visible', { required: true })
 
-/** This game's streak, now that the game is finished: null for a guest, undefined while loading. */
-const streak = useGameStreak('logic')
-
 const { t } = useI18n()
+const { badges, signedOut } = useEarnedBadges(useGameDay(), () => !props.practice)
 
 const result = computed(() => `${props.game.score ?? 0}/1000`)
+const title = computed(() => t(props.game.given_up ? 'common.giveUp.result' : 'logic.result.title'))
 </script>
 
 <template>
-  <AppDialog v-model:visible="visible" :header="t('logic.result.title')" size="result">
-    <ResultCard :result="result" :duration-ms="game.duration_ms">
+  <AppDialog v-model:visible="visible" :header="title" size="result">
+    <ResultCard game="logic" :result="result" :duration-ms="game.duration_ms">
       <p class="logic-result__mistakes" data-test="result-mistakes">
         {{ t('logic.result.mistakes', { count: game.mistakes }, game.mistakes) }}
       </p>
@@ -36,8 +39,16 @@ const result = computed(() => `${props.game.score ?? 0}/1000`)
           )
         }}
       </p>
-      <GameStreak :streak="streak" />
+      <AppButton
+        v-if="practice"
+        :label="t('logic.practice.playAgain')"
+        icon="pi pi-refresh"
+        :loading="starting"
+        data-test="result-play-again"
+        @click="emit('playAgain')"
+      />
     </ResultCard>
+    <EarnedBadges v-if="!practice" :badges="badges()" :signed-out="signedOut()" />
   </AppDialog>
 </template>
 

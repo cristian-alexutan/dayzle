@@ -3,21 +3,22 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AppButton from '@/shared/components/AppButton.vue'
 import AppDialog from '@/shared/components/AppDialog.vue'
-import GameStreak from '@/shared/components/GameStreak.vue'
+import EarnedBadges from '@/shared/components/EarnedBadges.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
+import { useGameDay } from '@/shared/composables/useGameDay'
 
-import { useGameStreak } from '../api/queries'
-import type { WordGame } from '../types'
+import { useEarnedBadges } from '../api/queries'
+import type { WordBoardGame } from '../types'
 import WordTile from './WordTile.vue'
 
-const props = defineProps<{ game: WordGame }>()
+const props = defineProps<{ game: WordBoardGame; practice?: boolean }>()
 const visible = defineModel<boolean>('visible', { required: true })
-
-/** This game's streak, now that the game is finished: null for a guest, undefined while loading. */
-const streak = useGameStreak('word')
+const emit = defineEmits<{ playAgain: [] }>()
 
 const { t } = useI18n()
+const { badges, signedOut } = useEarnedBadges(useGameDay(), () => !props.practice)
 
 // The guesses it took, Wordle-style: 3 guesses is 3/6. Each hint counts as `hint_penalty`
 // extra guesses (the points it costs), up to 6: 3 guesses and 1 hint is 5/6. A failed game is X/6.
@@ -26,7 +27,12 @@ const result = computed(() => {
   const attempts = Math.min(guesses.length + hints.length * hint_penalty, max_attempts)
   return `${solved ? attempts : 'X'}/${max_attempts}`
 })
-const title = computed(() => t(props.game.solved ? 'word.result.won' : 'word.result.lost'))
+const title = computed(() => {
+  if (props.game.given_up) return t('common.giveUp.result')
+  if (props.game.solved) return t('word.result.won')
+  return t(props.practice ? 'word.practice.lost' : 'word.result.lost')
+})
+const durationMs = computed(() => ('duration_ms' in props.game ? props.game.duration_ms : null))
 const answerLetters = computed(() => Array.from(props.game.answer ?? ''))
 const hintsUsed = computed(() => props.game.hints.length)
 const summary = computed(() => {
@@ -37,7 +43,7 @@ const summary = computed(() => {
 
 <template>
   <AppDialog v-model:visible="visible" :header="title" size="result">
-    <ResultCard :result="result" :duration-ms="game.duration_ms">
+    <ResultCard :game="practice ? undefined : 'word'" :result="result" :duration-ms="durationMs">
       <p class="word-result__summary" data-test="summary">{{ summary }}</p>
       <p class="word-result__label">{{ t('word.result.answer') }}</p>
       <div class="word-result__tiles" :aria-label="game.answer ?? undefined" data-test="answer">
@@ -50,8 +56,17 @@ const summary = computed(() => {
           data-test="answer-tile"
         />
       </div>
-      <GameStreak :streak="streak" />
+      <AppButton
+        v-if="practice"
+        class="word-result__play-again"
+        :label="t('word.practice.playAgain')"
+        icon="pi pi-refresh"
+        rounded
+        data-test="result-play-again"
+        @click="emit('playAgain')"
+      />
     </ResultCard>
+    <EarnedBadges v-if="!practice" :badges="badges()" :signed-out="signedOut()" />
   </AppDialog>
 </template>
 
@@ -64,6 +79,10 @@ const summary = computed(() => {
 .word-result__summary {
   margin: 0 0 0.75rem;
   color: var(--dz-text-muted);
+}
+
+.word-result__play-again {
+  margin-top: 1.25rem;
 }
 
 .word-result__tiles {

@@ -20,7 +20,7 @@ from apps.games.geo.exceptions import (
 )
 from apps.games.geo.models import GeoPuzzle, Location, Region
 from apps.games.geo.selectors import ordered_locations, pick_locations
-from apps.puzzles.exceptions import ArchiveUnavailableError, NoPuzzleError
+from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import DailyPuzzle, Game
 from apps.puzzles.tests.factories import DailyPuzzleFactory
 from apps.results.exceptions import AlreadyPlayedError
@@ -116,8 +116,8 @@ def test_inactive_locations_are_never_picked(guest):
         services.open_game(guest, CLUJ, today())
 
 
-def test_past_days_are_archive_and_future_days_have_no_puzzle(guest, bank):
-    with pytest.raises(ArchiveUnavailableError):
+def test_past_and_future_days_without_a_game_have_no_puzzle(guest, bank):
+    with pytest.raises(NoPuzzleError):
         services.open_game(guest, CLUJ, today() - timedelta(days=1))
     with pytest.raises(NoPuzzleError):
         services.open_game(guest, CLUJ, today() + timedelta(days=1))
@@ -592,3 +592,23 @@ def test_a_given_up_game_cant_be_played_again(guest, bank):
         services.hint(guest, CLUJ, today())
     with pytest.raises(AlreadyPlayedError):
         services.give_up(guest, CLUJ, today())
+
+
+def test_a_past_day_never_makes_a_new_game(guest, bank):
+    yesterday = today() - timedelta(days=1)
+    daily = DailyPuzzleFactory(game=Game.GEO, date=yesterday)
+    existing = GeoPuzzleFactory(daily_puzzle=daily)
+    other = RegionFactory()
+    LocationFactory.create_batch(
+        5,
+        region=other,
+        latitude=factory.Iterator([47.03, 47.045, 47.06, 47.075, 47.09]),
+        longitude=21.93,
+    )
+
+    # The region that played that day opens its existing game.
+    assert services.open_game(guest, CLUJ, yesterday).puzzle == existing
+    # A region without a game that day gets no new one.
+    with pytest.raises(NoPuzzleError):
+        services.open_game(uuid.uuid4(), other.key, yesterday)
+    assert GeoPuzzle.objects.count() == 1

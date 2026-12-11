@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 
 import { mountWithPlugins } from '@/tests/utils'
@@ -6,7 +6,6 @@ import { mountWithPlugins } from '@/tests/utils'
 import LogicBoard from '../components/LogicBoard.vue'
 import LogicCell from '../components/LogicCell.vue'
 import LogicToolbar from '../components/LogicToolbar.vue'
-import LogicTutorial from '../components/LogicTutorial.vue'
 import type { Cell, CellContent } from '../types'
 
 const NO_EDGES = { top: false, right: false, bottom: false, left: false }
@@ -121,14 +120,12 @@ describe('LogicToolbar', () => {
     expect(toolbar.find('[data-test="mistakes"]').text()).toContain('2')
   })
 
-  it('emits undo, clear and help', async () => {
+  it('emits undo and clear', async () => {
     const toolbar = mountToolbar()
     await toolbar.find('[data-test="undo"]').trigger('click')
     await toolbar.find('[data-test="clear"]').trigger('click')
-    await toolbar.find('[data-test="help"]').trigger('click')
     expect(toolbar.emitted('undo')).toHaveLength(1)
     expect(toolbar.emitted('clear')).toHaveLength(1)
-    expect(toolbar.emitted('help')).toHaveLength(1)
   })
 
   it('disables undo and clear when there is nothing to undo or clear', () => {
@@ -140,23 +137,6 @@ describe('LogicToolbar', () => {
   it('hides undo and clear once the game is over', () => {
     const toolbar = mountToolbar({ playing: false })
     expect(toolbar.find('[data-test="undo"]').exists()).toBe(false)
-    expect(toolbar.find('[data-test="help"]').exists()).toBe(true)
-  })
-})
-
-describe('LogicTutorial', () => {
-  it('shows the rules and closes with its button', async () => {
-    const tutorial = mountWithPlugins(LogicTutorial, {
-      props: { visible: true },
-      attachTo: document.body,
-    })
-    await flushPromises()
-
-    const dialog = document.body.querySelector('[data-test="tutorial"]')
-    expect(dialog?.textContent).toContain('diagonală')
-    ;(document.body.querySelector('[data-test="tutorial-start"]') as HTMLElement).click()
-    expect(tutorial.emitted('update:visible')![0]).toEqual([false])
-    tutorial.unmount()
-    document.body.innerHTML = ''
+    expect(toolbar.find('[data-test="clear"]').exists()).toBe(false)
   })
 })

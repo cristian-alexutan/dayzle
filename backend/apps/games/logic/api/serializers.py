@@ -14,14 +14,23 @@ class CellInputSerializer(serializers.Serializer):
     content = serializers.ChoiceField(choices=[content.value for content in CellContent])
 
 
-class LogicGameSerializer(serializers.Serializer):
-    """The player's board. ``solved``, ``score`` and ``duration_ms`` stay null until the game
-    ends. ``elapsed_ms`` is only for display. The solution is sent only once the game is
+class LogicPracticeInputSerializer(serializers.Serializer):
+    size = serializers.ChoiceField(
+        choices=rules.PRACTICE_SIZES,
+        required=False,
+        help_text="The grid's size. Defaults to the last practice's size, or 6.",
+    )
+
+
+class _LogicBoardSerializer(serializers.Serializer):
+    """A board, daily or practice. ``solved``, ``score`` and ``duration_ms`` stay null until the
+    game ends. ``elapsed_ms`` is only for display. The solution is sent only once the game is
     finished (``solution``, the sun of every row); before that, only the cells the player paid
     for: ``hints``, each costing ``hint_penalty`` points. ``given_up``: the player gave up."""
 
-    date = serializers.DateField(source="puzzle.daily_puzzle.date")
-    status = serializers.ChoiceField(choices=GameResult.Status.choices, source="result.status")
+    status = serializers.ChoiceField(
+        choices=GameResult.Status.choices, source="result.status", read_only=True
+    )
     given_up = serializers.BooleanField(source="result.given_up")
     size = serializers.IntegerField(source="puzzle.size")
     regions = serializers.ListField(
@@ -78,9 +87,23 @@ class LogicGameSerializer(serializers.Serializer):
         return game.result.active_ms
 
 
+class LogicGameSerializer(_LogicBoardSerializer):
+    """The player's daily board."""
+
+    date = serializers.DateField(source="puzzle.daily_puzzle.date")
+
+
+class LogicPracticeSerializer(_LogicBoardSerializer):
+    """The player's practice board: a generated grid, timed like the daily."""
+
+
 class CellResultSerializer(serializers.Serializer):
     """Whether a new sun was rejected, the suns it conflicts with, and the updated board."""
 
     rejected = serializers.BooleanField()
     conflicts = serializers.ListField(child=serializers.ListField(child=serializers.IntegerField()))
     game = LogicGameSerializer()
+
+
+class PracticeCellResultSerializer(CellResultSerializer):
+    game = LogicPracticeSerializer()

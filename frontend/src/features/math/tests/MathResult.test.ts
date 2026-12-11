@@ -33,6 +33,7 @@ const exact: MathGame = {
   min_operations: 3,
   difficulty: 'medium',
   hints: 0,
+  hint_steps: [],
   hint_penalty: 100,
 }
 

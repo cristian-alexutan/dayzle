@@ -6,7 +6,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.common.models import TimeStampedModel
-from apps.puzzles.models import DailyPuzzle
+from apps.puzzles.models import DailyPuzzle, Game
 
 
 class GameResult(TimeStampedModel):
@@ -63,3 +63,36 @@ class GameResult(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.daily_puzzle} ({self.get_status_display()})"
+
+
+class PracticeGame(TimeStampedModel):
+    """One practice round of a game, for a subscriber. Apart from ``GameResult`` on purpose:
+    practice never counts for play-once, leaderboards, stats or streaks.
+
+    ``content`` is what the server picked to play (e.g. the answer) and is never sent;
+    ``details`` is the player's progress, shaped like a daily result's.
+    """
+
+    Status = GameResult.Status
+
+    game = models.CharField(max_length=16, choices=Game.choices)
+    player_id = models.UUIDField()
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.IN_PROGRESS)
+    content = models.JSONField(default=dict)
+    details = models.JSONField(default=dict, blank=True)
+    solved = models.BooleanField(default=False)
+    score = models.IntegerField(default=0)
+    given_up = models.BooleanField(default=False)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    # Active play time, measured like a daily result's (see ``services.ACTIVITY_GAP_CAP``).
+    active_ms = models.PositiveIntegerField(default=0)
+    last_active_at = models.DateTimeField(default=timezone.now)
+    duration_ms = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["player_id", "game", "-created_at"], name="practice_latest"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_game_display()} practice ({self.get_status_display()})"

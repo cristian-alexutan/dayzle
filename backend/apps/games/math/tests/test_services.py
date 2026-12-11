@@ -11,10 +11,11 @@ from apps.games.math.exceptions import (
     InvalidNumbersError,
     InvalidStepError,
     NoStepsError,
+    NothingToHintError,
 )
 from apps.games.math.models import MathPuzzle
 from apps.games.math.rules import Difficulty, Operator, Step
-from apps.puzzles.exceptions import ArchiveUnavailableError, NoPuzzleError
+from apps.puzzles.exceptions import NoPuzzleError
 from apps.puzzles.models import Game
 from apps.puzzles.tests.factories import DailyPuzzleFactory
 from apps.results.exceptions import AlreadyPlayedError
@@ -236,42 +237,38 @@ def test_a_day_without_content_has_no_puzzle():
         services.open_game(uuid.uuid4(), today_in_romania())
 
 
-def test_only_todays_puzzle_is_playable(today):
-    with pytest.raises(ArchiveUnavailableError):
+def test_a_past_day_without_a_puzzle_has_no_puzzle(today):
+    with pytest.raises(NoPuzzleError):
         services.open_game(uuid.uuid4(), today - timedelta(days=1))
 
 
-# Steps after which 1, 2, 3 and 125000 can't make 253 any more.
-DEAD_END = ("100 * 50", "5000 * 25")
-
-
-def test_a_hint_gives_two_numbers_of_the_board_that_lead_to_the_target(today):
+def test_each_hint_reveals_the_next_step_of_the_solution(today):
     guest_id = uuid.uuid4()
-    services.save_steps(guest_id, today, steps("100 * 2"))
+    services.save_steps(guest_id, today, steps("50 + 25"))  # a board off the solution's path
 
-    game, given = services.hint(guest_id, today, steps("100 * 2"))
+    first = services.hint(guest_id, today)
+    second = services.hint(guest_id, today)
 
-    assert given.restart is None
-    left, right = given.pair
-    board = [1, 3, 25, 50, 200]
-    assert left in board and right in board
-    assert game.result.details["hints"] == 1
-    assert game.result.details["steps"] == [{"left": 100, "op": "*", "right": 2, "result": 200}]
+    assert first.result.details["hints"] == 1
+    assert second.result.details["hints"] == 2
+    # The board is left as it was.
+    assert second.result.details["steps"] == [{"left": 50, "op": "+", "right": 25, "result": 75}]
 
 
-def test_a_hint_on_a_dead_end_gives_the_first_step_of_the_solution(today):
+def test_hints_run_out_once_the_whole_solution_is_shown(today):
     guest_id = uuid.uuid4()
+    for _ in range(3):  # today's solution has 3 steps
+        services.hint(guest_id, today)
 
-    _, given = services.hint(guest_id, today, steps(*DEAD_END))
-
-    assert given.pair is None
-    assert given.restart == Step(100, Operator.MUL, 2)
+    with pytest.raises(NothingToHintError):
+        services.hint(guest_id, today)
+    assert services.open_game(guest_id, today).result.details["hints"] == 3
 
 
 def test_hints_lower_the_final_score(today):
     guest_id = uuid.uuid4()
-    services.hint(guest_id, today, [])
-    services.hint(guest_id, today, [])
+    services.hint(guest_id, today)
+    services.hint(guest_id, today)
 
     game = services.save_steps(guest_id, today, steps(*SOLVED))
 
@@ -281,7 +278,7 @@ def test_hints_lower_the_final_score(today):
 
 def test_saving_steps_keeps_the_hints(today):
     guest_id = uuid.uuid4()
-    services.hint(guest_id, today, [])
+    services.hint(guest_id, today)
 
     game = services.save_steps(guest_id, today, steps("100 * 2"))
 
@@ -293,13 +290,13 @@ def test_no_hint_after_the_game_is_finished(today):
     services.save_steps(guest_id, today, steps(*SOLVED))
 
     with pytest.raises(AlreadyPlayedError):
-        services.hint(guest_id, today, [])
+        services.hint(guest_id, today)
 
 
 def test_giving_up_scores_zero_and_keeps_the_board(today):
     guest_id = uuid.uuid4()
     services.save_steps(guest_id, today, steps("100 * 2"))
-    services.hint(guest_id, today, steps("100 * 2"))
+    services.hint(guest_id, today)
 
     game = services.give_up(guest_id, today)
 
@@ -321,6 +318,6 @@ def test_a_given_up_game_cannot_be_played_again(today):
     with pytest.raises(AlreadyPlayedError):
         services.submit(guest_id, today, steps(*SOLVED))
     with pytest.raises(AlreadyPlayedError):
-        services.hint(guest_id, today, [])
+        services.hint(guest_id, today)
     with pytest.raises(AlreadyPlayedError):
         services.give_up(guest_id, today)

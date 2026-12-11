@@ -1,120 +1,104 @@
-"""Write operations and business rules for the stats app."""
+"""Write operations and business rules for the stats app (badges)."""
 
-from datetime import date, timedelta
+import logging
+from dataclasses import dataclass
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone
 
-from apps.common.time import ROMANIA_TZ
 from apps.puzzles.models import Game
 from apps.results.models import GameResult
+from apps.results.selectors import user_results
 
-from .models import PLATFORM, GameStats, Streak
+from . import rules
+from .definitions import BADGES, BADGES_BY_KEY
+from .models import BadgeDefinition, UserBadge
 
-
-def counts_for_streaks(result: GameResult) -> bool:
-    """Whether a finished game extends streaks: a daily game finished on its own puzzle day.
-
-    Archive games, and a game finished after its day ended, don't count.
-    """
-    if result.status != GameResult.Status.COMPLETED or result.completed_at is None:
-        return False
-    finished_on = timezone.localtime(result.completed_at, ROMANIA_TZ).date()
-    return not result.is_archive and finished_on == result.daily_puzzle.date
+logger = logging.getLogger(__name__)
 
 
-def _signed_in_player(result: GameResult):
-    """The account the result was played with, or None for a guest.
+@dataclass(frozen=True)
+class AwardedBadge:
+    key: str
+    level: int
+    is_new: bool  # False when an existing badge went up a level
 
-    A signed-in player plays as their account's ``player_id`` (see ``get_guest_id``), so the
-    result is found by that id even before it is linked to the user.
-    """
+
+def sync_definitions(**_kwargs) -> None:
+    """Make the database's badge definitions match ``definitions.BADGES``."""
+    for spec in BADGES:
+        BadgeDefinition.objects.update_or_create(
+            key=spec.key,
+            defaults={"name": spec.name, "rule": spec.rule, "levels": list(spec.levels)},
+        )
+
+
+def _player(result: GameResult):
+    """The account that played a result, or ``None`` for an anonymous guest."""
     if result.user_id is not None:
         return result.user
     return get_user_model().objects.filter(player_id=result.guest_id).first()
 
 
-def _extend(user, game: str, day: date) -> Streak:
-    """Count ``day`` in one streak: one more after the day before, else a new streak of 1.
-
-    A day already counted changes nothing, so finishing a second game the same day doesn't
-    lengthen the platform streak. ``best`` follows ``current`` up and never goes down.
-    """
-    streak, _ = Streak.objects.get_or_create(user=user, game=game)
-    streak = Streak.objects.select_for_update().get(pk=streak.pk)
-    if streak.last_day is not None and streak.last_day >= day:
-        return streak
-    streak.current = streak.current + 1 if streak.last_day == day - timedelta(days=1) else 1
-    streak.best = max(streak.best, streak.current)
-    streak.last_day = day
-    streak.save(update_fields=["current", "best", "last_day", "updated_at"])
-    return streak
-
-
-@transaction.atomic
-def record_finished_game(result: GameResult) -> None:
-    """Update the player's platform streak and the game's streak after a finished game.
-
-    Only signed-in players have streaks, and only a game finished on its own puzzle day counts
-    (``counts_for_streaks``). Solved, failed and given-up games all count as finished.
-    """
-    if not counts_for_streaks(result):
-        return
-    user = _signed_in_player(result)
-    if user is None:
-        return
-    day = result.daily_puzzle.date
-    _extend(user, result.daily_puzzle.game, day)
-    _extend(user, PLATFORM, day)
-
-
-def _solved_measure(result: GameResult) -> int | None:
-    """The number a solved game adds to ``GameStats.measure_*``, if its game keeps one.
-
-    Word: the attempts it took. Logic: the solve time in ms. A game that isn't solved (lost or
-    given up) adds none, so a lost Word game doesn't count toward the average attempts and a
-    given-up Logic game, which has no solve time, toward the solve times.
-    """
-    if not result.solved:
-        return None
+def _earned_levels(result: GameResult, user) -> dict[str, int]:
+    """The level of every badge this finished game reaches for its player."""
     game = result.daily_puzzle.game
-    if game == Game.WORD:
-        return len(result.details.get("guesses", []))
-    if game == Game.LOGIC:
-        return result.duration_ms
-    return None
+    earned: dict[str, int] = {}
+
+    badge = rules.per_game_badge(game, result.solved, result.details)
+    if badge:
+        earned[badge] = 1
+
+    # Every finished game counts towards Regular, archive included.
+    finished = user_results(user).filter(status=GameResult.Status.COMPLETED)
+    if level := rules.level_for("regular", finished.count()):
+        earned["regular"] = level
+
+    # Streak and Completionist are about the daily puzzle played on its own day.
+    if not result.is_archive:
+        day = result.daily_puzzle.date
+        daily = user_results(user).filter(is_archive=False, status=GameResult.Status.COMPLETED)
+        days = daily.values_list("daily_puzzle__date", flat=True).distinct()
+        if level := rules.level_for("streak", rules.streak_length(days, day)):
+            earned["streak"] = level
+        games_that_day = daily.filter(daily_puzzle__date=day).values_list(
+            "daily_puzzle__game", flat=True
+        )
+        if set(Game.values) <= set(games_that_day):
+            earned["completionist"] = 1
+    return earned
 
 
 @transaction.atomic
-def record_game_stats(result: GameResult) -> None:
-    """Add a finished game to the player's stats for its game.
+def award_badges(result: GameResult) -> list[AwardedBadge]:
+    """Award the badges and levels a finished game earns. A badge is never taken back.
 
-    Only signed-in players have stats. Daily and archive games both count, and so do failed
-    and given-up games, with the score and ``solved`` their game gave them.
+    Only signed-in players earn badges. Returns what was awarded or went up a level.
     """
-    if result.status != GameResult.Status.COMPLETED:
-        return
-    user = _signed_in_player(result)
-    if user is None:
-        return
-    stats, _ = GameStats.objects.get_or_create(user=user, game=result.daily_puzzle.game)
-    stats = GameStats.objects.select_for_update().get(pk=stats.pk)
-    stats.played += 1
-    stats.solved += int(result.solved)
-    stats.score_total += result.score
-    stats.score_best = max(stats.score_best or 0, result.score)
-    measure = _solved_measure(result)
-    if measure is not None:
-        stats.measure_total += measure
-        stats.measure_count += 1
-        stats.measure_best = (
-            measure if stats.measure_best is None else min(stats.measure_best, measure)
-        )
-    stats.save()
-
-
-def on_game_finished(sender, result: GameResult, **kwargs) -> None:
-    """Receiver of ``results.signals.game_finished``: streaks and stats."""
-    record_finished_game(result)
-    record_game_stats(result)
+    user = _player(result)
+    if user is None or result.status != GameResult.Status.COMPLETED:
+        return []
+    definitions = {badge.key: badge for badge in BadgeDefinition.objects.all()}
+    owned = {item.badge.key: item for item in UserBadge.objects.filter(user=user)}
+    awarded = []
+    for key, level in _earned_levels(result, user).items():
+        if key not in definitions or key not in BADGES_BY_KEY:
+            continue
+        current = owned.get(key)
+        if current is not None and current.level >= level:
+            continue
+        now = timezone.now()
+        if current is None:
+            UserBadge.objects.create(
+                user=user,
+                badge=definitions[key],
+                level=level,
+                awarded_at=now,
+                result=result,
+            )
+        else:
+            current.level, current.awarded_at, current.result = level, now, result
+            current.save(update_fields=["level", "awarded_at", "result", "updated_at"])
+        awarded.append(AwardedBadge(key, level, is_new=current is None))
+    return awarded
