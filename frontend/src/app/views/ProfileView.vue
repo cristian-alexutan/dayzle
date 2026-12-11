@@ -1,7 +1,7 @@
 <!--
   ProfileView: the player's page. It puts the sections of the other features together: name,
-  subscription (with its activate/cancel button), streaks, stats and badges. A guest sees the
-  "sign in" message.
+  subscription (with its activate/cancel button), streaks, stats, badges and friends. A guest
+  sees the "sign in" message.
 -->
 <script setup lang="ts">
 import { useQueryClient } from '@tanstack/vue-query'
@@ -9,6 +9,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { sessionKey, useSessionQuery } from '@/features/auth'
+import { FriendsList } from '@/features/social'
 import { BadgeGrid, ProfileGameStats, ProfileStreaks } from '@/features/stats'
 import { SubscriptionPanel } from '@/features/subscription'
 import AppSpinner from '@/shared/components/AppSpinner.vue'
@@ -37,6 +38,7 @@ function refreshSession() {
       <ProfileStreaks />
       <ProfileGameStats />
       <BadgeGrid />
+      <FriendsList show-manage-link />
     </div>
   </GameShell>
 </template>

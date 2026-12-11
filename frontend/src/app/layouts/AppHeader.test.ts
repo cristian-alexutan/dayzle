@@ -33,6 +33,7 @@ const USER_SESSION = {
     last_name: 'Maxim',
     display_name: 'Andrei Maxim',
     is_subscriber: false,
+    tier: 'user',
   },
 }
 
@@ -46,7 +47,10 @@ function mountHeader() {
     history: createMemoryHistory(),
     routes: [
       { path: '/', component: { template: '<div />' } },
+      { path: '/archive', component: { template: '<div />' } },
       { path: '/leaderboards', component: { template: '<div />' } },
+      { path: '/friends', component: { template: '<div />' } },
+      { path: '/profile', component: { template: '<div />' } },
       { path: '/login', component: { template: '<div />' } },
     ],
   })
@@ -59,7 +63,7 @@ function mountHeader() {
 }
 
 describe('AppHeader', () => {
-  it('renders the brand logo, home link and login button for guests', async () => {
+  it('renders the brand logo, home link, friends link and login button for guests', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => Promise.resolve(jsonResponse(200, GUEST_SESSION))),
@@ -71,6 +75,7 @@ describe('AppHeader', () => {
     expect(wrapper.find('[data-test="brand-link"]').text()).toContain('Dayzle')
     expect(wrapper.find('[data-test="brand-link"] .pi-sparkles').exists()).toBe(false)
     expect(wrapper.find('[data-test="home-link"]').text()).toContain('Acasă')
+    expect(wrapper.find('[data-test="friends-link"]').text()).toContain('Prieteni')
     expect(wrapper.find('[data-test="login-link"]').text()).toContain('Autentificare')
   })
 
@@ -141,6 +146,7 @@ describe('AppHeader', () => {
     expect(document.documentElement.lang).toBe('en')
     expect(localStorage.getItem('dayzle.locale')).toBe('en')
     expect(wrapper.find('[data-test="home-link"]').text()).toContain('Home')
+    expect(wrapper.find('[data-test="friends-link"]').text()).toContain('Friends')
     expect(wrapper.find('[data-test="login-link"]').text()).toContain('Sign in')
   })
 })
