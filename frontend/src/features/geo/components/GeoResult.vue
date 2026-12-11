@@ -6,11 +6,12 @@ import { useI18n } from 'vue-i18n'
 
 import AppButton from '@/shared/components/AppButton.vue'
 import EarnedBadges from '@/shared/components/EarnedBadges.vue'
+import GameStreak from '@/shared/components/GameStreak.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
 import { useGameDay } from '@/shared/composables/useGameDay'
 
 import { useDistanceFormat } from '../composables/useDistanceFormat'
-import { useEarnedBadges } from '../api/queries'
+import { useEarnedBadges, useGameStreak } from '../api/queries'
 import type { GeoBoardGame } from '../types'
 import GeoMap from './GeoMap.vue'
 
@@ -19,6 +20,7 @@ const emit = defineEmits<{ playAgain: [] }>()
 
 const { t } = useI18n()
 const { badges, signedOut } = useEarnedBadges(useGameDay(), () => !props.practice)
+const streak = useGameStreak(() => !props.practice)
 const formatDistance = useDistanceFormat()
 
 const result = computed(() => `${props.game.total_score}/${props.game.max_score}`)
@@ -42,6 +44,7 @@ const durationMs = computed(() => ('duration_ms' in props.game ? props.game.dura
       data-test="play-again"
       @click="emit('playAgain')"
     />
+    <GameStreak v-if="!practice" :streak="streak" />
     <EarnedBadges v-if="!practice" :badges="badges()" :signed-out="signedOut()" />
     <GeoMap
       :bounds="game.region.bounds"

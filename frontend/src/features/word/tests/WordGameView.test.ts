@@ -160,8 +160,8 @@ describe('WordGameView', () => {
     pressEnter()
     await flushPromises()
 
-    // The game, the guess, the reload, and the badges the finished game earned.
-    expect(fetchMock).toHaveBeenCalledTimes(4)
+    // The game, the guess, the reload, the badges the finished game earned and the streaks.
+    expect(fetchMock).toHaveBeenCalledTimes(5)
     expect(wrapper.find('[data-test="rejection"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="enter"]').exists()).toBe(false)
     wrapper.unmount()

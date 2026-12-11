@@ -120,6 +120,13 @@
       "text": "The game in progress is lost.",
       "cancel": "Keep playing",
       "confirm": "New game"
+    },
+    "streak": {
+      "best": "Best: {days}",
+      "current": "Current streak",
+      "days": "{count} day | {count} days",
+      "platform": "Daily streak",
+      "signIn": "Sign in to keep your streak"
     }
   },
   "geo": {
@@ -380,7 +387,13 @@
   },
   "profile": {
     "title": "Your profile",
-    "loading": "Loading your profile"
+    "loading": "Loading your profile",
+    "streaks": "Streaks",
+    "game": "Game",
+    "current": "Current",
+    "best": "Best",
+    "loadingStreaks": "Loading your streaks",
+    "streaksError": "Your streaks couldn't be loaded."
   },
   "rules": {
     "word": {
@@ -516,5 +529,25 @@
       "won": "Congratulations!"
     },
     "title": "Cuvântăl"
+  },
+  "stats": {
+    "avgAttempts": "Avg attempts",
+    "avgScore": "Average score",
+    "avgScoreOutOf5": "Avg score",
+    "avgSolveTime": "Avg solve time",
+    "avgTotal": "Avg total score",
+    "bestSolveTime": "Best solve time",
+    "bestTotal": "Best total",
+    "error": "Your stats couldn't be loaded.",
+    "exactSolves": "Exact solves",
+    "hide": "Hide stats",
+    "loading": "Loading your stats",
+    "none": "—",
+    "perfectQuizzes": "Perfect quizzes",
+    "played": "Games played",
+    "show": "Stats",
+    "signIn": "Sign in to see your stats",
+    "title": "Stats",
+    "winRate": "Win rate"
   }
 }

@@ -22,6 +22,27 @@ def streak_length(days: Iterable[date], today: date) -> int:
     return length
 
 
+def current_streak(days: Iterable[date], today: date) -> int:
+    """The streak still running on ``today``.
+
+    Today isn't over, so a run that ended yesterday still counts: it only breaks once a whole
+    day goes by without a finished game.
+    """
+    finished = set(days)
+    return streak_length(finished, today) or streak_length(finished, today - timedelta(days=1))
+
+
+def best_streak(days: Iterable[date]) -> int:
+    """The longest run of consecutive days among the days a game was finished."""
+    best = length = 0
+    previous = None
+    for day in sorted(set(days)):
+        length = length + 1 if previous == day - timedelta(days=1) else 1
+        best = max(best, length)
+        previous = day
+    return best
+
+
 def _had_hints(details: dict) -> bool:
     hints = details.get("hints")
     return bool(hints)  # a count (Math) or a list (the other games)

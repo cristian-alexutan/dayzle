@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 
 import { useEarnedBadgesQuery } from '@/api/earnedBadges'
+import { useGameStreakQuery } from '@/api/stats'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import type { GameDay, GeoPractice, GuessInput, RegionKey } from '../types'
@@ -148,4 +149,9 @@ export function useGeoHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolean>)
 /** The badges this finished game earned, for the end-of-game screen. */
 export function useEarnedBadges(day: GameDay, enabled: MaybeRefOrGetter<boolean> = true) {
   return useEarnedBadgesQuery('geo', day, enabled)
+}
+
+/** This game's streak, for its end-of-game screen (null for a guest). */
+export function useGameStreak(enabled: MaybeRefOrGetter<boolean> = true) {
+  return useGameStreakQuery('geo', enabled)
 }

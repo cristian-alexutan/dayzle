@@ -7,10 +7,11 @@ import { useI18n } from 'vue-i18n'
 import AppButton from '@/shared/components/AppButton.vue'
 import AppDialog from '@/shared/components/AppDialog.vue'
 import EarnedBadges from '@/shared/components/EarnedBadges.vue'
+import GameStreak from '@/shared/components/GameStreak.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
 import { useGameDay } from '@/shared/composables/useGameDay'
 
-import { useEarnedBadges } from '../api/queries'
+import { useEarnedBadges, useGameStreak } from '../api/queries'
 import type { LogicBoardGame } from '../types'
 
 const props = defineProps<{ game: LogicBoardGame; practice?: boolean; starting?: boolean }>()
@@ -19,6 +20,7 @@ const visible = defineModel<boolean>('visible', { required: true })
 
 const { t } = useI18n()
 const { badges, signedOut } = useEarnedBadges(useGameDay(), () => !props.practice)
+const streak = useGameStreak(() => !props.practice)
 
 const result = computed(() => `${props.game.score ?? 0}/1000`)
 const title = computed(() => t(props.game.given_up ? 'common.giveUp.result' : 'logic.result.title'))
@@ -48,6 +50,7 @@ const title = computed(() => t(props.game.given_up ? 'common.giveUp.result' : 'l
         @click="emit('playAgain')"
       />
     </ResultCard>
+    <GameStreak v-if="!practice" :streak="streak" />
     <EarnedBadges v-if="!practice" :badges="badges()" :signed-out="signedOut()" />
   </AppDialog>
 </template>

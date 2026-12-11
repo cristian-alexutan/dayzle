@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import type { SessionState } from '@/features/auth'
+import { makeGameStats, makeStreaks } from '@/tests/streaks'
 import { mountWithPlugins } from '@/tests/utils'
 
 import ProfileView from './ProfileView.vue'
@@ -43,14 +44,18 @@ afterEach(() => {
 })
 
 describe('ProfileView', () => {
-  it('shows the name, the subscription and the badges of a signed-in player', async () => {
+  it('shows the name, the subscription, streaks, stats and badges of a signed-in player', async () => {
     fetchMock.mockImplementation((url: string) =>
       Promise.resolve(
         url.includes('/accounts/me/')
           ? jsonResponse(200, signedIn)
           : url.includes('/subscriptions/status/')
             ? jsonResponse(200, { is_subscriber: false, tier: 'user', has_archive_access: false })
-            : jsonResponse(200, []),
+            : url.includes('/stats/streaks/')
+              ? jsonResponse(200, makeStreaks())
+              : url.includes('/stats/games/')
+                ? jsonResponse(200, makeGameStats())
+                : jsonResponse(200, []),
       ),
     )
     const router = createRouter({ history: createMemoryHistory(), routes: [] })
@@ -60,6 +65,16 @@ describe('ProfileView', () => {
     expect(wrapper.find('[data-test="profile-name"]').text()).toBe('Ana Pop')
     expect(wrapper.find('[data-test="subscription-panel"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="badge-grid"]').exists()).toBe(true)
+
+    const streaks = wrapper.find('[data-test="profile-streaks"]')
+    expect(streaks.find('[data-test="platform-streak"]').text()).toContain('4 zile')
+    expect(streaks.find('[data-test="platform-streak"]').text()).toContain('Record: 9 zile')
+    expect(streaks.find('[data-test="game-streak-word"]').text()).toContain('3 zile')
+    expect(streaks.find('[data-test="game-streak-word"]').text()).toContain('5 zile')
+
+    const stats = wrapper.find('[data-test="profile-stats"]')
+    expect(stats.find('[data-test="profile-stats-word"]').text()).toContain('75%')
+    expect(stats.findAll('[data-test^="profile-stats-"]')).toHaveLength(5)
   })
 
   it('shows the sign-in message to a guest', async () => {
@@ -70,5 +85,7 @@ describe('ProfileView', () => {
 
     expect(wrapper.find('[data-test="profile-locked"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="subscription-panel"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="profile-streaks"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="profile-stats"]').exists()).toBe(false)
   })
 })

@@ -439,8 +439,15 @@ describe('MathGameView', () => {
     })
 
     it('opens the result again when coming back to a finished game that is still cached', async () => {
-      // A new response each time: a response body can only be read once.
-      fetchMock.mockImplementation(async () => jsonResponse(200, close))
+      // A new response each time: a response body can only be read once. The result's streak
+      // line asks for the streaks too: a guest's 401.
+      fetchMock.mockImplementation(async (url: string) =>
+        url.includes('/stats/')
+          ? jsonResponse(401, {
+              error: { code: 'authentication_required', message: '', details: null },
+            })
+          : jsonResponse(200, close),
+      )
       const shown = ref(true)
       const Page = defineComponent(() => () => h('div', shown.value ? [h(MathGameView)] : []))
       const wrapper = mountWithPlugins(Page)

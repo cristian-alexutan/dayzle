@@ -11,4 +11,6 @@ urlpatterns = [
         views.badges_earned_in_game,
         name="stats-badges-earned",
     ),
+    path("streaks/", views.streaks, name="stats-streaks"),
+    path("games/", views.game_stats, name="stats-games"),
 ]

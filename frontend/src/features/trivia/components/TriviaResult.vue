@@ -5,10 +5,11 @@ import { useI18n } from 'vue-i18n'
 
 import AppButton from '@/shared/components/AppButton.vue'
 import EarnedBadges from '@/shared/components/EarnedBadges.vue'
+import GameStreak from '@/shared/components/GameStreak.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
 import { useGameDay } from '@/shared/composables/useGameDay'
 
-import { useEarnedBadges } from '../api/queries'
+import { useEarnedBadges, useGameStreak } from '../api/queries'
 import type { TriviaBoardGame } from '../types'
 
 const props = defineProps<{ game: TriviaBoardGame; practice?: boolean; starting?: boolean }>()
@@ -16,6 +17,7 @@ const emit = defineEmits<{ playAgain: [] }>()
 
 const { t, locale } = useI18n()
 const { badges, signedOut } = useEarnedBadges(useGameDay(), () => !props.practice)
+const streak = useGameStreak(() => !props.practice)
 
 const score = computed(() => props.game.score ?? 0)
 // Half points are shown the local way: 3,5/5 in Romanian, 3.5/5 in English.
@@ -101,6 +103,7 @@ const rows = computed(() =>
       />
       <p v-else class="trivia-result__comeback">{{ t('trivia.result.comeback') }}</p>
     </ResultCard>
+    <GameStreak v-if="!practice" :streak="streak" />
     <EarnedBadges v-if="!practice" :badges="badges()" :signed-out="signedOut()" />
   </section>
 </template>

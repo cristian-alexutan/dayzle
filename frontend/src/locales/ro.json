@@ -120,6 +120,13 @@
       "text": "Jocul în curs se pierde.",
       "cancel": "Continui jocul",
       "confirm": "Joc nou"
+    },
+    "streak": {
+      "best": "Record: {days}",
+      "current": "Seria curentă",
+      "days": "{count} zi | {count} zile",
+      "platform": "Seria zilnică",
+      "signIn": "Conectează-te ca să-ți păstrezi seria"
     }
   },
   "geo": {
@@ -380,7 +387,13 @@
   },
   "profile": {
     "title": "Profilul tău",
-    "loading": "Se încarcă profilul"
+    "loading": "Se încarcă profilul",
+    "streaks": "Serii",
+    "game": "Joc",
+    "current": "Curentă",
+    "best": "Record",
+    "loadingStreaks": "Se încarcă seriile tale",
+    "streaksError": "Seriile tale nu au putut fi încărcate."
   },
   "rules": {
     "word": {
@@ -516,5 +529,25 @@
       "won": "Felicitări!"
     },
     "title": "Cuvântăl"
+  },
+  "stats": {
+    "avgAttempts": "Încercări în medie",
+    "avgScore": "Scor mediu",
+    "avgScoreOutOf5": "Scor mediu",
+    "avgSolveTime": "Timp mediu",
+    "avgTotal": "Scor total mediu",
+    "bestSolveTime": "Cel mai bun timp",
+    "bestTotal": "Cel mai bun total",
+    "error": "Statisticile nu au putut fi încărcate.",
+    "exactSolves": "Rezolvări exacte",
+    "hide": "Ascunde statisticile",
+    "loading": "Se încarcă statisticile",
+    "none": "—",
+    "perfectQuizzes": "Chestionare perfecte",
+    "played": "Jocuri jucate",
+    "show": "Statistici",
+    "signIn": "Conectează-te ca să-ți vezi statisticile",
+    "title": "Statistici",
+    "winRate": "Rată de câștig"
   }
 }
