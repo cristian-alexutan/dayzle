@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { MaybeRefOrGetter } from 'vue'
 
 import { useEarnedBadgesQuery } from '@/api/earnedBadges'
+import { useGameStreakQuery } from '@/api/stats'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import type { GameDay } from '../types'
@@ -102,4 +103,9 @@ export function useNewPracticeMutation() {
       queryClient.setQueryData(practiceKey, practice)
     },
   })
+}
+
+/** This game's streak, for its end-of-game screen (null for a guest). */
+export function useGameStreak(enabled: MaybeRefOrGetter<boolean> = true) {
+  return useGameStreakQuery('word', enabled)
 }

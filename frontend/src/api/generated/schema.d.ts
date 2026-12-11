@@ -1031,6 +1031,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stats/games/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The signed-in user's stats for all five games (guests have none). */
+        get: operations["v1_stats_games_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stats/streaks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The signed-in user's platform streak and per-game streaks (guests have none). */
+        get: operations["v1_stats_streaks_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/subscriptions/activate/": {
         parameters: {
             query?: never;
@@ -1234,6 +1268,26 @@ export interface components {
          * @enum {string}
          */
         GameEnum: "word" | "logic" | "math" | "trivia" | "geo";
+        /**
+         * @description The signed-in user's stats per game, over daily and archive games.
+         *
+         *     Averages and bests are null until there is something to average.
+         */
+        GameStats: {
+            word: components["schemas"]["WordStats"];
+            logic: components["schemas"]["LogicStats"];
+            math: components["schemas"]["MathStats"];
+            trivia: components["schemas"]["TriviaStats"];
+            geo: components["schemas"]["GeoStats"];
+        };
+        /** @description One streak per game: days in a row that game was finished on its own puzzle day. */
+        GameStreaks: {
+            word: components["schemas"]["Streak"];
+            logic: components["schemas"]["Streak"];
+            math: components["schemas"]["Streak"];
+            trivia: components["schemas"]["Streak"];
+            geo: components["schemas"]["Streak"];
+        };
         /** @description The player's daily game; ``duration_ms`` stays null until the game ends. */
         GeoGame: {
             region: components["schemas"]["Region"];
@@ -1275,6 +1329,17 @@ export interface components {
             readonly hints: components["schemas"]["HintCircle"][];
             readonly hint_penalty: number;
             readonly solved: boolean | null;
+        };
+        GeoStats: {
+            /** @description Games finished, given-up ones included. */
+            played: number;
+            /**
+             * Format: double
+             * @description Average total score.
+             */
+            avg_score: number | null;
+            /** @description Best total score. */
+            best_score: number | null;
         };
         GoogleLoginInput: {
             credential: string;
@@ -1370,6 +1435,14 @@ export interface components {
              */
             size?: components["schemas"]["SizeEnum"];
         };
+        LogicStats: {
+            /** @description Games finished, given-up ones included. */
+            played: number;
+            /** @description Average solve time in ms; given-up games have none. */
+            avg_solve_ms: number | null;
+            /** @description Fastest solve in ms. */
+            best_solve_ms: number | null;
+        };
         /** @description The player's daily board. */
         MathGame: {
             given_up: boolean;
@@ -1414,6 +1487,17 @@ export interface components {
             readonly hint_steps: components["schemas"]["PlayedStep"][];
             readonly hint_penalty: number;
             readonly status: components["schemas"]["StatusB80Enum"];
+        };
+        MathStats: {
+            /** @description Games finished, given-up ones included. */
+            played: number;
+            /**
+             * Format: double
+             * @description Average score; a given-up game scores 0.
+             */
+            avg_score: number | null;
+            /** @description Games that reached the target exactly. */
+            exact_solves: number;
         };
         /** @description A round the player didn't guess because they gave up, with its real location. */
         MissedRound: {
@@ -1509,6 +1593,17 @@ export interface components {
         StepsInput: {
             steps: components["schemas"]["StepInput"][];
         };
+        Streak: {
+            /** @description Days in a row up to today, or up to yesterday if not played yet today. */
+            current: number;
+            /** @description The longest streak so far. */
+            best: number;
+        };
+        /** @description The signed-in user's streaks. ``platform``: days in a row with any daily game finished. */
+        Streaks: {
+            platform: components["schemas"]["Streak"];
+            games: components["schemas"]["GameStreaks"];
+        };
         /** @description The whole board's steps, from the start. Anything the browser computed is ignored. */
         SubmitInput: {
             steps: components["schemas"]["StepInput"][];
@@ -1547,6 +1642,17 @@ export interface components {
             readonly max_score: number;
             readonly solved: boolean | null;
             readonly solution: components["schemas"]["CorrectChoice"][] | null;
+        };
+        TriviaStats: {
+            /** @description Quizzes finished, given-up ones included. */
+            played: number;
+            /**
+             * Format: double
+             * @description Average score out of 5.
+             */
+            avg_score: number | null;
+            /** @description Quizzes with all 5 answers right. */
+            perfect_quizzes: number;
         };
         UserProfile: {
             readonly id: number;
@@ -1601,6 +1707,17 @@ export interface components {
             readonly score: number | null;
             readonly given_up: boolean;
             readonly status: components["schemas"]["StatusB80Enum"];
+        };
+        WordStats: {
+            /** @description Games finished, given-up ones included. */
+            played: number;
+            /** @description Percent of games won, 0 to 100; given-up games are losses. */
+            win_rate: number | null;
+            /**
+             * Format: double
+             * @description Average guesses of the games won.
+             */
+            avg_attempts: number | null;
         };
     };
     responses: never;
@@ -2889,6 +3006,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EarnedBadge"][];
+                };
+            };
+        };
+    };
+    v1_stats_games_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameStats"];
+                };
+            };
+        };
+    };
+    v1_stats_streaks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Streaks"];
                 };
             };
         };

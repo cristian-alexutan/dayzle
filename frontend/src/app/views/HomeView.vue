@@ -1,10 +1,18 @@
-<!-- HomeView: Landing page displaying cards for the five daily puzzle games. -->
+<!--
+  HomeView: Landing page displaying cards for the five daily puzzle games, with the player's
+  daily streak, each game's streak and a panel with each game's stats (guests are asked to
+  sign in instead).
+-->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { useStreaksQuery } from '@/api/stats'
 import { useSessionQuery } from '@/features/auth'
+import { GameStatsPanel } from '@/features/stats'
 import AppCard from '@/shared/components/AppCard.vue'
+import LockedPage from '@/shared/components/LockedPage.vue'
+import StreakBadge from '@/shared/components/StreakBadge.vue'
 
 interface GameItem {
   key: 'word' | 'logic' | 'math' | 'trivia' | 'geo'
@@ -48,6 +56,9 @@ const GAMES: readonly GameItem[] = [
 
 const { t } = useI18n()
 const session = useSessionQuery()
+/** The player's streaks: null for a guest, undefined while loading or when they can't load. */
+const streaksQuery = useStreaksQuery()
+const streaks = computed(() => streaksQuery.data.value)
 /**
  * Practice is for subscribers and admins; everyone else sees its link with a lock. Until the
  * session has loaded nobody is shown as locked, so subscribers don't see the lock flash.
@@ -65,6 +76,18 @@ const practiceLocked = computed(() => {
     <section class="home-page__hero">
       <h1 class="home-page__title" data-test="home-title">{{ t('home.title') }}</h1>
       <p class="home-page__subtitle">{{ t('home.subtitle') }}</p>
+      <p v-if="streaks" class="home-page__streak" data-test="platform-streak">
+        <span>{{ t('common.streak.platform') }}</span>
+        <StreakBadge :count="streaks.platform.current" size="large" />
+      </p>
+      <LockedPage
+        v-else-if="streaks === null"
+        class="home-page__sign-in"
+        variant="signIn"
+        compact
+        :message="t('common.streak.signIn')"
+        data-test="streak-sign-in"
+      />
     </section>
 
     <section class="home-page__grid" :aria-label="t('home.title')">
@@ -93,6 +116,14 @@ const practiceLocked = computed(() => {
           <p class="game-card__description" :data-test="`game-description-${game.key}`">
             {{ t(`home.games.${game.key}.description`) }}
           </p>
+          <div class="game-card__progress">
+            <StreakBadge
+              v-if="streaks"
+              :count="streaks.games[game.key].current"
+              :data-test="`game-streak-${game.key}`"
+            />
+            <GameStatsPanel :game="game.key" />
+          </div>
         </template>
 
         <template #footer>
@@ -162,6 +193,20 @@ const practiceLocked = computed(() => {
   color: var(--dz-text-muted);
 }
 
+.home-page__streak {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  color: var(--dz-text-muted);
+}
+
+.home-page__sign-in {
+  max-width: 24rem;
+  margin: 1rem auto 0;
+}
+
 .home-page__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
@@ -228,6 +273,14 @@ const practiceLocked = computed(() => {
   margin: 0;
   color: var(--dz-text-muted);
   line-height: 1.5;
+}
+
+.game-card__progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
 }
 
 .game-card__footer {

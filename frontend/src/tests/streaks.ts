@@ -24,10 +24,16 @@ export function makeGameStats(overrides: Partial<GameStats> = {}): GameStats {
   }
 }
 
-/** A fetch mock: each request to the streaks or stats endpoint gets a new response. */
+/**
+ * A fetch mock: each request to the streaks or stats endpoint gets a new response, and any
+ * other request (the session, for example) the answer for a guest.
+ */
 export function statsFetch(responses: { streaks: () => Response; games: () => Response }) {
-  return async (url: string) =>
-    url.includes('/stats/games/') ? responses.games() : responses.streaks()
+  return async (url: string) => {
+    if (url.includes('/stats/games/')) return responses.games()
+    if (url.includes('/stats/streaks/')) return responses.streaks()
+    return jsonResponse(200, { is_authenticated: false, guest_id: 'g', user: null })
+  }
 }
 
 export function jsonResponse(status: number, body: unknown) {
@@ -39,7 +45,7 @@ export function jsonResponse(status: number, body: unknown) {
 
 /** What the backend answers a guest who asks for streaks. */
 export function guestResponse() {
-  return jsonResponse(403, {
-    error: { code: 'not_authenticated', message: 'Not signed in.', details: null },
+  return jsonResponse(401, {
+    error: { code: 'authentication_required', message: 'Sign in to use this.', details: null },
   })
 }

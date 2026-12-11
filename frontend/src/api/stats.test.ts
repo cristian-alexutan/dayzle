@@ -6,7 +6,7 @@ import { createApp } from 'vue'
 import { guestResponse, jsonResponse, makeStreaks } from '@/tests/streaks'
 
 import { ApiError } from './http'
-import { fetchGameStats, fetchStreaks, streaksKey, useGameStreak } from './stats'
+import { fetchGameStats, fetchStreaks, streaksKey, useGameStreakQuery } from './stats'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -41,12 +41,12 @@ describe('fetchGameStats', () => {
   })
 })
 
-describe('useGameStreak', () => {
-  function run(queryClient: QueryClient) {
-    let streak!: ReturnType<typeof useGameStreak>
+describe('useGameStreakQuery', () => {
+  function run(queryClient: QueryClient, enabled = true) {
+    let streak!: ReturnType<typeof useGameStreakQuery>
     const app = createApp({
       setup() {
-        streak = useGameStreak('word')
+        streak = useGameStreakQuery('word', enabled)
         return () => null
       },
     })
@@ -76,6 +76,18 @@ describe('useGameStreak', () => {
     await flushPromises()
 
     expect(streak.value).toBeNull()
+    app.unmount()
+  })
+
+  it('asks for nothing when off, as in a practice game', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { streak, app } = run(new QueryClient(), false)
+    await flushPromises()
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(streak.value).toBeUndefined()
     app.unmount()
   })
 })

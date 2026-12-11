@@ -5,6 +5,9 @@ import { ApiError } from '@/api/http'
 
 import { fetchBadges } from './endpoints'
 
+/** The player's streaks and game stats (null for a guest), shared with the rest of the app. */
+export { useGameStatsQuery, useStreaksQuery } from '@/api/stats'
+
 export function useBadgesQuery() {
   return useQuery({ queryKey: ['stats', 'badges'], queryFn: fetchBadges, retry: false })
 }

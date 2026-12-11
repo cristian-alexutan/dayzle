@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 
 import { useEarnedBadgesQuery } from '@/api/earnedBadges'
+import { useGameStreakQuery } from '@/api/stats'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import { withChange } from '../board'
@@ -183,5 +184,7 @@ export function useEarnedBadges(day: GameDay, enabled: MaybeRefOrGetter<boolean>
   return useEarnedBadgesQuery('logic', day, enabled)
 }
 
-/** This game's streak for its end-of-game screen (null for a guest). */
-export { useGameStreak } from '@/api/stats'
+/** This game's streak, for its end-of-game screen (null for a guest). */
+export function useGameStreak(enabled: MaybeRefOrGetter<boolean> = true) {
+  return useGameStreakQuery('logic', enabled)
+}

@@ -2,7 +2,7 @@
 // the profile and every game's result), so the requests and their cache live here, next to
 // the HTTP client.
 import { useQuery } from '@tanstack/vue-query'
-import { computed } from 'vue'
+import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 
 import type { components } from './generated/schema'
 import { ApiError, http } from './http'
@@ -17,12 +17,12 @@ export type GameStats = components['schemas']['GameStats']
 export const streaksKey = ['stats', 'streaks'] as const
 export const gameStatsKey = ['stats', 'games'] as const
 
-/** Only signed-in players have streaks and stats: a guest's 403 means "none", not an error. */
+/** Only signed-in players have streaks and stats: a guest's 401 means "none", not an error. */
 async function getSignedIn<T>(path: string): Promise<T | null> {
   try {
     return await http.get<T>(path)
   } catch (error) {
-    if (error instanceof ApiError && error.status === 403) return null
+    if (error instanceof ApiError && error.status === 401) return null
     throw error
   }
 }
@@ -52,10 +52,15 @@ export function useGameStatsQuery() {
 /**
  * One game's streak, for its end-of-game screen: `null` for a guest, `undefined` until loaded.
  * Streaks cached before the game was finished don't count it yet, so the screen loads them
- * again and shows only what it loaded.
+ * again and shows only what it loaded. Off (`enabled` false) for a practice game.
  */
-export function useGameStreak(game: GameKey) {
-  const query = useQuery({ queryKey: streaksKey, queryFn: fetchStreaks, refetchOnMount: 'always' })
+export function useGameStreakQuery(game: GameKey, enabled: MaybeRefOrGetter<boolean> = true) {
+  const query = useQuery({
+    queryKey: streaksKey,
+    queryFn: fetchStreaks,
+    refetchOnMount: 'always',
+    enabled: () => toValue(enabled),
+  })
   return computed(() => {
     const data = query.data.value
     if (!query.isFetchedAfterMount.value || data === undefined) return undefined

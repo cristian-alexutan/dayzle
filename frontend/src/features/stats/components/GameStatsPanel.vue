@@ -7,7 +7,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppSpinner from '@/shared/components/AppSpinner.vue'
-import SignInPrompt from '@/shared/components/SignInPrompt.vue'
+import LockedPage from '@/shared/components/LockedPage.vue'
 
 import { useGameStatsQuery } from '../api/queries'
 import type { GameKey } from '../types'
@@ -42,7 +42,12 @@ const panelId = computed(() => `game-stats-panel-${props.game}`)
       <p v-else-if="query.isError.value" class="game-stats-panel__error">
         {{ t('stats.error') }}
       </p>
-      <SignInPrompt v-else-if="stats === null" :message="t('stats.signIn')" />
+      <LockedPage
+        v-else-if="stats === null"
+        variant="signIn"
+        compact
+        :message="t('stats.signIn')"
+      />
       <GameStatsList v-else-if="stats" :game="game" :stats="stats" />
     </div>
   </div>

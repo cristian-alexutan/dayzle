@@ -6,10 +6,11 @@ import { useI18n } from 'vue-i18n'
 import AppButton from '@/shared/components/AppButton.vue'
 import AppDialog from '@/shared/components/AppDialog.vue'
 import EarnedBadges from '@/shared/components/EarnedBadges.vue'
+import GameStreak from '@/shared/components/GameStreak.vue'
 import ResultCard from '@/shared/components/ResultCard.vue'
 import { useGameDay } from '@/shared/composables/useGameDay'
 
-import { useEarnedBadges } from '../api/queries'
+import { useEarnedBadges, useGameStreak } from '../api/queries'
 import type { WordBoardGame } from '../types'
 import WordTile from './WordTile.vue'
 
@@ -19,6 +20,7 @@ const emit = defineEmits<{ playAgain: [] }>()
 
 const { t } = useI18n()
 const { badges, signedOut } = useEarnedBadges(useGameDay(), () => !props.practice)
+const streak = useGameStreak(() => !props.practice)
 
 // The guesses it took, Wordle-style: 3 guesses is 3/6. Each hint counts as `hint_penalty`
 // extra guesses (the points it costs), up to 6: 3 guesses and 1 hint is 5/6. A failed game is X/6.
@@ -66,6 +68,7 @@ const summary = computed(() => {
         @click="emit('playAgain')"
       />
     </ResultCard>
+    <GameStreak v-if="!practice" :streak="streak" />
     <EarnedBadges v-if="!practice" :badges="badges()" :signed-out="signedOut()" />
   </AppDialog>
 </template>

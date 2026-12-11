@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { MaybeRefOrGetter } from 'vue'
 
 import { useEarnedBadgesQuery } from '@/api/earnedBadges'
+import { useGameStreakQuery } from '@/api/stats'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
 import type { GameDay, TriviaBoardGame } from '../types'
@@ -99,4 +100,9 @@ export function useTriviaHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolea
 /** The badges this finished game earned, for the end-of-game screen. */
 export function useEarnedBadges(day: GameDay, enabled: MaybeRefOrGetter<boolean> = true) {
   return useEarnedBadgesQuery('trivia', day, enabled)
+}
+
+/** This game's streak, for its end-of-game screen (null for a guest). */
+export function useGameStreak(enabled: MaybeRefOrGetter<boolean> = true) {
+  return useGameStreakQuery('trivia', enabled)
 }
