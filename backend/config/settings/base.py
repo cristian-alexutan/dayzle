@@ -108,6 +108,10 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "Dayzle API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "StatusEnum": "apps.results.models.GameResult.Status",
+        "FriendshipStatusEnum": "apps.social.models.Friendship.Status",
+    },
 }
 
 # Google Maps server key for the GeoGuesser's Street View Metadata API calls. Restrict it to the
