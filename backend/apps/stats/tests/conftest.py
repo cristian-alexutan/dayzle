@@ -33,12 +33,15 @@ def clock(monkeypatch):
 
 @pytest.fixture
 def play(clock):
-    """Finish ``game``'s puzzle of ``day`` as ``player_id``, on ``finished_on`` (or ``day``)."""
+    """Play ``game``'s puzzle of ``day`` as ``player_id`` on that day: finished unless ``finish``
+    is false, given up with ``give_up``."""
 
-    def finish(player_id, game: str, day: date, *, finished_on=None, give_up=False, **result):
-        clock(finished_on or day)
+    def finish(player_id, game: str, day: date, *, finish=True, give_up=False, **result):
+        clock(day)
         puzzle, _ = DailyPuzzle.objects.get_or_create(game=game, date=day)
         started = GameResultFactory(daily_puzzle=puzzle, guest_id=player_id, **result)
+        if not finish:
+            return started
         if give_up:
             return services.give_up(started, score=0)
         return services.complete(started, solved=True, score=1)

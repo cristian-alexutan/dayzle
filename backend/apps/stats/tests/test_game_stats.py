@@ -7,7 +7,6 @@ from apps.puzzles.models import DailyPuzzle, Game
 from apps.results import services
 from apps.results.tests.factories import GameResultFactory
 from apps.stats import selectors
-from apps.stats.models import GameStats
 
 pytestmark = pytest.mark.django_db
 
@@ -118,10 +117,17 @@ def test_archive_games_count(user, finish):
     assert selectors.get_user_game_stats(user).math.played == 1
 
 
-def test_guests_get_no_stats(finish):
+def test_another_players_games_do_not_count(user, finish):
     finish(uuid.uuid4(), Game.WORD, solved=True, details=guesses(3))
 
-    assert not GameStats.objects.exists()
+    assert selectors.get_user_game_stats(user).word == selectors.WordStats()
+
+
+def test_unfinished_games_do_not_count(user):
+    puzzle = DailyPuzzle.objects.create(game=Game.WORD, date=date(2026, 1, 1))
+    GameResultFactory(daily_puzzle=puzzle, guest_id=user.player_id, details=guesses(2))
+
+    assert selectors.get_user_game_stats(user).word == selectors.WordStats()
 
 
 def test_a_user_who_never_played_gets_empty_stats(user):
@@ -134,8 +140,8 @@ def test_a_user_who_never_played_gets_empty_stats(user):
 def test_api_needs_a_signed_in_player(api_client):
     response = api_client.get("/api/v1/stats/games/")
 
-    assert response.status_code == 403
-    assert response.json()["error"]["code"] == "not_authenticated"
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "authentication_required"
 
 
 def test_api_returns_every_game(api_client, user, finish):
