@@ -44,8 +44,6 @@ function requestsTo(path: string) {
 
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
-  // Most tests are about playing, so the first-time rules dialog stays closed.
-  localStorage.setItem('dayzle.logic.tutorialSeen', 'yes')
 })
 
 afterEach(() => {
@@ -198,22 +196,17 @@ describe('LogicGameView', () => {
     wrapper.unmount()
   })
 
-  it('opens the rules before loading the game the first time, and not again', async () => {
-    localStorage.clear()
-    const first = await mountView()
-    expect(document.body.querySelector('[data-test="tutorial"]')).not.toBeNull()
-    expect(fetchMock).not.toHaveBeenCalled() // the clock hasn't started
-
-    fetchMock.mockResolvedValueOnce(jsonResponse(200, makeGame()))
-    ;(document.body.querySelector('[data-test="tutorial-start"]') as HTMLElement).click()
-    await flushPromises()
+  it('loads the game right away and opens the rules from the ? button', async () => {
+    const wrapper = await mountView(jsonResponse(200, makeGame()))
     expect(requestsTo('/games/logic/today/')).toHaveLength(1)
-    first.unmount()
-    document.body.innerHTML = ''
+    expect(document.body.querySelector('[data-test="how-to-play-rules"]')).toBeNull()
 
-    const second = await mountView(jsonResponse(200, makeGame()))
-    expect(document.body.querySelector('[data-test="tutorial"]')).toBeNull()
-    second.unmount()
+    await wrapper.find('[data-test="how-to-play"]').trigger('click')
+    await flushPromises()
+    const rules = document.body.querySelector('[data-test="rules-logic"]')
+    expect(rules?.textContent).toContain('diagonală')
+    expect(rules?.textContent).toContain('100 de puncte')
+    wrapper.unmount()
   })
 
   it('shows a message when there is no puzzle today', async () => {

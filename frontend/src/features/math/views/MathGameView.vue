@@ -10,6 +10,7 @@ import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
+import HowToPlay from '@/shared/components/HowToPlay.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
 import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
@@ -76,8 +77,12 @@ const boardDisabled = computed(
 
 const giveUpVisible = ref(false)
 
-// The clock doesn't run while the give-up question is open.
-useMathHeartbeat(DAY, () => !props.practice && inProgress.value && !giveUpVisible.value)
+// The clock doesn't run while the rules ("?") or the give-up question are open.
+const rulesVisible = ref(false)
+useMathHeartbeat(
+  DAY,
+  () => !props.practice && inProgress.value && !rulesVisible.value && !giveUpVisible.value,
+)
 
 const steps = computed(() => game.value?.steps ?? [])
 
@@ -261,9 +266,9 @@ onBeforeUnmount(() => {
 
 <template>
   <GameShell :title="title">
-    <template v-if="inProgress || (practice && game)" #actions>
+    <template #actions>
       <GameActionButton
-        v-if="practice"
+        v-if="practice && game"
         :label="t('math.practice.newPuzzle')"
         icon="pi pi-sync"
         :loading="newPuzzle.isPending.value"
@@ -293,6 +298,7 @@ onBeforeUnmount(() => {
         :disabled="save.isPending.value || submit.isPending.value || hint.isPending.value"
         @confirm="confirmGiveUp"
       />
+      <HowToPlay v-model:visible="rulesVisible" game="math" />
     </template>
     <AppSpinner v-if="query.isPending.value" :aria-label="t('math.loading')" />
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">

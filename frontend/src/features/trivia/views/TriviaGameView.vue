@@ -10,6 +10,7 @@ import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
+import HowToPlay from '@/shared/components/HowToPlay.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
 import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
@@ -87,8 +88,12 @@ const busy = computed(
 
 const giveUpVisible = ref(false)
 
-// The clock doesn't run while the give-up question is open.
-useTriviaHeartbeat(DAY, () => !props.practice && inProgress.value && !giveUpVisible.value)
+// The clock doesn't run while the rules ("?") or the give-up question are open.
+const rulesVisible = ref(false)
+useTriviaHeartbeat(
+  DAY,
+  () => !props.practice && inProgress.value && !rulesVisible.value && !giveUpVisible.value,
+)
 
 /** The choice being sent, highlighted until the server answers. */
 const selected = ref<number | null>(null)
@@ -179,9 +184,9 @@ const {
 
 <template>
   <GameShell :title="title" data-test="trivia-game">
-    <template v-if="inProgress || (practice && game)" #actions>
+    <template #actions>
       <GameActionButton
-        v-if="practice"
+        v-if="practice && game"
         :label="t('trivia.practice.newQuiz')"
         icon="pi pi-sync"
         :loading="newQuiz.isPending.value"
@@ -206,6 +211,7 @@ const {
         :disabled="answer.isPending.value || hint.isPending.value"
         @confirm="confirmGiveUp"
       />
+      <HowToPlay v-model:visible="rulesVisible" game="trivia" />
     </template>
     <AppSpinner
       v-if="query.isPending.value"

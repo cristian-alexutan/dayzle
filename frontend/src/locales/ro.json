@@ -93,7 +93,8 @@
       "close": "Am înțeles",
       "rulesHeading": "Reguli",
       "scoringHeading": "Punctaj",
-      "title": "Cum se joacă"
+      "title": "Cum se joacă",
+      "controlsHeading": "Cum joci"
     },
     "locked": {
       "signIn": {
@@ -220,6 +221,28 @@
     "title": "Jocurile zilei",
     "practiceLocked": "Antrenament (doar pentru abonați)"
   },
+  "landing": {
+    "back": "Toate jocurile",
+    "loading": "Se încarcă jocul",
+    "start": "Începe",
+    "continue": "Continuă",
+    "practice": "Antrenament",
+    "practiceLocked": "Antrenamentul e pentru abonați",
+    "rulesTitle": "Cum se joacă",
+    "played": "Ai jucat puzzle-ul de azi",
+    "nextIn": "Următorul puzzle în",
+    "newPuzzle": "Un puzzle nou te așteaptă!",
+    "statusError": "Progresul de azi nu poate fi încărcat acum.",
+    "result": {
+      "solved": "Rezolvat",
+      "notSolved": "Nerezolvat",
+      "points": "{score} puncte",
+      "pointsOf": "{score} / {max} puncte",
+      "tries": "Ghicit în {count}/{max} încercări",
+      "time": "Timp: {time}",
+      "gaveUp": "Ai renunțat"
+    }
+  },
   "leaderboards": {
     "title": "Clasamente",
     "gaveUp": "a renunțat",
@@ -278,25 +301,7 @@
     "title": "Sunspots",
     "toolbar": {
       "undo": "Anulează",
-      "clear": "Golește tabla",
-      "help": "Reguli"
-    },
-    "tutorial": {
-      "title": "Cum se joacă",
-      "rulesHeading": "Reguli",
-      "controlsHeading": "Cum joci",
-      "rules": {
-        "oneSun": "Pune exact un soare pe fiecare rând și pe fiecare coloană.",
-        "regions": "Fiecare regiune colorată are tot exact un soare.",
-        "noTouching": "Doi sori nu se pot atinge, nici pe diagonală."
-      },
-      "controls": {
-        "mark": "Atinge o celulă o dată ca să pui un X acolo unde știi că nu e soare. X-urile sunt doar notițele tale.",
-        "sun": "Atinge-o din nou ca să pui un soare și încă o dată ca s-o golești. Un soare care încalcă o regulă e respins și se numără ca greșeală.",
-        "score": "Scorul pornește de la 1000 și scade cu timpul, iar fiecare greșeală costă 50 de puncte. Când ai pus toți sorii, ai rezolvat puzzle-ul.",
-        "hint": "Te-ai blocat? Un indiciu îți arată o căsuță în care e un soare, pentru 100 de puncte. Soarele îl pui tu: întâi scoate sorii tăi care se lovesc de el, altfel contează ca greșeală."
-      },
-      "start": "Am înțeles"
+      "clear": "Golește tabla"
     }
   },
   "login": {
@@ -376,6 +381,42 @@
   "profile": {
     "title": "Profilul tău",
     "loading": "Se încarcă profilul"
+  },
+  "rules": {
+    "word": {
+      "colors": "După fiecare încercare literele își schimbă culoarea: verde e în cuvânt și la locul ei, galben e în cuvânt, dar în alt loc, gri nu e în cuvânt.",
+      "guess": "Ghicește cuvântul de 5 litere din cel mult 6 încercări. Fiecare încercare trebuie să fie un cuvânt din listă.",
+      "hint": "Te-ai blocat? Un indiciu îți arată o literă din cuvânt pe care n-ai găsit-o încă. Fiecare indiciu costă {points} puncte.",
+      "score": "Ghicit din prima valorează 6 puncte, iar fiecare încercare în plus costă 1. Un cuvânt ghicit primește mereu cel puțin 1 punct."
+    },
+    "logic": {
+      "oneSun": "Pune exact un soare pe fiecare rând și pe fiecare coloană.",
+      "regions": "Fiecare regiune colorată are tot exact un soare.",
+      "noTouching": "Doi sori nu se pot atinge, nici pe diagonală.",
+      "mark": "Atinge o celulă o dată ca să pui un X acolo unde știi că nu e soare. X-urile sunt doar notițele tale.",
+      "sun": "Atinge-o din nou ca să pui un soare și încă o dată ca s-o golești. Un soare care încalcă o regulă e respins și se numără ca greșeală.",
+      "score": "Scorul pornește de la {max} și scade cu timpul, iar fiecare greșeală costă {mistake} de puncte. Când ai pus toți sorii, ai rezolvat puzzle-ul.",
+      "hint": "Te-ai blocat? Un indiciu îți arată o căsuță în care e un soare, pentru {points} de puncte. Soarele îl pui tu: întâi scoate sorii tăi care se lovesc de el, altfel contează ca greșeală."
+    },
+    "math": {
+      "target": "Ajungi la numărul-țintă folosind cele 6 numere primite. Nu e nevoie să le folosești pe toate.",
+      "operations": "Alege un număr, o operație (+, −, ×, ÷) și un al doilea număr: rezultatul devine un număr nou pe care îl poți folosi. Fiecare rezultat trebuie să fie un număr natural pozitiv.",
+      "undo": "Poți anula un pas sau o poți lua de la capăt oricând. Nu ajungi exact la țintă? Termină cu cel mai apropiat număr.",
+      "score": "Ținta atinsă exact valorează {exact} de puncte. Altfel primești {near} de puncte, minus {step} pentru fiecare unitate cu care ești departe de ea.",
+      "hint": "Te-ai blocat? Un indiciu îți sugerează un pas cu care să începi. Fiecare indiciu costă {points} de puncte."
+    },
+    "trivia": {
+      "questions": "{questions} întrebări pe zi din domenii diferite, de la ușor la greu, fiecare cu {choices} variante.",
+      "answer": "Alege un răspuns și afli imediat dacă e corect. La fiecare întrebare răspunzi o singură dată.",
+      "score": "Fiecare răspuns corect valorează 1 punct, deci cel mai bun scor e {questions} din {questions}.",
+      "hint": "Te-ai blocat? Un indiciu 50/50 elimină două variante greșite. Un răspuns corect cu indiciu valorează jumătate de punct."
+    },
+    "geo": {
+      "rounds": "{rounds} runde, fiecare cu o imagine Street View de undeva din România. Te poți uita în jur și te poți plimba prin imagine.",
+      "pin": "Deschide harta, pune pinul acolo unde crezi că e locul și confirmă.",
+      "score": "Cu cât pinul e mai aproape, cu atât primești mai multe puncte: până la {round} pe rundă, toate dacă ești la cel mult {metres} m. Cel mai bun scor e {max}.",
+      "hint": "Te-ai blocat? Un indiciu desenează un cerc în care e locul. Costă {points} de puncte din runda respectivă."
+    }
   },
   "subscription": {
     "title": "Abonament",
@@ -473,12 +514,6 @@
       "lost": "Mai încearcă mâine!",
       "see": "Vezi rezultatul",
       "won": "Felicitări!"
-    },
-    "rules": {
-      "colors": "După fiecare încercare literele își schimbă culoarea: verde e în cuvânt și la locul ei, galben e în cuvânt, dar în alt loc, gri nu e în cuvânt.",
-      "guess": "Ghicește cuvântul de 5 litere din cel mult 6 încercări. Fiecare încercare trebuie să fie un cuvânt din listă.",
-      "hint": "Te-ai blocat? Un indiciu îți arată o literă din cuvânt pe care n-ai găsit-o încă. Fiecare indiciu costă {points} puncte.",
-      "score": "Ghicit din prima valorează 6 puncte, iar fiecare încercare în plus costă 1. Un cuvânt ghicit primește mereu cel puțin 1 punct."
     },
     "title": "Cuvântăl"
   }

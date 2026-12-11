@@ -20,6 +20,7 @@ import { logicRoutes } from '@/features/logic'
 import { mathRoutes } from '@/features/math'
 import { triviaRoutes } from '@/features/trivia'
 import { wordRoutes } from '@/features/word'
+import { GAME_KEYS } from '@/shared/games'
 
 import { appQueryClient } from '../queryClient'
 
@@ -36,6 +37,13 @@ export const appRoutes: RouteRecordRaw[] = [
   },
   ...authRoutes,
   ...archiveRoutes,
+  {
+    // A game's landing page: its rules, Start and Practice. The game itself is at .../play.
+    path: `/games/:game(${GAME_KEYS.join('|')})`,
+    name: 'game-landing',
+    component: () => import('../views/GameLandingView.vue'),
+    props: true,
+  },
   ...wordRoutes,
   ...mathRoutes,
   ...logicRoutes,

@@ -61,32 +61,11 @@ const hints = computed(() => game.value?.hints ?? [])
 const inProgress = computed(() => game.value?.status === 'in_progress')
 const finished = computed(() => game.value?.status === 'completed')
 
-const rulesSections = computed(() => [
-  {
-    heading: t('common.howToPlay.rulesHeading'),
-    rules: [
-      { icon: 'pi pi-pencil', text: t('word.rules.guess') },
-      { icon: 'pi pi-palette', text: t('word.rules.colors') },
-    ],
-  },
-  {
-    heading: t('common.howToPlay.scoringHeading'),
-    rules: [
-      { icon: 'pi pi-star', text: t('word.rules.score') },
-      {
-        icon: 'pi pi-lightbulb',
-        text: t('word.rules.hint', { points: game.value?.hint_penalty }),
-      },
-    ],
-  },
-])
-
 const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 const title = computed(() => (props.practice ? t('word.practice.title') : t('word.title')))
 
-// The rules open by themselves the first time a player sees an unfinished game (HowToPlay
-// remembers it); a finished game shows only its result.
+// The rules ("?") open from the button; the landing page shows them before the game starts.
 const rulesVisible = ref(false)
 const giveUpVisible = ref(false)
 
@@ -259,12 +238,7 @@ onBeforeUnmount(() => {
         :disabled="guess.isPending.value || hint.isPending.value"
         @confirm="confirmGiveUp"
       />
-      <HowToPlay
-        v-model:visible="rulesVisible"
-        game="word"
-        :sections="rulesSections"
-        :auto-open="inProgress"
-      />
+      <HowToPlay v-model:visible="rulesVisible" game="word" />
     </template>
     <AppSpinner v-if="query.isPending.value" :aria-label="t('word.loading')" />
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">

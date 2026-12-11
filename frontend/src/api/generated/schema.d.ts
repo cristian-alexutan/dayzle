@@ -943,6 +943,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results/{game}/{day}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The player's status for a game's daily puzzle. Reading it doesn't start the game. */
+        get: operations["v1_results_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/{game}/{day}/heartbeat/": {
         parameters: {
             query?: never;
@@ -1169,6 +1186,32 @@ export interface components {
             question: number;
             correct_choice: number;
         };
+        /**
+         * @description A game's daily puzzle as its landing page shows it. Result fields are null until the
+         *     game is completed.
+         */
+        DailyStatus: {
+            status: components["schemas"]["DailyStatusStatusEnum"];
+            /**
+             * Format: date-time
+             * @description When the next daily puzzle starts.
+             */
+            next_puzzle_at: string;
+            readonly solved: boolean | null;
+            readonly given_up: boolean | null;
+            /** @description The stored score (Trivia keeps half points: 0 to 10). */
+            readonly score: number | null;
+            readonly duration_ms: number | null;
+            /** @description How many guesses the game took, for games that keep them (Word, GeoGuesser). */
+            readonly guesses: number | null;
+        };
+        /**
+         * @description * `not_started` - not_started
+         *     * `in_progress` - in_progress
+         *     * `completed` - completed
+         * @enum {string}
+         */
+        DailyStatusStatusEnum: "not_started" | "in_progress" | "completed";
         /**
          * @description * `easy` - Easy
          *     * `medium` - Medium
@@ -2742,6 +2785,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Leaderboard"];
+                };
+            };
+        };
+    };
+    v1_results_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+                game: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyStatus"];
                 };
             };
         };

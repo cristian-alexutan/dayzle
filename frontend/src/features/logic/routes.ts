@@ -3,7 +3,8 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const logicRoutes: RouteRecordRaw[] = [
   {
-    path: '/games/logic',
+    // The game's landing page (rules, Start, Practice) is at /games/logic.
+    path: '/games/logic/play',
     name: 'logic',
     component: () => import('./views/LogicGameView.vue'),
   },

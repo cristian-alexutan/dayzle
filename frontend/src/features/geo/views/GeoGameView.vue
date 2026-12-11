@@ -12,6 +12,7 @@ import ErrorState from '@/shared/components/ErrorState.vue'
 import GameActionButton from '@/shared/components/GameActionButton.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
+import HowToPlay from '@/shared/components/HowToPlay.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
 import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
@@ -96,8 +97,12 @@ function continueInLockedRegion() {
 
 const giveUpVisible = ref(false)
 
-// The clock doesn't run while the give-up question is open, and never in practice.
-useGeoHeartbeat(DAY, () => !props.practice && inProgress.value && !giveUpVisible.value)
+// The clock doesn't run while the rules ("?") or the give-up question are open, and never in practice.
+const rulesVisible = ref(false)
+useGeoHeartbeat(
+  DAY,
+  () => !props.practice && inProgress.value && !rulesVisible.value && !giveUpVisible.value,
+)
 
 const { pin, outside, place, clear } = usePinPlacement({
   bounds: () => game.value?.region.bounds,
@@ -295,9 +300,9 @@ const titleParts = computed(() => {
       </span>
       <template v-else>{{ title }}</template>
     </template>
-    <template v-if="game && (phase === 'guess' || practice)" #actions>
+    <template #actions>
       <GameActionButton
-        v-if="practice"
+        v-if="practice && game"
         :label="t('geo.practice.newGame')"
         icon="pi pi-sync"
         :loading="newGame.isPending.value"
@@ -307,7 +312,7 @@ const titleParts = computed(() => {
       />
       <NewGameConfirm v-if="practice" v-model:visible="newGameVisible" @confirm="confirmNewGame" />
       <GameActionButton
-        v-if="phase === 'guess'"
+        v-if="game && phase === 'guess'"
         :label="t('geo.hint.label')"
         icon="pi pi-lightbulb"
         :loading="hintMutation.isPending.value"
@@ -316,12 +321,13 @@ const titleParts = computed(() => {
         @click="takeHint"
       />
       <GiveUpButton
-        v-if="phase === 'guess'"
+        v-if="game && phase === 'guess'"
         v-model:visible="giveUpVisible"
         :loading="giveUp.isPending.value"
         :disabled="guess.isPending.value || hintMutation.isPending.value"
         @confirm="confirmGiveUp"
       />
+      <HowToPlay v-model:visible="rulesVisible" game="geo" />
     </template>
     <AppSpinner v-if="query.isPending.value" :aria-label="t('geo.loading')" />
     <LockedPage
