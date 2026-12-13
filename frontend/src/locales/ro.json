@@ -186,6 +186,7 @@
   },
   "header": {
     "archive": "Arhivă",
+    "friends": "Prieteni",
     "home": "Acasă",
     "language": "Limbă",
     "login": "Autentificare",
@@ -430,6 +431,46 @@
       "score": "Cu cât pinul e mai aproape, cu atât primești mai multe puncte: până la {round} pe rundă, toate dacă ești la cel mult {metres} m. Cel mai bun scor e {max}.",
       "hint": "Te-ai blocat? Un indiciu desenează un cerc în care e locul. Costă {points} de puncte din runda respectivă."
     }
+  },
+  "social": {
+    "errors": {
+      "alreadyFriends": "Sunteți deja prieteni.",
+      "generic": "Ceva nu a mers. Încearcă din nou.",
+      "notPending": "Această cerere nu mai este în așteptare.",
+      "notRecipient": "Doar destinatarul poate răspunde la această cerere.",
+      "requestExists": "Există deja o cerere de prietenie între voi.",
+      "selfRequest": "Nu îți poți trimite singur o cerere de prietenie.",
+      "userNotFound": "Utilizatorul nu a fost găsit."
+    },
+    "friends": {
+      "empty": "Nu ai încă prieteni adăugați.",
+      "manage": "Gestionează prietenii",
+      "title": "Prieteni"
+    },
+    "loading": "Se încarcă lista de prieteni",
+    "requests": {
+      "accept": "Acceptă",
+      "decline": "Respinge",
+      "pending": "În așteptare",
+      "receivedEmpty": "Nu ai cereri primite.",
+      "receivedTitle": "Cereri primite",
+      "sentEmpty": "Nu ai cereri trimise în așteptare.",
+      "sentTitle": "Cereri trimise",
+      "title": "Cereri de prietenie"
+    },
+    "search": {
+      "addFriend": "Adaugă prieten",
+      "alreadyFriend": "Prieteni",
+      "button": "Caută",
+      "clear": "Șterge căutarea",
+      "empty": "Niciun utilizator găsit pentru această căutare.",
+      "placeholder": "Caută utilizatori după nume...",
+      "requestReceived": "Cerere primită",
+      "requestSent": "Cerere trimisă",
+      "title": "Caută prieteni"
+    },
+    "signInRequired": "Autentifică-te pentru a căuta utilizatori și a gestiona lista ta de prieteni.",
+    "title": "Prieteni"
   },
   "subscription": {
     "title": "Abonament",

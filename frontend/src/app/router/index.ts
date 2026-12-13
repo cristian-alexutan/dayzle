@@ -18,6 +18,7 @@ import { geoRoutes } from '@/features/geo'
 import { leaderboardRoutes } from '@/features/leaderboards'
 import { logicRoutes } from '@/features/logic'
 import { mathRoutes } from '@/features/math'
+import { socialRoutes } from '@/features/social'
 import { triviaRoutes } from '@/features/trivia'
 import { wordRoutes } from '@/features/word'
 import { GAME_KEYS } from '@/shared/games'
@@ -36,6 +37,7 @@ export const appRoutes: RouteRecordRaw[] = [
     component: () => import('../views/ProfileView.vue'),
   },
   ...authRoutes,
+  ...socialRoutes,
   ...archiveRoutes,
   {
     // A game's landing page: its rules, Start and Practice. The game itself is at .../play.

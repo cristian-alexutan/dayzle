@@ -186,6 +186,7 @@
   },
   "header": {
     "archive": "Archive",
+    "friends": "Friends",
     "home": "Home",
     "language": "Language",
     "login": "Sign in",
@@ -430,6 +431,46 @@
       "score": "The closer your pin, the more points: up to {round} a round, all of them within {metres} m. The best score is {max}.",
       "hint": "Stuck? A hint draws a circle the place is in. It costs {points} points of that round."
     }
+  },
+  "social": {
+    "errors": {
+      "alreadyFriends": "You are already friends.",
+      "generic": "Something went wrong. Please try again.",
+      "notPending": "This request is no longer pending.",
+      "notRecipient": "Only the recipient can respond to this request.",
+      "requestExists": "A friend request already exists between these users.",
+      "selfRequest": "You cannot send a friend request to yourself.",
+      "userNotFound": "User not found."
+    },
+    "friends": {
+      "empty": "You don't have any friends yet.",
+      "manage": "Manage friends",
+      "title": "Friends"
+    },
+    "loading": "Loading friends",
+    "requests": {
+      "accept": "Accept",
+      "decline": "Decline",
+      "pending": "Pending",
+      "receivedEmpty": "No received requests.",
+      "receivedTitle": "Received requests",
+      "sentEmpty": "No pending sent requests.",
+      "sentTitle": "Sent requests",
+      "title": "Friend requests"
+    },
+    "search": {
+      "addFriend": "Add friend",
+      "alreadyFriend": "Friends",
+      "button": "Search",
+      "clear": "Clear search",
+      "empty": "No users matched your search.",
+      "placeholder": "Search users by name...",
+      "requestReceived": "Request received",
+      "requestSent": "Request sent",
+      "title": "Find friends"
+    },
+    "signInRequired": "Sign in to search users and manage your friends list.",
+    "title": "Friends"
   },
   "subscription": {
     "title": "Subscription",

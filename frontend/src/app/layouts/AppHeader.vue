@@ -74,6 +74,15 @@ function handleLogout() {
           <i class="pi pi-trophy" aria-hidden="true" />
           <span class="app-header__link-label">{{ t('header.leaderboards') }}</span>
         </RouterLink>
+        <RouterLink
+          to="/friends"
+          class="app-header__link"
+          :aria-label="t('header.friends')"
+          data-test="friends-link"
+        >
+          <i class="pi pi-users" aria-hidden="true" />
+          <span class="app-header__link-label">{{ t('header.friends') }}</span>
+        </RouterLink>
       </div>
 
       <div class="app-header__actions">

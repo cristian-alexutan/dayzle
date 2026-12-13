@@ -44,7 +44,7 @@ afterEach(() => {
 })
 
 describe('ProfileView', () => {
-  it('shows the name, the subscription, streaks, stats and badges of a signed-in player', async () => {
+  it('shows the name, the subscription, streaks, stats, badges and friends of a signed-in player', async () => {
     fetchMock.mockImplementation((url: string) =>
       Promise.resolve(
         url.includes('/accounts/me/')
@@ -55,16 +55,28 @@ describe('ProfileView', () => {
               ? jsonResponse(200, makeStreaks())
               : url.includes('/stats/games/')
                 ? jsonResponse(200, makeGameStats())
-                : jsonResponse(200, []),
+                : url.includes('/social/friends/')
+                  ? jsonResponse(200, {
+                      friends: [{ id: 2, username: 'ion', display_name: 'Ion Pop' }],
+                    })
+                  : jsonResponse(200, []),
       ),
     )
-    const router = createRouter({ history: createMemoryHistory(), routes: [] })
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/friends', component: { template: '<div />' } }],
+    })
     const wrapper = mountWithPlugins(ProfileView, { global: { plugins: [router] } })
     await flushPromises()
 
     expect(wrapper.find('[data-test="profile-name"]').text()).toBe('Ana Pop')
     expect(wrapper.find('[data-test="subscription-panel"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="badge-grid"]').exists()).toBe(true)
+
+    const friends = wrapper.find('[data-test="friends-list-card"]')
+    expect(friends.exists()).toBe(true)
+    expect(friends.text()).toContain('Ion Pop')
+    expect(friends.find('[data-test="manage-friends-link"]').attributes('href')).toBe('/friends')
 
     const streaks = wrapper.find('[data-test="profile-streaks"]')
     expect(streaks.find('[data-test="platform-streak"]').text()).toContain('4 zile')
@@ -87,5 +99,6 @@ describe('ProfileView', () => {
     expect(wrapper.find('[data-test="subscription-panel"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="profile-streaks"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="profile-stats"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="friends-list-card"]').exists()).toBe(false)
   })
 })

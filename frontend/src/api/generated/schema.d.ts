@@ -997,6 +997,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/social/friends/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Return the signed-in user's accepted friends. */
+        get: operations["v1_social_friends_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/requests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List pending received/sent requests or send a new friend request. */
+        get: operations["v1_social_requests_retrieve"];
+        put?: never;
+        /** @description List pending received/sent requests or send a new friend request. */
+        post: operations["v1_social_requests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/requests/{request_id}/accept/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Accept a pending friend request sent to the signed-in user. */
+        post: operations["v1_social_requests_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/requests/{request_id}/decline/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Decline a pending friend request sent to the signed-in user. */
+        post: operations["v1_social_requests_decline_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social/users/search/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Search active users by display name with relationship status to the signed-in user. */
+        get: operations["v1_social_users_search_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stats/badges/": {
         parameters: {
             query?: never;
@@ -1259,6 +1345,28 @@ export interface components {
             readonly level: number;
             readonly levels: number[];
         };
+        FriendListResponse: {
+            readonly friends: components["schemas"]["SocialUser"][];
+        };
+        FriendRequest: {
+            readonly id: number;
+            readonly from_user: components["schemas"]["SocialUser"];
+            readonly to_user: components["schemas"]["SocialUser"];
+            readonly status: components["schemas"]["FriendshipStatusEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        FriendRequestsResponse: {
+            readonly received: components["schemas"]["FriendRequest"][];
+            readonly sent: components["schemas"]["FriendRequest"][];
+        };
+        /**
+         * @description * `pending` - Pending
+         *     * `accepted` - Accepted
+         *     * `declined` - Declined
+         * @enum {string}
+         */
+        FriendshipStatusEnum: "pending" | "accepted" | "declined";
         /**
          * @description * `word` - Word
          *     * `logic` - Logic
@@ -1291,7 +1399,7 @@ export interface components {
         /** @description The player's daily game; ``duration_ms`` stays null until the game ends. */
         GeoGame: {
             region: components["schemas"]["Region"];
-            readonly status: components["schemas"]["StatusB80Enum"];
+            readonly status: components["schemas"]["StatusEnum"];
             given_up: boolean;
             readonly rounds: number;
             readonly current_round: number | null;
@@ -1317,7 +1425,7 @@ export interface components {
         /** @description The player's practice game, in a region they chose, apart from the daily one. */
         GeoPractice: {
             region: components["schemas"]["Region"];
-            readonly status: components["schemas"]["StatusB80Enum"];
+            readonly status: components["schemas"]["StatusEnum"];
             given_up: boolean;
             readonly rounds: number;
             readonly current_round: number | null;
@@ -1388,7 +1496,7 @@ export interface components {
         };
         /** @description The player's daily board. */
         LogicGame: {
-            readonly status: components["schemas"]["StatusB80Enum"];
+            readonly status: components["schemas"]["StatusEnum"];
             given_up: boolean;
             size: number;
             regions: number[][];
@@ -1408,7 +1516,7 @@ export interface components {
         };
         /** @description The player's practice board: a generated grid, timed like the daily. */
         LogicPractice: {
-            readonly status: components["schemas"]["StatusB80Enum"];
+            readonly status: components["schemas"]["StatusEnum"];
             given_up: boolean;
             size: number;
             regions: number[][];
@@ -1464,7 +1572,7 @@ export interface components {
             readonly hint_penalty: number;
             /** Format: date */
             date: string;
-            status: components["schemas"]["StatusB80Enum"];
+            status: components["schemas"]["StatusEnum"];
             readonly duration_ms: number | null;
         };
         /** @description The player's practice board, a freshly generated puzzle apart from the daily one. */
@@ -1486,7 +1594,7 @@ export interface components {
             readonly hints: number;
             readonly hint_steps: components["schemas"]["PlayedStep"][];
             readonly hint_penalty: number;
-            readonly status: components["schemas"]["StatusB80Enum"];
+            readonly status: components["schemas"]["StatusEnum"];
         };
         MathStats: {
             /** @description Games finished, given-up ones included. */
@@ -1553,6 +1661,14 @@ export interface components {
             bounds: components["schemas"]["Bounds"];
             has_daily_game: boolean;
         };
+        /**
+         * @description * `friend` - friend
+         *     * `request_sent` - request_sent
+         *     * `request_received` - request_received
+         *     * `none` - none
+         * @enum {string}
+         */
+        RelationshipEnum: "friend" | "request_sent" | "request_received" | "none";
         /** @description A guessed round: the player's point and, now that it's guessed, the real one. */
         RoundResult: {
             round: number;
@@ -1562,6 +1678,9 @@ export interface components {
             score: number;
             /** @default false */
             hinted: boolean;
+        };
+        SendFriendRequest: {
+            to_user_id: number;
         };
         /** @description Current visitor identity: anonymous guest or signed-in user. */
         SessionState: {
@@ -1578,12 +1697,22 @@ export interface components {
          * @enum {integer}
          */
         SizeEnum: 5 | 6 | 7 | 8;
+        /** @description Public user representation exposed across friend lists, requests, and search results. */
+        SocialUser: {
+            readonly id: number;
+            /**
+             * Nume utilizator
+             * @description Obligatoriu. 150 de caractere sau mai puține. Numai litere, cifre și @/./+/-/_.
+             */
+            readonly username: string;
+            readonly display_name: string;
+        };
         /**
          * @description * `in_progress` - In progress
          *     * `completed` - Completed
          * @enum {string}
          */
-        StatusB80Enum: "in_progress" | "completed";
+        StatusEnum: "in_progress" | "completed";
         StepInput: {
             left: number;
             op: components["schemas"]["OpEnum"];
@@ -1616,7 +1745,7 @@ export interface components {
         };
         /** @description The player's daily quiz; ``duration_ms`` stays null until the quiz ends. */
         TriviaGame: {
-            readonly status: components["schemas"]["StatusB80Enum"];
+            readonly status: components["schemas"]["StatusEnum"];
             given_up: boolean;
             questions: components["schemas"]["Question"][];
             readonly answers: components["schemas"]["Answer"][];
@@ -1632,7 +1761,7 @@ export interface components {
         };
         /** @description The player's practice quiz: random questions apart from the daily ones. */
         TriviaPractice: {
-            readonly status: components["schemas"]["StatusB80Enum"];
+            readonly status: components["schemas"]["StatusEnum"];
             given_up: boolean;
             questions: components["schemas"]["Question"][];
             readonly answers: components["schemas"]["Answer"][];
@@ -1675,6 +1804,16 @@ export interface components {
             /** @description ``user``, ``subscriber`` or ``admin`` (a guest has no profile). */
             readonly tier: string;
         };
+        UserSearchResponse: {
+            readonly results: components["schemas"]["UserSearchResult"][];
+        };
+        UserSearchResult: {
+            readonly id: number;
+            readonly username: string;
+            readonly display_name: string;
+            readonly relationship: components["schemas"]["RelationshipEnum"];
+            readonly friendship_id: number | null;
+        };
         /** @description The player's daily board. */
         WordGame: {
             readonly word_length: number;
@@ -1690,7 +1829,7 @@ export interface components {
             readonly given_up: boolean;
             /** Format: date */
             date: string;
-            status: components["schemas"]["StatusB80Enum"];
+            status: components["schemas"]["StatusEnum"];
             readonly duration_ms: number | null;
         };
         /** @description The player's practice board, a random word apart from the daily one. */
@@ -1706,7 +1845,7 @@ export interface components {
             readonly solved: boolean | null;
             readonly score: number | null;
             readonly given_up: boolean;
-            readonly status: components["schemas"]["StatusB80Enum"];
+            readonly status: components["schemas"]["StatusEnum"];
         };
         WordStats: {
             /** @description Games finished, given-up ones included. */
@@ -2966,6 +3105,132 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    v1_social_friends_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FriendListResponse"];
+                };
+            };
+        };
+    };
+    v1_social_requests_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FriendRequestsResponse"];
+                };
+            };
+        };
+    };
+    v1_social_requests_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendFriendRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SendFriendRequest"];
+                "multipart/form-data": components["schemas"]["SendFriendRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FriendRequest"];
+                };
+            };
+        };
+    };
+    v1_social_requests_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FriendRequest"];
+                };
+            };
+        };
+    };
+    v1_social_requests_decline_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FriendRequest"];
+                };
+            };
+        };
+    };
+    v1_social_users_search_retrieve: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSearchResponse"];
+                };
             };
         };
     };
