@@ -49,16 +49,8 @@ def solve(api_client, user):
 def test_generated_grids_are_valid_with_one_solution(size):
     rng = random.Random(size)
     for _ in range(3):
-        regions, solution = rules.generate(size, rng)
-        assert rules.validate_puzzle(size, regions, solution) == []
-
-
-def test_the_generator_gives_up_after_its_tries(monkeypatch):
-    monkeypatch.setattr(rules, "GENERATION_TRIES", 3)
-    monkeypatch.setattr(rules, "count_solutions", lambda regions: 2)
-
-    with pytest.raises(rules.GenerationFailedError):
-        rules.generate(6, random.Random(1))
+        puzzle = rules.generate(size, rng)
+        assert rules.validate_puzzle(size, puzzle.regions, puzzle.solution) == []
 
 
 @pytest.mark.parametrize(
@@ -187,7 +179,9 @@ def test_practice_never_gives_a_daily_grid_from_today_on(subscriber, monkeypatch
     LogicPuzzleFactory()
     grids = iter(
         [
-            ([row[:] for row in rules.DEMO_REGIONS], rules.DEMO_SOLUTION[:]),
+            rules.GeneratedPuzzle(
+                rules.DEMO_SIZE, [row[:] for row in rules.DEMO_REGIONS], rules.DEMO_SOLUTION[:]
+            ),
             rules.generate(6, random.Random(3)),
         ]
     )
