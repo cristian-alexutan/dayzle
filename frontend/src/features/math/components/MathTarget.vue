@@ -22,28 +22,35 @@ const { t } = useI18n()
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 0.5rem;
   width: 100%;
-  box-sizing: border-box;
-  padding: 0.875rem 1.25rem 1.125rem;
-  border-radius: 1.375rem;
-  background: var(--dz-primary);
-  color: var(--dz-on-primary);
 }
 
 .math-target__label {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  color: var(--dz-text-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
+/* The target is the biggest sticker on the page, tilted a little. */
 .math-target__value {
-  font-size: 4.75rem;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  padding: 0.25rem 2.5rem;
+  border: 5px solid var(--dz-sticker-edge);
+  border-radius: 32px;
+  background: var(--dz-game);
+  box-shadow:
+    0 8px 0 var(--dz-game-shadow),
+    var(--dz-shadow-lift);
+  color: var(--dz-on-game);
+  font-size: clamp(3.5rem, 14vw, 5.25rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  rotate: -2deg;
 }
 </style>

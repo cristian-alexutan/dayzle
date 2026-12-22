@@ -48,9 +48,9 @@ const OPERATORS: { op: Operator; name: string }[] = [
 
 <style scoped>
 .operator-picker {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.625rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
   width: 100%;
 }
 
@@ -58,6 +58,7 @@ const OPERATORS: { op: Operator; name: string }[] = [
   --operator-background: var(--dz-surface);
   --operator-color: var(--dz-text);
   --operator-border: var(--dz-border);
+  --operator-shadow: var(--dz-border);
   --p-button-secondary-background: var(--operator-background);
   --p-button-secondary-hover-background: var(--operator-background);
   --p-button-secondary-active-background: var(--operator-background);
@@ -67,20 +68,20 @@ const OPERATORS: { op: Operator; name: string }[] = [
   --p-button-secondary-color: var(--operator-color);
   --p-button-secondary-hover-color: var(--operator-color);
   --p-button-secondary-active-color: var(--operator-color);
-  height: 3.5rem;
+  flex: 0 1 4.5rem;
+  height: 4.5rem;
   border-width: 2px;
-  border-radius: 1rem;
-  font-size: 1.75rem;
-  font-weight: 800;
+  border-radius: 22px;
+  box-shadow: 0 5px 0 var(--operator-shadow);
+  font-size: 2rem;
+  font-weight: 700;
 }
 
 .operator-picker__operator--selected {
-  --operator-background: var(--dz-primary-strong);
-  --operator-color: var(--dz-on-primary-strong);
-  --operator-border: var(--dz-primary-strong);
-  box-shadow:
-    0 0 0 3px var(--dz-page),
-    0 0 0 6px var(--dz-primary-strong);
+  --operator-background: var(--dz-ink);
+  --operator-color: var(--dz-on-ink);
+  --operator-border: var(--dz-ink);
+  --operator-shadow: var(--dz-ink-shadow);
 }
 
 /* The 6-and-7 easter egg: the buttons jump in turn, with motion lines on the side they left. */
@@ -104,11 +105,11 @@ const OPERATORS: { op: Operator; name: string }[] = [
   transform: translateX(-50%);
   background: linear-gradient(
     to right,
-    var(--dz-primary-strong) 0 2px,
+    var(--dz-game-strong) 0 2px,
     transparent 2px 7px,
     var(--dz-accent) 7px 9px,
     transparent 9px 14px,
-    var(--dz-primary-strong) 14px 16px
+    var(--dz-game-strong) 14px 16px
   );
 }
 

@@ -14,9 +14,9 @@ import HowToPlay from '@/shared/components/HowToPlay.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
 import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
+import { useGameDateLabel } from '@/shared/composables/useGameDateLabel'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
-import { formatGameDay } from '@/shared/utils/formatGameDay'
 
 import {
   errorCode,
@@ -51,7 +51,7 @@ const props = defineProps<{ practice?: boolean }>()
 const DAY = useGameDay()
 const SHAKE_MS = 400
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const query = props.practice ? usePracticeQuery() : useMathGameQuery(DAY)
 const save = props.practice ? usePracticeSaveMutation() : useSaveProgressMutation(DAY)
@@ -203,11 +203,7 @@ watch(refusal, (current) => {
 })
 
 /** "Puzzle-ul zilei · sâmbătă, 7 noiembrie": the puzzle's day, in the player's language. */
-const subtitle = computed(() =>
-  game.value && 'date' in game.value
-    ? t('math.subtitle', { date: formatGameDay(game.value.date, locale.value) })
-    : '',
-)
+const subtitle = useGameDateLabel(() => props.practice)
 const title = computed(() => (props.practice ? t('math.practice.title') : t('math.title')))
 
 // The result opens by itself when the game ends, or right away when a finished game loads.
@@ -265,7 +261,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <GameShell :title="title">
+  <GameShell :title="title" game="math" :subtitle="subtitle">
     <template #actions>
       <GameActionButton
         v-if="practice && game"
@@ -316,7 +312,6 @@ onBeforeUnmount(() => {
       @retry="query.refetch()"
     />
     <template v-else-if="game">
-      <p v-if="subtitle" class="math-game__subtitle" data-test="subtitle">{{ subtitle }}</p>
       <MathTarget :target="game.target" />
       <div class="math-game__board" data-test="board">
         <div
@@ -378,7 +373,6 @@ onBeforeUnmount(() => {
           :label="t('math.undo')"
           icon="pi pi-undo"
           severity="secondary"
-          outlined
           :disabled="!canChange"
           data-test="undo"
           @click="saveSteps(steps.slice(0, -1))"
@@ -387,7 +381,6 @@ onBeforeUnmount(() => {
           :label="t('math.reset')"
           icon="pi pi-refresh"
           severity="secondary"
-          text
           :disabled="!canChange"
           data-test="reset"
           @click="saveSteps([])"
@@ -406,8 +399,6 @@ onBeforeUnmount(() => {
         class="math-game__see-result"
         :label="t('math.result.see')"
         icon="pi pi-trophy"
-        rounded
-        raised
         data-test="see-result"
         @click="resultVisible = true"
       />
@@ -416,7 +407,6 @@ onBeforeUnmount(() => {
         class="math-game__see-result"
         :label="t('math.practice.playAgain')"
         icon="pi pi-sync"
-        rounded
         severity="secondary"
         :loading="newPuzzle.isPending.value"
         data-test="play-again"
@@ -434,25 +424,19 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.math-game__subtitle {
-  margin: -0.5rem 0 0;
-  color: var(--dz-text-muted);
-  font-size: 0.875rem;
-}
-
 /* The tiles and operators, with room for an easter egg on top of them. */
 .math-game__board {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1.25rem;
   width: 100%;
 }
 
 .math-game__tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.875rem;
   width: 100%;
 }
 
@@ -494,24 +478,24 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.4rem;
   margin: 0 0 0.4rem;
-  color: var(--dz-primary-strong);
+  color: var(--dz-game-strong);
   font-size: 0.95rem;
 }
 
-/* The hint's notice: the theme's green, like other notices. */
+/* The hint's notice, in Numărăl's purple. */
 .math-game__hint {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   margin: 0;
-  color: var(--dz-primary-strong);
+  color: var(--dz-game-strong);
   font-size: 0.95rem;
   font-weight: 600;
 }
 
 .math-game__closest {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .math-game__controls {

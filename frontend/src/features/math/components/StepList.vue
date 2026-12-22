@@ -31,11 +31,11 @@ defineProps<{ steps: PlayedStep[] }>()
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--dz-border);
-  border-radius: 0.75rem;
-  background: var(--dz-surface);
-  font-size: 1.05rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 14px;
+  background: var(--dz-game-page, var(--dz-surface-soft));
+  font-size: 1.0625rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -45,9 +45,9 @@ defineProps<{ steps: PlayedStep[] }>()
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background: var(--dz-primary);
-  color: var(--dz-on-primary);
-  font-size: 0.8rem;
-  font-weight: 800;
+  background: var(--dz-game, var(--dz-primary));
+  color: var(--dz-on-game);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 </style>
