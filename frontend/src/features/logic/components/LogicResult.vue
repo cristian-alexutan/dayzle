@@ -27,7 +27,7 @@ const title = computed(() => t(props.game.given_up ? 'common.giveUp.result' : 'l
 </script>
 
 <template>
-  <AppDialog v-model:visible="visible" :header="title" size="result">
+  <AppDialog v-model:visible="visible" :header="title" size="result" game="logic">
     <ResultCard game="logic" :result="result" :duration-ms="game.duration_ms">
       <p class="logic-result__mistakes" data-test="result-mistakes">
         {{ t('logic.result.mistakes', { count: game.mistakes }, game.mistakes) }}

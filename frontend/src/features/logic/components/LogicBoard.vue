@@ -67,11 +67,15 @@ function label([row, col]: Cell) {
 </template>
 
 <style scoped>
+/* The grid is a sticker too: a thick ink frame on a solid shadow in Sunspots' yellow. */
 .logic-board {
   display: grid;
-  width: min(100%, 26rem);
-  border: 2px solid var(--dz-region-edge);
-  border-radius: 0.4rem;
+  width: min(100%, 28.75rem);
+  border: 4px solid var(--dz-region-edge);
+  border-radius: 22px;
   overflow: hidden;
+  box-shadow:
+    0 8px 0 var(--dz-game-shadow, var(--dz-border)),
+    var(--dz-shadow-lift);
 }
 </style>
