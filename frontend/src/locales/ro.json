@@ -200,7 +200,6 @@
     "leaderboards": "Clasamente"
   },
   "home": {
-    "archive": "Arhivă",
     "games": {
       "geo": {
         "description": "Recunoaște 5 locuri din România după fotografie și plasează pinul cât mai aproape.",
@@ -224,10 +223,8 @@
       }
     },
     "play": "Joacă",
-    "practice": "Antrenament",
     "subtitle": "Cinci provocări zilnice noi în fiecare zi. Alege un joc și începe!",
     "title": "Jocurile zilei",
-    "practiceLocked": "Antrenament (doar pentru abonați)",
     "greeting": "Bună, {name}!",
     "progress": "{done} din {total} gata",
     "continue": "Continuă",

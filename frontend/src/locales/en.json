@@ -200,7 +200,6 @@
     "leaderboards": "Leaderboards"
   },
   "home": {
-    "archive": "Archive",
     "games": {
       "geo": {
         "description": "Spot 5 places across Romania from photos and drop your pin as close as possible.",
@@ -224,10 +223,8 @@
       }
     },
     "play": "Play",
-    "practice": "Practice",
     "subtitle": "Five fresh daily puzzles every day. Pick a game and start playing!",
     "title": "Today's games",
-    "practiceLocked": "Practice (subscribers only)",
     "greeting": "Hi, {name}!",
     "progress": "{done} of {total} done",
     "continue": "Continue",

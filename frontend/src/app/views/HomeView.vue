@@ -1,7 +1,7 @@
 <!--
   HomeView: the five daily games as sticker cards, each in its own color with today's status
-  (not played, in progress, or the result) and the way in: Play, Continue or See result, plus
-  Practice and the archive. Above them today's date, a greeting and how many games are done;
+  (not played, in progress, or the result) and the way in: Play, Continue or See result (practice
+  and the archive are on the game's landing page). Above them today's date, a greeting and how many games are done;
   beside them the player's daily streak (guests are asked to sign in instead).
 -->
 <script setup lang="ts">
@@ -36,17 +36,6 @@ const session = useSessionQuery()
 const streaksQuery = useStreaksQuery()
 const streaks = computed(() => streaksQuery.data.value)
 const statuses = useDailyStatusesQuery()
-
-/**
- * Practice is for subscribers and admins; everyone else sees its link with a lock. Until the
- * session has loaded nobody is shown as locked, so subscribers don't see the lock flash.
- */
-const practiceLocked = computed(() => {
-  const loaded = session.data.value
-  if (!loaded) return false
-  const tier = loaded.user?.tier
-  return tier !== 'subscriber' && tier !== 'admin'
-})
 
 const firstName = computed(() => {
   const user = session.data.value?.is_authenticated ? session.data.value.user : null
@@ -182,24 +171,6 @@ function actionLabel(game: GameKey): string {
                   :data-test="`game-play-${game}`"
                 >
                   {{ actionLabel(game) }}
-                </RouterLink>
-                <RouterLink
-                  :to="`/games/${game}/practice`"
-                  class="game-card__icon-link"
-                  :data-test="`game-practice-${game}`"
-                  :aria-label="practiceLocked ? t('home.practiceLocked') : t('home.practice')"
-                  :title="practiceLocked ? t('home.practiceLocked') : t('home.practice')"
-                >
-                  <i :class="practiceLocked ? 'pi pi-lock' : 'pi pi-refresh'" aria-hidden="true" />
-                </RouterLink>
-                <RouterLink
-                  :to="{ path: '/archive', query: { game } }"
-                  class="game-card__icon-link"
-                  :aria-label="t('home.archive')"
-                  :title="t('home.archive')"
-                  :data-test="`game-archive-${game}`"
-                >
-                  <i class="pi pi-history" aria-hidden="true" />
                 </RouterLink>
               </div>
             </div>
@@ -479,24 +450,6 @@ function actionLabel(game: GameKey): string {
 
 .game-card__play--done:active {
   box-shadow: var(--dz-shadow-outline);
-}
-
-.game-card__icon-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.875rem;
-  height: 2.875rem;
-  flex: none;
-  border-radius: var(--dz-radius-control);
-  box-shadow: var(--dz-shadow-outline);
-  color: var(--dz-text-muted);
-  text-decoration: none;
-}
-
-.game-card__icon-link:hover {
-  background: var(--dz-surface-soft);
-  color: var(--dz-text);
 }
 
 .streak-card {
