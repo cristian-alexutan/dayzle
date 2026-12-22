@@ -48,7 +48,11 @@ function resultText(row: LeaderboardRow): string {
           :aria-current="row.is_me ? 'true' : undefined"
           data-test="leaderboard-row"
         >
-          <td class="leaderboard-table__rank">{{ row.rank }}</td>
+          <td class="leaderboard-table__rank">
+            <span class="leaderboard-table__medal" :class="`leaderboard-table__medal--${row.rank}`">
+              {{ row.rank }}
+            </span>
+          </td>
           <td>
             {{ row.name }}
             <span v-if="row.is_me" class="leaderboard-table__you">{{ t('leaderboards.you') }}</span>
@@ -67,7 +71,9 @@ function resultText(row: LeaderboardRow): string {
           <td colspan="4">⋮</td>
         </tr>
         <tr class="leaderboard-table__row--me" aria-current="true" data-test="leaderboard-me-below">
-          <td class="leaderboard-table__rank">{{ meBelow.rank }}</td>
+          <td class="leaderboard-table__rank">
+            <span class="leaderboard-table__medal">{{ meBelow.rank }}</span>
+          </td>
           <td>
             {{ meBelow.name }}
             <span class="leaderboard-table__you">{{ t('leaderboards.you') }}</span>
@@ -86,27 +92,75 @@ function resultText(row: LeaderboardRow): string {
 </template>
 
 <style scoped>
+/* The table is a white card; rows are split by soft lines. */
 .leaderboard-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: var(--dz-radius-card);
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-card);
 }
 
 .leaderboard-table th,
 .leaderboard-table td {
-  padding: 0.55rem 0.6rem;
-  border-bottom: 1px solid var(--dz-border);
+  padding: 0.75rem 1.25rem;
+  border-top: 2px solid var(--dz-border);
   text-align: left;
 }
 
-.leaderboard-table th {
+.leaderboard-table thead th {
+  border-top: 0;
   color: var(--dz-text-muted);
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.leaderboard-table td {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .leaderboard-table__rank {
   width: 3rem;
+}
+
+/* The rank on a round chip; the first three are stickers in gold, lilac and pink. */
+.leaderboard-table__medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--dz-surface-soft);
   font-weight: 700;
+}
+
+.leaderboard-table__medal--1,
+.leaderboard-table__medal--2,
+.leaderboard-table__medal--3 {
+  border: 2px solid var(--dz-sticker-edge);
+  color: var(--dz-on-game);
+}
+
+.leaderboard-table__medal--1 {
+  background: var(--dz-game-logic);
+  box-shadow: 0 3px 0 var(--dz-game-logic-shadow);
+}
+
+.leaderboard-table__medal--2 {
+  background: var(--dz-game-math);
+  box-shadow: 0 3px 0 var(--dz-game-math-shadow);
+}
+
+.leaderboard-table__medal--3 {
+  background: var(--dz-game-trivia);
+  box-shadow: 0 3px 0 var(--dz-game-trivia-shadow);
 }
 
 .leaderboard-table__number {
@@ -114,15 +168,19 @@ function resultText(row: LeaderboardRow): string {
   white-space: nowrap;
 }
 
+/* The player's own row: soft lilac, with a "you" pill. */
 .leaderboard-table__row--me td {
-  background: var(--dz-primary);
-  color: var(--dz-on-primary);
+  background: var(--dz-surface-soft);
   font-weight: 700;
 }
 
 .leaderboard-table__you {
   margin-left: 0.4rem;
-  font-size: 0.8rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--dz-radius-pill);
+  background: var(--dz-ink);
+  color: var(--dz-on-ink);
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -131,10 +189,6 @@ function resultText(row: LeaderboardRow): string {
   color: var(--dz-text-muted);
   font-size: 0.8rem;
   font-style: italic;
-}
-
-.leaderboard-table__row--me .leaderboard-table__gave-up {
-  color: inherit;
 }
 
 .leaderboard-table__gap td {

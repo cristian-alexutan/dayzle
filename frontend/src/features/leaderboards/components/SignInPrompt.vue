@@ -49,14 +49,15 @@ const route = useRoute()
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  border-radius: 9999px;
-  background: var(--dz-primary);
-  color: var(--dz-on-primary);
-  font-weight: 700;
+  border-radius: var(--dz-radius-pill);
+  background: var(--dz-ink);
+  box-shadow: 0 4px 0 var(--dz-ink-shadow);
+  color: var(--dz-on-ink);
+  font-weight: 600;
   text-decoration: none;
 }
 
 .sign-in-prompt__link:hover {
-  background: var(--dz-primary-hover);
+  background: var(--dz-ink-hover);
 }
 </style>

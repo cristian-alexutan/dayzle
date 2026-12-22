@@ -7,6 +7,10 @@
     "all": "All games",
     "loading": "Loading the archive",
     "empty": "There are no past puzzles yet.",
+    "calendar": "Archive calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "dayPlayed": "{done} of {total} played",
     "play": "Play",
     "continue": "Continue",
     "errors": {
