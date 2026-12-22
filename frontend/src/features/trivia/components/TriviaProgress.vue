@@ -33,44 +33,45 @@ const { t } = useI18n()
 <style scoped>
 .trivia-progress {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 0.625rem;
   width: 100%;
-  gap: 1rem;
 }
 
 .trivia-progress__label {
   color: var(--dz-text-muted);
+  font-size: 0.9375rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .trivia-progress__dots {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.375rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .trivia-progress__dot {
-  width: 0.75rem;
+  flex: 1;
   height: 0.75rem;
-  border: 2px solid var(--dz-border-strong);
-  border-radius: 50%;
+  border-radius: var(--dz-radius-pill);
+  background: var(--dz-border);
 }
 
 .trivia-progress__dot--current {
-  border-color: var(--dz-primary);
+  background: var(--dz-game-dot);
+  box-shadow: inset 0 0 0 2px var(--dz-game-shadow);
 }
 
 .trivia-progress__dot--correct {
-  border-color: var(--dz-correct);
   background: var(--dz-correct);
+  box-shadow: none;
 }
 
 .trivia-progress__dot--wrong {
-  border-color: var(--dz-accent-strong);
-  background: var(--dz-accent-strong);
+  background: var(--dz-accent);
+  box-shadow: none;
 }
 </style>

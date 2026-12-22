@@ -2,8 +2,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-import AppCard from '@/shared/components/AppCard.vue'
-
 import type { ChoiceState, Question } from '../types'
 import AnswerOption from './AnswerOption.vue'
 
@@ -22,52 +20,84 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <AppCard class="question-card" data-test="question-card">
-    <template #content>
-      <p class="question-card__category" data-test="category">
-        {{ t(`trivia.categories.${question.category}`) }}
-      </p>
+  <section class="question-card" data-test="question-card">
+    <p class="question-card__category" data-test="category">
+      {{ t(`trivia.categories.${question.category}`) }}
+    </p>
+    <div class="question-card__sticker">
       <h2 class="question-card__text" data-test="question-text">{{ question.text }}</h2>
-      <div class="question-card__choices" role="group" :aria-label="question.text">
-        <AnswerOption
-          v-for="(choice, index) in question.choices"
-          :key="choice.id"
-          :text="choice.text"
-          :letter="LETTERS[index] ?? String(index + 1)"
-          :state="choiceState(choice.id)"
-          :selected="selected === choice.id"
-          :disabled="disabled || choiceState(choice.id) === 'removed'"
-          @select="$emit('choose', choice.id)"
-        />
-      </div>
-    </template>
-  </AppCard>
+    </div>
+    <div class="question-card__choices" role="group" :aria-label="question.text">
+      <AnswerOption
+        v-for="(choice, index) in question.choices"
+        :key="choice.id"
+        :text="choice.text"
+        :letter="LETTERS[index] ?? String(index + 1)"
+        :state="choiceState(choice.id)"
+        :selected="selected === choice.id"
+        :disabled="disabled || choiceState(choice.id) === 'removed'"
+        @select="$emit('choose', choice.id)"
+      />
+    </div>
+  </section>
 </template>
 
 <style scoped>
 .question-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
   width: 100%;
 }
 
 .question-card__category {
-  margin: 0 0 0.35rem;
-  color: var(--dz-accent-strong);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--dz-radius-pill);
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-outline);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* The question is the page's big sticker, in Trivia's pink. */
+.question-card__sticker {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1.75rem 2rem;
+  border: 5px solid var(--dz-sticker-edge);
+  border-radius: 34px;
+  background: var(--dz-game);
+  box-shadow:
+    0 9px 0 var(--dz-game-shadow),
+    var(--dz-shadow-lift);
+  color: var(--dz-on-game);
+  rotate: -0.6deg;
 }
 
 .question-card__text {
-  margin: 0 0 1rem;
-  font-size: 1.15rem;
+  margin: 0;
+  font-size: clamp(1.375rem, 4.5vw, 2rem);
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.2;
 }
 
 .question-card__choices {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 36rem) {
+  .question-card__choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .question-card__sticker {
+    padding: 1.25rem 1.375rem;
+  }
 }
 </style>
