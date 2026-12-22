@@ -157,41 +157,36 @@ onBeforeUnmount(() => clearInterval(ticker))
               </RouterLink>
             </template>
 
-            <div v-if="canPractice" class="game-landing__extras">
-              <RouterLink
-                :to="practicePath"
-                class="game-landing__extra"
-                data-test="landing-practice"
-              >
-                <i class="pi pi-refresh" aria-hidden="true" />
-                <span>{{ t('landing.practice') }}</span>
-              </RouterLink>
-              <RouterLink :to="archivePath" class="game-landing__extra" data-test="landing-archive">
-                <i class="pi pi-calendar" aria-hidden="true" />
-                <span>{{ t('landing.archive') }}</span>
-              </RouterLink>
-            </div>
-            <div v-else class="game-landing__extras-locked" data-test="landing-practice-locked">
+            <!-- Without access they still open, on the page that says how to sign in or subscribe. -->
+            <div
+              class="game-landing__extras-box"
+              :data-test="canPractice ? undefined : 'landing-practice-locked'"
+            >
               <div class="game-landing__extras">
-                <span
-                  class="game-landing__extra game-landing__extra--locked"
-                  role="link"
-                  aria-disabled="true"
+                <RouterLink
+                  :to="practicePath"
+                  class="game-landing__extra"
+                  :class="{ 'game-landing__extra--locked': !canPractice }"
+                  :aria-describedby="canPractice ? undefined : 'landing-locked-note'"
+                  data-test="landing-practice"
                 >
-                  <i class="pi pi-lock" aria-hidden="true" />
+                  <i :class="canPractice ? 'pi pi-refresh' : 'pi pi-lock'" aria-hidden="true" />
                   <span>{{ t('landing.practice') }}</span>
-                </span>
-                <span
-                  class="game-landing__extra game-landing__extra--locked"
-                  role="link"
-                  aria-disabled="true"
-                  data-test="landing-archive-locked"
+                </RouterLink>
+                <RouterLink
+                  :to="archivePath"
+                  class="game-landing__extra"
+                  :class="{ 'game-landing__extra--locked': !canPractice }"
+                  :aria-describedby="canPractice ? undefined : 'landing-locked-note'"
+                  data-test="landing-archive"
                 >
-                  <i class="pi pi-lock" aria-hidden="true" />
+                  <i :class="canPractice ? 'pi pi-calendar' : 'pi pi-lock'" aria-hidden="true" />
                   <span>{{ t('landing.archive') }}</span>
-                </span>
+                </RouterLink>
               </div>
-              <small>{{ t('landing.subscribersOnly') }}</small>
+              <small v-if="!canPractice" id="landing-locked-note">
+                {{ t('landing.subscribersOnly') }}
+              </small>
             </div>
           </div>
           <AppMessage
@@ -364,18 +359,17 @@ onBeforeUnmount(() => clearInterval(ticker))
   gap: 0.75rem;
 }
 
-.game-landing__extras-locked {
+.game-landing__extras-box {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
 .game-landing__extra--locked {
-  cursor: not-allowed;
   opacity: 0.75;
 }
 
-.game-landing__extras-locked small {
+.game-landing__extras-box small {
   padding-left: 1rem;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -445,7 +439,7 @@ onBeforeUnmount(() => clearInterval(ticker))
 
   .game-landing__start,
   .game-landing__extras,
-  .game-landing__extras-locked,
+  .game-landing__extras-box,
   .game-landing__extra {
     flex: 1 1 auto;
   }

@@ -110,12 +110,17 @@ describe('GameLandingView', () => {
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/results/trivia/today/')
     expect(wrapper.find('[data-test="landing-title"]').text()).toBe('Trivia')
     expect(wrapper.find('[data-test="rules-trivia"]').exists()).toBe(true)
-    expect(wrapper.find('[data-test="landing-practice"]').exists()).toBe(false)
-    expect(wrapper.find('[data-test="landing-archive"]').exists()).toBe(false)
-    expect(wrapper.find('[data-test="landing-archive-locked"]').exists()).toBe(true)
+    // Locked, but they still lead to the pages that say how to sign in or subscribe.
     expect(wrapper.find('[data-test="landing-practice-locked"]').text()).toContain(
       'Antrenamentul și arhiva sunt pentru abonați',
     )
+    const practice = wrapper.find('[data-test="landing-practice"]')
+    expect(practice.attributes('href')).toBe('/games/trivia/practice')
+    expect(practice.find('.pi-lock').exists()).toBe(true)
+    expect(practice.attributes('aria-describedby')).toBe('landing-locked-note')
+    const archive = wrapper.find('[data-test="landing-archive"]')
+    expect(archive.attributes('href')).toBe('/archive?game=trivia')
+    expect(archive.find('.pi-lock').exists()).toBe(true)
 
     const start = wrapper.find('[data-test="landing-start"]')
     expect(start.text()).toBe('Începe')
@@ -212,10 +217,14 @@ describe('GameLandingView', () => {
     expect(router.currentRoute.value.fullPath).toBe('/archive?game=math')
   })
 
-  it('keeps Practice locked for a normal user', async () => {
-    const { wrapper } = await mountLanding('math', status(), withTier('user'))
+  it('shows Practice locked to a normal user, leading to the page that offers subscribing', async () => {
+    const { wrapper, router } = await mountLanding('math', status(), withTier('user'))
 
-    expect(wrapper.find('[data-test="landing-practice"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="landing-practice-locked"]').exists()).toBe(true)
+    const practice = wrapper.find('[data-test="landing-practice"]')
+    expect(practice.find('.pi-lock').exists()).toBe(true)
+    await practice.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/games/math/practice')
   })
 })
