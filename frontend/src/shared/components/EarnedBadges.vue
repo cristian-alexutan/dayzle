@@ -62,39 +62,57 @@ const ICONS: Record<string, string> = {
 <style scoped>
 .earned {
   width: 100%;
+  margin-top: 1rem;
   text-align: center;
 }
 
 .earned__title {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--dz-text-muted);
+  margin: 0 0 0.625rem;
+  color: var(--dz-link);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .earned__list {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Each badge is a small sticker: a round yellow icon and its name. */
 .earned__item {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  background: var(--dz-accent);
-  color: var(--dz-on-primary);
+  gap: 0.5rem;
+  padding: 0.375rem 1rem 0.375rem 0.375rem;
+  border-radius: var(--dz-radius-pill);
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-chip);
+  color: var(--dz-text);
   font-weight: 700;
 }
 
+.earned__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--dz-game-logic);
+  color: var(--dz-on-game);
+  rotate: -8deg;
+}
+
 .earned__level {
+  color: var(--dz-link);
   font-size: 0.85rem;
-  opacity: 0.9;
+  font-weight: 600;
 }
 </style>

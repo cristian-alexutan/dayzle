@@ -44,7 +44,7 @@ const summary = computed(() => {
 </script>
 
 <template>
-  <AppDialog v-model:visible="visible" :header="title" size="result">
+  <AppDialog v-model:visible="visible" :header="title" size="result" game="word">
     <ResultCard :game="practice ? undefined : 'word'" :result="result" :duration-ms="durationMs">
       <p class="word-result__summary" data-test="summary">{{ summary }}</p>
       <p class="word-result__label">{{ t('word.result.answer') }}</p>
@@ -63,7 +63,6 @@ const summary = computed(() => {
         class="word-result__play-again"
         :label="t('word.practice.playAgain')"
         icon="pi pi-refresh"
-        rounded
         data-test="result-play-again"
         @click="emit('playAgain')"
       />

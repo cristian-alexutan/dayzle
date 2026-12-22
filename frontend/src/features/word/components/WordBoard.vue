@@ -66,15 +66,28 @@ const board = computed<Tile[][]>(() =>
 <style scoped>
 .word-board {
   display: grid;
-  gap: 0.35rem;
-  width: min(100%, 20rem);
+  gap: 0.5625rem;
+  width: min(100%, 23rem);
 }
 
 .word-board__row {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: 0.35rem;
+  gap: 0.5625rem;
+}
+
+/* Guessed tiles are stickers, each tilted a little its own way. */
+.word-board__row :deep(.word-tile--correct:nth-child(odd)),
+.word-board__row :deep(.word-tile--present:nth-child(odd)),
+.word-board__row :deep(.word-tile--absent:nth-child(odd)) {
+  rotate: -1.5deg;
+}
+
+.word-board__row :deep(.word-tile--correct:nth-child(even)),
+.word-board__row :deep(.word-tile--present:nth-child(even)),
+.word-board__row :deep(.word-tile--absent:nth-child(even)) {
+  rotate: 1.5deg;
 }
 
 .word-board__tile--reveal {
@@ -89,18 +102,18 @@ const board = computed<Tile[][]>(() =>
 @keyframes word-flip {
   0% {
     transform: rotateX(0);
-    border-color: var(--dz-border-strong);
-    background: transparent;
+    border-color: var(--dz-ink);
+    background: var(--dz-surface);
     color: var(--dz-text);
   }
   49% {
-    border-color: var(--dz-border-strong);
-    background: transparent;
+    border-color: var(--dz-ink);
+    background: var(--dz-surface);
     color: var(--dz-text);
   }
   50% {
     transform: rotateX(90deg);
-    border-color: var(--tile-background);
+    border-color: var(--dz-sticker-edge);
     background: var(--tile-background);
     color: var(--tile-color);
   }

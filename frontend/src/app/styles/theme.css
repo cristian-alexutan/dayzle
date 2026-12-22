@@ -127,6 +127,9 @@
   --dz-on-absent: #2a2340;
   --dz-absent-shadow: #b5afc4;
 
+  /* A letter tile that is still empty, on the game's tinted page. */
+  --dz-tile-empty: rgb(255 255 255 / 0.75);
+
   /* On-screen keyboard keys that haven't been used yet. */
   --dz-key: #ffffff;
   --dz-on-key: #2a2340;
@@ -223,6 +226,8 @@
   --dz-absent: #4a4458;
   --dz-on-absent: #e9e5f2;
   --dz-absent-shadow: #2e2a39;
+
+  --dz-tile-empty: rgb(255 255 255 / 0.04);
 
   --dz-key: #2c2739;
   --dz-on-key: #f3f0fa;

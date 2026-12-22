@@ -13,6 +13,7 @@ import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
 import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
+import { useGameDateLabel } from '@/shared/composables/useGameDateLabel'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import HowToPlay from '@/shared/components/HowToPlay.vue'
@@ -64,6 +65,7 @@ const finished = computed(() => game.value?.status === 'completed')
 const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 const title = computed(() => (props.practice ? t('word.practice.title') : t('word.title')))
+const subtitle = useGameDateLabel(() => props.practice)
 
 // The rules ("?") open from the button; the landing page shows them before the game starts.
 const rulesVisible = ref(false)
@@ -210,7 +212,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <GameShell :title="title">
+  <GameShell :title="title" game="word" :subtitle="subtitle">
     <template #actions>
       <GameActionButton
         v-if="practice && game"
@@ -301,8 +303,6 @@ onBeforeUnmount(() => {
           class="word-game__see-result"
           :label="t('word.result.see')"
           icon="pi pi-trophy"
-          rounded
-          raised
           data-test="see-result"
           @click="resultVisible = true"
         />
@@ -311,7 +311,6 @@ onBeforeUnmount(() => {
           class="word-game__see-result"
           :label="t('word.practice.playAgain')"
           icon="pi pi-refresh"
-          rounded
           severity="secondary"
           :loading="newWord.isPending.value"
           data-test="play-again"

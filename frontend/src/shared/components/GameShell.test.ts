@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { mountWithPlugins } from '@/tests/utils'
 
@@ -34,6 +35,29 @@ describe('GameShell', () => {
     })
 
     expect(wrapper.find('h1 .logo').text()).toBe('J*c')
+  })
+
+  it('frames a game in its colors, with its sticker, the date and a link back to it', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/:path(.*)*', component: { template: '<div />' } }],
+    })
+    const wrapper = mountWithPlugins(GameShell, {
+      props: { title: 'Cuvântăl', game: 'word', subtitle: 'Vineri, 11 decembrie' },
+      global: { plugins: [router] },
+    })
+    await router.isReady()
+
+    expect(wrapper.classes()).toContain('dz-game--word')
+    expect(wrapper.find('.game-shell__sticker .pi-th-large').exists()).toBe(true)
+    expect(wrapper.find('.game-shell__subtitle').text()).toBe('Vineri, 11 decembrie')
+    expect(wrapper.find('[data-test="game-back"]').attributes('href')).toBe('/games/word')
+  })
+
+  it('leaves out the back link without a router', () => {
+    const wrapper = mountWithPlugins(GameShell, { props: { title: 'Joc', game: 'word' } })
+
+    expect(wrapper.find('[data-test="game-back"]').exists()).toBe(false)
   })
 
   it('gives a wide game more room', () => {
