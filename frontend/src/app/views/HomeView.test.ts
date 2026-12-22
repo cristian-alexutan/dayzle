@@ -93,83 +93,18 @@ describe('HomeView', () => {
     expect(router.currentRoute.value.path).toBe('/games/word')
   })
 
-  function stubSession(tier: 'subscriber' | 'admin' | 'user' | 'guest') {
-    const session =
-      tier === 'guest'
-        ? {
-            is_authenticated: false,
-            guest_id: '11111111-1111-1111-1111-111111111111',
-            user: null,
-          }
-        : {
-            is_authenticated: true,
-            guest_id: '11111111-1111-1111-1111-111111111111',
-            user: {
-              id: 1,
-              username: 'ana',
-              email: '',
-              first_name: '',
-              last_name: '',
-              display_name: 'ana',
-              is_subscriber: tier === 'subscriber',
-              tier,
-            },
-          }
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(
-        new Response(JSON.stringify(session), {
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      ),
-    )
-  }
-
-  it.each([
-    ['subscriber', false],
-    ['admin', false],
-    ['user', true],
-    ['guest', true],
-  ] as const)(
-    'shows the practice links to everyone, locked without access (tier: %s)',
-    async (tier, locked) => {
-      stubSession(tier)
-      const { wrapper, router } = mountHome()
-      await router.isReady()
-      await flushPromises()
-
-      for (const key of ['word', 'logic', 'math', 'trivia', 'geo']) {
-        const link = wrapper.find(`[data-test="game-practice-${key}"]`)
-        expect(link.exists()).toBe(true)
-        expect(link.attributes('href')).toBe(`/games/${key}/practice`)
-        expect(link.find('i').classes()).toContain(locked ? 'pi-lock' : 'pi-refresh')
-        expect(link.attributes('aria-label')).toBe(
-          locked ? 'Antrenament (doar pentru abonați)' : undefined,
-        )
-      }
-    },
-  )
-
-  it('shows no lock while the session is still loading', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})))
+  it('offers only the way into each game: practice and the archive are on its landing page', async () => {
     const { wrapper, router } = mountHome()
     await router.isReady()
     await flushPromises()
 
-    const link = wrapper.find('[data-test="game-practice-word"]')
-    expect(link.find('i').classes()).toContain('pi-refresh')
-  })
-
-  it('links a user without access to the practice page, which explains how to get it', async () => {
-    stubSession('user')
-    const { wrapper, router } = mountHome()
-    await router.isReady()
-    await flushPromises()
-
-    await wrapper.find('[data-test="game-practice-word"]').trigger('click')
-    await flushPromises()
-
-    expect(router.currentRoute.value.path).toBe('/games/word/practice')
+    for (const key of ['word', 'logic', 'math', 'trivia', 'geo']) {
+      expect(wrapper.find(`[data-test="game-play-${key}"]`).attributes('href')).toBe(
+        `/games/${key}`,
+      )
+      expect(wrapper.find(`[data-test="game-practice-${key}"]`).exists()).toBe(false)
+      expect(wrapper.find(`[data-test="game-archive-${key}"]`).exists()).toBe(false)
+    }
   })
 
   it("shows a signed-in player's daily streak and each game's streak", async () => {
@@ -178,7 +113,9 @@ describe('HomeView', () => {
     await router.isReady()
     await flushPromises()
 
-    expect(wrapper.find('[data-test="platform-streak"]').text()).toContain('4 zile')
+    const streak = wrapper.find('[data-test="platform-streak"]').text()
+    expect(streak).toContain('4zile la rând')
+    expect(streak).toContain('Record: 9 zile')
     expect(wrapper.find('[data-test="game-streak-word"]').text()).toBe('3 zile')
     expect(wrapper.find('[data-test="game-streak-geo"]').text()).toBe('0 zile')
     expect(wrapper.find('[data-test="streak-sign-in"]').exists()).toBe(false)
@@ -196,32 +133,71 @@ describe('HomeView', () => {
     expect(wrapper.find('[data-test="game-streak-word"]').exists()).toBe(false)
   })
 
-  it("opens a panel with the game's stats from its card", async () => {
+  it('keeps the stats off the cards: they are on the profile and the landing pages', async () => {
     fetchMock.mockImplementation(signedIn)
     const { wrapper, router } = mountHome()
     await router.isReady()
     await flushPromises()
+
+    expect(wrapper.find('[data-test="game-stats-toggle-word"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="game-stats-word"]').exists()).toBe(false)
-
-    const toggle = wrapper.find('[data-test="game-stats-toggle-word"]')
-    await toggle.trigger('click')
-
-    expect(toggle.attributes('aria-expanded')).toBe('true')
-    expect(wrapper.find('[data-test="game-stats-word"]').text()).toContain('75%')
-    expect(wrapper.find('[data-test="game-stats-logic"]').exists()).toBe(false)
   })
 
-  it("asks a guest to sign in to see a game's stats", async () => {
+  it("shows each game's status today and how many games are done", async () => {
+    const statuses: Record<string, unknown> = {
+      word: { status: 'completed', solved: true, given_up: false, score: 4, guesses: 4 },
+      logic: { status: 'not_started' },
+      math: { status: 'in_progress' },
+      trivia: { status: 'completed', solved: true, given_up: false, score: 7, guesses: null },
+      geo: { status: 'completed', solved: false, given_up: true, score: 0, guesses: null },
+    }
+    fetchMock.mockImplementation(async (url: string) => {
+      const match = /\/results\/(\w+)\/today\//.exec(url)
+      if (match) {
+        const body = { next_puzzle_at: '2026-12-23T00:00:00+02:00', duration_ms: 1000 }
+        return jsonResponse(200, { ...body, ...(statuses[match[1]!] as object) })
+      }
+      return guest(url)
+    })
     const { wrapper, router } = mountHome()
     await router.isReady()
     await flushPromises()
 
-    await wrapper.find('[data-test="game-stats-toggle-math"]').trigger('click')
+    expect(wrapper.find('[data-test="game-status-word"]').text()).toBe('Ghicit 4/6')
+    expect(wrapper.find('[data-test="game-status-logic"]').text()).toBe('Nejucat')
+    expect(wrapper.find('[data-test="game-status-math"]').text()).toBe('În desfășurare')
+    expect(wrapper.find('[data-test="game-status-trivia"]').text()).toBe('3,5/5 corecte')
+    expect(wrapper.find('[data-test="game-status-geo"]').text()).toBe('Abandonat')
+    expect(wrapper.find('[data-test="game-play-word"]').text()).toBe('Vezi rezultatul')
+    expect(wrapper.find('[data-test="game-play-math"]').text()).toBe('Continuă')
+    expect(wrapper.find('[data-test="game-play-logic"]').text()).toBe('Joacă')
+    expect(wrapper.find('[data-test="home-progress"]').text()).toContain('3 din 5 gata')
+  })
 
-    const card = wrapper.find('[data-test="game-card-math"]')
-    expect(card.find('[data-test="locked-signIn"]').text()).toContain(
-      'Conectează-te ca să-ți vezi statisticile',
-    )
-    expect(card.find('[data-test="game-stats-math"]').exists()).toBe(false)
+  it('greets a signed-in player by their first name', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.includes('/accounts/me/')) {
+        return jsonResponse(200, {
+          is_authenticated: true,
+          guest_id: 'g',
+          user: {
+            id: 1,
+            username: 'ana',
+            email: '',
+            first_name: 'Ana',
+            last_name: 'Pop',
+            display_name: 'Ana Pop',
+            is_subscriber: false,
+            tier: 'user',
+          },
+        })
+      }
+      return signedIn(url)
+    })
+    const { wrapper, router } = mountHome()
+    await router.isReady()
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="home-title"]').text()).toBe('Bună, Ana!')
   })
 })

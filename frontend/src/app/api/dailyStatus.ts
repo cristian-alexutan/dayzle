@@ -1,11 +1,12 @@
-// A game's daily status for its landing page: not started, in progress, or its result.
-import { useQuery } from '@tanstack/vue-query'
+// A game's daily status for its landing page and the home page: not started, in progress, or
+// its result.
+import { useQueries, useQuery } from '@tanstack/vue-query'
 import type { MaybeRefOrGetter } from 'vue'
 import { computed, toValue } from 'vue'
 
 import type { components } from '@/api/generated/schema'
 import { http } from '@/api/http'
-import type { GameKey } from '@/shared/games'
+import { GAME_KEYS, type GameKey } from '@/shared/games'
 
 /** `solved`, `score`, `duration_ms` and `guesses` are null until the game is completed. */
 export type DailyStatus = components['schemas']['DailyStatus']
@@ -24,4 +25,57 @@ export function useDailyStatusQuery(game: MaybeRefOrGetter<GameKey>) {
     // Back from the game, the landing page shows where the player got to, not a cached status.
     refetchOnMount: 'always',
   })
+}
+
+/**
+ * Every game's daily status, for the home page: one query per game, in `GAME_KEYS` order. A
+ * game whose status hasn't loaded (or can't) is `undefined`.
+ */
+export function useDailyStatusesQuery() {
+  return useQueries({
+    queries: GAME_KEYS.map((game) => ({
+      queryKey: dailyStatusKey(game),
+      queryFn: () => fetchDailyStatus(game),
+      refetchOnMount: 'always' as const,
+    })),
+    combine: (results) =>
+      Object.fromEntries(GAME_KEYS.map((game, index) => [game, results[index]?.data])) as Record<
+        GameKey,
+        DailyStatus | undefined
+      >,
+  })
+}
+
+// How a finished day is told, for the home cards and the landing pages, so both read the same
+// result. The numbers are the backend's (each game's `rules.py`); keep them in step.
+/** Cuvântăl's tries. */
+export const WORD_TRIES = 6
+/** The best score of the games scored out of a fixed maximum (Trivia's in questions). */
+export const MAX_SCORE: Partial<Record<GameKey, number>> = { math: 1000, trivia: 5, geo: 5000 }
+/** Trivia stores half points (a hinted answer is worth half a point). */
+const TRIVIA_SCALE = 2
+
+export interface DailyResult {
+  outcome: 'gaveUp' | 'solved' | 'notSolved'
+  /** Cuvântăl only, when it was solved: the tries it took. Otherwise null. */
+  tries: number | null
+  /** The score as shown (Trivia's in questions, halves included). Null for Cuvântăl. */
+  score: number | null
+  /** The best score possible, for the games that have one. */
+  max: number | null
+}
+
+/** A completed day's result, ready to be told. */
+export function dailyResult(game: GameKey, status: DailyStatus): DailyResult {
+  const outcome = status.given_up ? 'gaveUp' : status.solved ? 'solved' : 'notSolved'
+  if (game === 'word') {
+    return { outcome, tries: status.solved ? status.guesses : null, score: null, max: null }
+  }
+  const raw = status.score ?? 0
+  return {
+    outcome,
+    tries: null,
+    score: game === 'trivia' ? raw / TRIVIA_SCALE : raw,
+    max: MAX_SCORE[game] ?? null,
+  }
 }

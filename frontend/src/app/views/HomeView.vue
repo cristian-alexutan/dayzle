@@ -1,7 +1,8 @@
 <!--
-  HomeView: Landing page displaying cards for the five daily puzzle games, with the player's
-  daily streak, each game's streak and a panel with each game's stats (guests are asked to
-  sign in instead).
+  HomeView: the five daily games as sticker cards, each in its own color with today's status
+  (not played, in progress, or the result) and the way in: Play, Continue or See result (practice
+  and the archive are on the game's landing page). Above them today's date, a greeting and how many games are done;
+  beside them the player's daily streak (guests are asked to sign in instead).
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
@@ -9,272 +10,400 @@ import { useI18n } from 'vue-i18n'
 
 import { useStreaksQuery } from '@/api/stats'
 import { useSessionQuery } from '@/features/auth'
-import { GameStatsPanel } from '@/features/stats'
-import AppCard from '@/shared/components/AppCard.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import StreakBadge from '@/shared/components/StreakBadge.vue'
+import { GAME_ICONS, GAME_KEYS, gameThemeClass, type GameKey } from '@/shared/games'
 
-interface GameItem {
-  key: 'word' | 'logic' | 'math' | 'trivia' | 'geo'
-  path: string
-  icon: string
-  practicePath?: string
+import {
+  dailyResult,
+  useDailyStatusesQuery,
+  WORD_TRIES,
+  type DailyStatus,
+} from '../api/dailyStatus'
+
+/** Each game's sticker is tilted a little, each its own way. */
+const TILT: Record<GameKey, string> = {
+  word: '-3deg',
+  logic: '2deg',
+  math: '-2deg',
+  trivia: '3deg',
+  geo: '-2.5deg',
 }
 
-const GAMES: readonly GameItem[] = [
-  {
-    key: 'word',
-    path: '/games/word',
-    icon: 'pi pi-align-left',
-    practicePath: '/games/word/practice',
-  },
-  {
-    key: 'logic',
-    path: '/games/logic',
-    icon: 'pi pi-sun',
-    practicePath: '/games/logic/practice',
-  },
-  {
-    key: 'math',
-    path: '/games/math',
-    icon: 'pi pi-calculator',
-    practicePath: '/games/math/practice',
-  },
-  {
-    key: 'trivia',
-    path: '/games/trivia',
-    icon: 'pi pi-question-circle',
-    practicePath: '/games/trivia/practice',
-  },
-  {
-    key: 'geo',
-    path: '/games/geo',
-    icon: 'pi pi-map-marker',
-    practicePath: '/games/geo/practice',
-  },
-]
-
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const session = useSessionQuery()
 /** The player's streaks: null for a guest, undefined while loading or when they can't load. */
 const streaksQuery = useStreaksQuery()
 const streaks = computed(() => streaksQuery.data.value)
-/**
- * Practice is for subscribers and admins; everyone else sees its link with a lock. Until the
- * session has loaded nobody is shown as locked, so subscribers don't see the lock flash.
- */
-const practiceLocked = computed(() => {
-  const loaded = session.data.value
-  if (!loaded) return false
-  const tier = loaded.user?.tier
-  return tier !== 'subscriber' && tier !== 'admin'
+const statuses = useDailyStatusesQuery()
+
+const firstName = computed(() => {
+  const user = session.data.value?.is_authenticated ? session.data.value.user : null
+  if (!user) return null
+  return user.first_name || user.display_name.split(/\s+/)[0] || user.username
 })
+
+/** "Vineri, 11 decembrie": today in Romania, where the game day is counted. */
+const today = computed(() => {
+  const text = new Intl.DateTimeFormat(locale.value, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Europe/Bucharest',
+  }).format(new Date())
+  return text.charAt(0).toLocaleUpperCase(locale.value) + text.slice(1)
+})
+
+function statusOf(game: GameKey): DailyStatus['status'] | undefined {
+  return statuses.value[game]?.status
+}
+
+const doneCount = computed(() => GAME_KEYS.filter((g) => statusOf(g) === 'completed').length)
+
+/** The short status on a game's card: "Not played", "In progress", or its result. */
+function statusLabel(game: GameKey): string | null {
+  const daily = statuses.value[game]
+  if (!daily) return null
+  if (daily.status === 'not_started') return t('home.status.notStarted')
+  if (daily.status === 'in_progress') return t('home.status.inProgress')
+  const result = dailyResult(game, daily)
+  if (result.outcome === 'gaveUp') return t('home.status.gaveUp')
+  if (game === 'word') {
+    return result.tries
+      ? t('home.status.tries', { count: result.tries, max: WORD_TRIES })
+      : t('home.status.notSolved')
+  }
+  const score = result.score ?? 0
+  const shown = score.toLocaleString(locale.value)
+  if (game === 'trivia') return t('home.status.correct', { score: shown, max: result.max })
+  if (result.outcome === 'notSolved' && game === 'logic') return t('home.status.notSolved')
+  return t('home.status.points', { score: shown }, score)
+}
+
+function actionLabel(game: GameKey): string {
+  const status = statusOf(game)
+  if (status === 'completed') return t('home.seeResult')
+  if (status === 'in_progress') return t('home.continue')
+  return t('home.play')
+}
 </script>
 
 <template>
   <main class="home-page" data-test="home-page">
-    <section class="home-page__hero">
-      <h1 class="home-page__title" data-test="home-title">{{ t('home.title') }}</h1>
-      <p class="home-page__subtitle">{{ t('home.subtitle') }}</p>
-      <p v-if="streaks" class="home-page__streak" data-test="platform-streak">
-        <span>{{ t('common.streak.platform') }}</span>
-        <StreakBadge :count="streaks.platform.current" size="large" />
-      </p>
-      <LockedPage
-        v-else-if="streaks === null"
-        class="home-page__sign-in"
-        variant="signIn"
-        compact
-        :message="t('common.streak.signIn')"
-        data-test="streak-sign-in"
-      />
-    </section>
-
-    <section class="home-page__grid" :aria-label="t('home.title')">
-      <AppCard
-        v-for="game in GAMES"
-        :key="game.key"
-        class="game-card"
-        :data-test="`game-card-${game.key}`"
-      >
-        <template #title>
-          <div class="game-card__header">
-            <span class="game-card__icon" aria-hidden="true">
-              <i :class="game.icon" />
-            </span>
-            <RouterLink
-              :to="game.path"
-              class="game-card__title-link"
-              :data-test="`game-link-${game.key}`"
-            >
-              {{ t(`home.games.${game.key}.title`) }}
-            </RouterLink>
-          </div>
-        </template>
-
-        <template #content>
-          <p class="game-card__description" :data-test="`game-description-${game.key}`">
-            {{ t(`home.games.${game.key}.description`) }}
-          </p>
-          <div class="game-card__progress">
-            <StreakBadge
-              v-if="streaks"
-              :count="streaks.games[game.key].current"
-              :data-test="`game-streak-${game.key}`"
-            />
-            <GameStatsPanel :game="game.key" />
-          </div>
-        </template>
-
-        <template #footer>
-          <div class="game-card__footer">
-            <RouterLink
-              :to="{ path: '/archive', query: { game: game.key } }"
-              class="game-card__archive-link"
-              :data-test="`game-archive-${game.key}`"
-            >
-              <i class="pi pi-history" aria-hidden="true" />
-              <span>{{ t('home.archive') }}</span>
-            </RouterLink>
-            <div class="game-card__actions">
-              <RouterLink
-                v-if="game.practicePath"
-                :to="game.practicePath"
-                class="game-card__practice-link"
-                :data-test="`game-practice-${game.key}`"
-                :aria-label="practiceLocked ? t('home.practiceLocked') : undefined"
-                :title="practiceLocked ? t('home.practiceLocked') : undefined"
-              >
-                <i :class="practiceLocked ? 'pi pi-lock' : 'pi pi-refresh'" aria-hidden="true" />
-                <span>{{ t('home.practice') }}</span>
-              </RouterLink>
-              <RouterLink
-                :to="game.path"
-                class="game-card__play-link"
-                :data-test="`game-play-${game.key}`"
-              >
-                <i class="pi pi-play" aria-hidden="true" />
-                <span>{{ t('home.play') }}</span>
-              </RouterLink>
+    <div class="home-page__layout">
+      <div class="home-page__main">
+        <section class="home-page__hero">
+          <p class="home-page__date" data-test="home-date">{{ today }}</p>
+          <div class="home-page__heading">
+            <h1 class="home-page__title" data-test="home-title">
+              {{ firstName ? t('home.greeting', { name: firstName }) : t('home.title') }}
+            </h1>
+            <div class="home-page__progress" data-test="home-progress">
+              <span class="home-page__progress-bars" aria-hidden="true">
+                <span
+                  v-for="game in GAME_KEYS"
+                  :key="game"
+                  class="home-page__progress-bar"
+                  :class="[
+                    gameThemeClass(game),
+                    { 'home-page__progress-bar--done': statusOf(game) === 'completed' },
+                  ]"
+                />
+              </span>
+              <span>{{ t('home.progress', { done: doneCount, total: GAME_KEYS.length }) }}</span>
             </div>
           </div>
-        </template>
-      </AppCard>
-    </section>
+          <p class="home-page__subtitle">{{ t('home.subtitle') }}</p>
+        </section>
+
+        <section class="home-page__grid" :aria-label="t('home.title')">
+          <article
+            v-for="game in GAME_KEYS"
+            :key="game"
+            class="game-card"
+            :class="gameThemeClass(game)"
+            :data-test="`game-card-${game}`"
+          >
+            <div class="game-card__band">
+              <span class="game-card__sticker" :style="{ rotate: TILT[game] }" aria-hidden="true">
+                <i :class="GAME_ICONS[game]" />
+                <span v-if="statusOf(game) === 'completed'" class="game-card__check">
+                  <i class="pi pi-check" />
+                </span>
+              </span>
+              <span
+                v-if="statusLabel(game)"
+                class="game-card__status"
+                :data-test="`game-status-${game}`"
+              >
+                {{ statusLabel(game) }}
+              </span>
+            </div>
+
+            <div class="game-card__body">
+              <h2 class="game-card__title">
+                <RouterLink
+                  :to="`/games/${game}`"
+                  class="game-card__title-link"
+                  :data-test="`game-link-${game}`"
+                >
+                  {{ t(`home.games.${game}.title`) }}
+                </RouterLink>
+              </h2>
+              <p class="game-card__description" :data-test="`game-description-${game}`">
+                {{ t(`home.games.${game}.description`) }}
+              </p>
+              <div v-if="streaks" class="game-card__progress">
+                <StreakBadge
+                  :count="streaks.games[game].current"
+                  :data-test="`game-streak-${game}`"
+                />
+              </div>
+
+              <div class="game-card__actions">
+                <RouterLink
+                  :to="`/games/${game}`"
+                  class="game-card__play"
+                  :class="{ 'game-card__play--done': statusOf(game) === 'completed' }"
+                  :data-test="`game-play-${game}`"
+                >
+                  {{ actionLabel(game) }}
+                </RouterLink>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <aside class="home-page__aside">
+        <section v-if="streaks" class="dz-card streak-card" data-test="platform-streak">
+          <h2 class="streak-card__label">{{ t('home.streak.title') }}</h2>
+          <p class="streak-card__count">
+            <span class="streak-card__number">{{ streaks.platform.current }}</span>
+            <span class="streak-card__unit">
+              {{ t('home.streak.days', streaks.platform.current) }}
+            </span>
+          </p>
+          <p class="streak-card__best">
+            {{
+              t('common.streak.best', {
+                days: t(
+                  'common.streak.days',
+                  { count: streaks.platform.best },
+                  streaks.platform.best,
+                ),
+              })
+            }}
+          </p>
+          <p class="streak-card__hint">{{ t('home.streak.hint') }}</p>
+        </section>
+        <LockedPage
+          v-else-if="streaks === null"
+          class="home-page__sign-in"
+          variant="signIn"
+          compact
+          :message="t('common.streak.signIn')"
+          data-test="streak-sign-in"
+        />
+
+        <RouterLink to="/leaderboards" class="dz-card home-page__link-card">
+          <span class="home-page__link-icon" aria-hidden="true"><i class="pi pi-trophy" /></span>
+          <span class="home-page__link-text">
+            <strong>{{ t('header.leaderboards') }}</strong>
+            <small>{{ t('home.leaderboardsHint') }}</small>
+          </span>
+          <i class="pi pi-angle-right" aria-hidden="true" />
+        </RouterLink>
+        <RouterLink to="/friends" class="dz-card home-page__link-card">
+          <span class="home-page__link-icon" aria-hidden="true"><i class="pi pi-users" /></span>
+          <span class="home-page__link-text">
+            <strong>{{ t('header.friends') }}</strong>
+            <small>{{ t('home.friendsHint') }}</small>
+          </span>
+          <i class="pi pi-angle-right" aria-hidden="true" />
+        </RouterLink>
+      </aside>
+    </div>
   </main>
 </template>
 
 <style scoped>
 .home-page {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  max-width: 64rem;
+  max-width: 80rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1rem 2rem 3rem;
+  box-sizing: border-box;
 }
 
-.home-page__hero {
-  text-align: center;
+.home-page__layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.home-page__main {
+  flex: 999 1 35rem;
+  min-width: 0;
+}
+
+.home-page__aside {
+  flex: 1 1 18rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.home-page__date {
+  margin: 0;
+  color: var(--dz-text-muted);
+  font-size: 1.0625rem;
+}
+
+.home-page__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.125rem 0 0.5rem;
 }
 
 .home-page__title {
-  margin: 0 0 0.5rem;
-  font-size: 2.25rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  color: var(--dz-text);
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1;
+}
+
+.home-page__progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--dz-text-muted);
+  font-weight: 600;
+}
+
+.home-page__progress-bars {
+  display: flex;
+  gap: 6px;
+}
+
+.home-page__progress-bar {
+  width: 2.75rem;
+  height: 0.875rem;
+  border-radius: var(--dz-radius-pill);
+  background: var(--dz-surface);
+  box-shadow: inset 0 0 0 2px var(--dz-border);
+}
+
+.home-page__progress-bar--done {
+  background: var(--dz-game);
+  box-shadow: inset 0 0 0 2px var(--dz-game);
 }
 
 .home-page__subtitle {
-  margin: 0 auto;
-  max-width: 36rem;
-  font-size: 1.05rem;
+  margin: 0 0 1.5rem;
   color: var(--dz-text-muted);
-}
-
-.home-page__streak {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 1rem 0 0;
-  color: var(--dz-text-muted);
-}
-
-.home-page__sign-in {
-  max-width: 24rem;
-  margin: 1rem auto 0;
 }
 
 .home-page__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
-  gap: 1.25rem;
+  gap: 1.375rem;
 }
 
 .game-card {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  border: 1px solid var(--dz-border);
-  border-top: 3px solid var(--dz-accent);
+  border-radius: var(--dz-radius-card);
   background: var(--dz-surface);
-  transition:
-    transform 0.15s ease,
-    border-color 0.15s ease;
+  box-shadow: var(--dz-shadow-card);
 }
 
-.game-card :deep(.p-card-body) {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.game-card :deep(.p-card-content) {
-  flex: 1;
-}
-
-.game-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--dz-accent-strong);
-}
-
-.game-card__header {
+.game-card__band {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: space-between;
+  height: 6.5rem;
+  margin: 10px 10px 0;
+  padding: 0 1.125rem;
+  border-radius: 20px;
+  background: var(--dz-game);
 }
 
-.game-card__icon {
-  display: inline-flex;
+.game-card__sticker {
+  position: relative;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.75rem;
-  background: var(--dz-accent);
-  color: var(--dz-on-accent);
-  font-size: 1.2rem;
-  flex-shrink: 0;
+  width: 4.125rem;
+  height: 4.125rem;
+  border-radius: 18px;
+  background: var(--dz-sticker);
+  box-shadow: 0 4px 0 var(--dz-game-shadow);
+  color: var(--dz-on-game);
+  font-size: 1.875rem;
+}
+
+.game-card__check {
+  position: absolute;
+  top: -0.75rem;
+  right: -0.625rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  background: var(--dz-sticker);
+  box-shadow: var(--dz-shadow-badge);
+  color: var(--dz-game-word-strong);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.game-card__check .pi {
+  font-weight: 700;
+}
+
+.game-card__status {
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--dz-radius-pill);
+  background: var(--dz-sticker-glass);
+  color: var(--dz-on-game);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.game-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.game-card__title {
+  margin: 0;
+  font-size: 1.625rem;
 }
 
 .game-card__title-link {
   color: var(--dz-text);
   text-decoration: none;
-  font-size: 1.25rem;
-  font-weight: 700;
 }
 
 .game-card__title-link:hover {
-  color: var(--dz-accent-strong);
-  text-decoration: underline;
+  color: var(--dz-game-strong);
 }
 
 .game-card__description {
+  flex: 1;
   margin: 0;
   color: var(--dz-text-muted);
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.4;
 }
 
 .game-card__progress {
@@ -282,70 +411,148 @@ const practiceLocked = computed(() => {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.5rem 0.75rem;
-  margin-top: 0.75rem;
-}
-
-.game-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.25rem;
+  margin-top: 0.25rem;
 }
 
 .game-card__actions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: center;
   gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
-.game-card__archive-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--dz-text-muted);
-  font-size: 0.9rem;
+.game-card__play {
+  flex: 1;
+  padding: 0.75rem 0;
+  border-radius: var(--dz-radius-control);
+  background: var(--dz-ink);
+  box-shadow: 0 4px 0 var(--dz-ink-shadow);
+  color: var(--dz-on-ink);
   font-weight: 600;
+  text-align: center;
   text-decoration: none;
+  transition: transform 0.1s;
 }
 
-.game-card__archive-link:hover {
+.game-card__play:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--dz-ink-shadow);
+}
+
+.game-card__play--done {
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-outline);
   color: var(--dz-text);
 }
 
-.game-card__play-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: 9999px;
-  background: var(--dz-primary);
-  color: var(--dz-on-primary);
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: background-color 0.15s ease;
+.game-card__play--done:active {
+  box-shadow: var(--dz-shadow-outline);
 }
 
-.game-card__practice-link {
-  display: inline-flex;
-  align-items: center;
+.streak-card {
+  padding: 1.375rem 1.5rem;
+}
+
+.streak-card__label {
+  margin: 0;
+  color: var(--dz-text-muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.streak-card__count {
+  display: flex;
+  align-items: baseline;
   gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--dz-border-strong);
-  border-radius: 9999px;
+  margin: 0.125rem 0 0;
+}
+
+.streak-card__number {
+  color: var(--dz-streak-strong);
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.streak-card__unit {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.streak-card__best,
+.streak-card__hint {
+  margin: 0.375rem 0 0;
+  color: var(--dz-text-muted);
+  font-size: 0.875rem;
+}
+
+.streak-card__best {
   color: var(--dz-text);
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.home-page__link-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: 20px;
+  color: var(--dz-text);
   text-decoration: none;
 }
 
-.game-card__practice-link:hover {
-  border-color: var(--dz-primary-strong);
+.home-page__link-card:hover {
+  background: var(--dz-surface-soft);
 }
 
-.game-card__play-link:hover {
-  background: var(--dz-primary-strong);
+.home-page__link-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 12px;
+  background: var(--dz-surface-soft);
+  color: var(--dz-link);
+}
+
+.home-page__link-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.home-page__link-text small {
+  color: var(--dz-text-muted);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 40rem) {
+  .home-page {
+    padding: 0.5rem 1.25rem 2rem;
+  }
+
+  .home-page__progress {
+    flex: 1 1 100%;
+  }
+
+  .home-page__progress-bars {
+    flex: 1;
+  }
+
+  .home-page__progress-bar {
+    flex: 1;
+    width: auto;
+  }
+
+  .game-card__band {
+    height: 5rem;
+  }
+
+  .game-card__sticker {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.5rem;
+  }
 }
 </style>

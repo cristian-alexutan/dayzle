@@ -200,7 +200,6 @@
     "leaderboards": "Leaderboards"
   },
   "home": {
-    "archive": "Archive",
     "games": {
       "geo": {
         "description": "Spot 5 places across Romania from photos and drop your pin as close as possible.",
@@ -224,10 +223,28 @@
       }
     },
     "play": "Play",
-    "practice": "Practice",
     "subtitle": "Five fresh daily puzzles every day. Pick a game and start playing!",
     "title": "Today's games",
-    "practiceLocked": "Practice (subscribers only)"
+    "greeting": "Hi, {name}!",
+    "progress": "{done} of {total} done",
+    "continue": "Continue",
+    "seeResult": "See result",
+    "leaderboardsHint": "See how you rank today",
+    "friendsHint": "Play along with your friends",
+    "status": {
+      "notStarted": "Not played",
+      "inProgress": "In progress",
+      "gaveUp": "Gave up",
+      "tries": "Solved {count}/{max}",
+      "notSolved": "Not solved",
+      "correct": "{score}/{max} correct",
+      "points": "{score} point | {score} points"
+    },
+    "streak": {
+      "title": "Your streak",
+      "days": "day in a row | days in a row",
+      "hint": "Finish a game every day to keep it going."
+    }
   },
   "landing": {
     "back": "All games",
@@ -244,7 +261,7 @@
     "result": {
       "solved": "Solved",
       "notSolved": "Not solved",
-      "points": "{score} points",
+      "points": "{score} point | {score} points",
       "pointsOf": "{score} / {max} points",
       "tries": "Guessed in {count}/{max} tries",
       "time": "Time: {time}",
@@ -581,12 +598,10 @@
     "bestTotal": "Best total",
     "error": "Your stats couldn't be loaded.",
     "exactSolves": "Exact solves",
-    "hide": "Hide stats",
     "loading": "Loading your stats",
     "none": "—",
     "perfectQuizzes": "Perfect quizzes",
     "played": "Games played",
-    "show": "Stats",
     "signIn": "Sign in to see your stats",
     "title": "Stats",
     "winRate": "Win rate"

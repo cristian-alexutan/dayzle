@@ -15,7 +15,7 @@ import GameRules from '@/shared/components/GameRules.vue'
 import { GAME_ICONS, type GameKey } from '@/shared/games'
 import { formatDuration } from '@/shared/utils/formatDuration'
 
-import { useDailyStatusQuery, type DailyStatus } from '../api/dailyStatus'
+import { dailyResult, useDailyStatusQuery, WORD_TRIES, type DailyStatus } from '../api/dailyStatus'
 
 const props = defineProps<{ game: GameKey }>()
 
@@ -35,37 +35,30 @@ const canPractice = computed(() => {
 const playPath = computed(() => `/games/${props.game}/play`)
 const practicePath = computed(() => `/games/${props.game}/practice`)
 
-/** The best score of the games scored out of a fixed maximum. */
-const MAX_SCORE: Partial<Record<GameKey, number>> = { math: 1000, trivia: 5, geo: 5000 }
-const WORD_TRIES = 6
-/** Trivia stores half points (a hinted answer is worth half a point). */
-const TRIVIA_SCALE = 2
-
-function resultLines(game: GameKey, result: DailyStatus): string[] {
+function resultLines(game: GameKey, day: DailyStatus): string[] {
+  const result = dailyResult(game, day)
   const lines: string[] = []
-  if (result.given_up) {
+  if (result.outcome === 'gaveUp') {
     lines.push(t('landing.result.gaveUp'))
   } else if (game === 'word') {
     lines.push(
-      result.solved && result.guesses
-        ? t('landing.result.tries', { count: result.guesses, max: WORD_TRIES })
+      result.tries
+        ? t('landing.result.tries', { count: result.tries, max: WORD_TRIES })
         : t('landing.result.notSolved'),
     )
   } else {
-    lines.push(result.solved ? t('landing.result.solved') : t('landing.result.notSolved'))
+    lines.push(t(`landing.result.${result.outcome}`))
   }
-  if (game !== 'word') {
-    const raw = result.score ?? 0
-    const score = (game === 'trivia' ? raw / TRIVIA_SCALE : raw).toLocaleString(locale.value)
-    const max = MAX_SCORE[game]
+  if (result.score !== null) {
+    const score = result.score.toLocaleString(locale.value)
     lines.push(
-      max === undefined
-        ? t('landing.result.points', { score })
-        : t('landing.result.pointsOf', { score, max: max.toLocaleString(locale.value) }),
+      result.max === null
+        ? t('landing.result.points', { score }, result.score)
+        : t('landing.result.pointsOf', { score, max: result.max.toLocaleString(locale.value) }),
     )
   }
-  if (result.duration_ms !== null) {
-    lines.push(t('landing.result.time', { time: formatDuration(result.duration_ms) }))
+  if (day.duration_ms !== null) {
+    lines.push(t('landing.result.time', { time: formatDuration(day.duration_ms) }))
   }
   return lines
 }

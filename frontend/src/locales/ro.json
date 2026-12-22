@@ -124,7 +124,7 @@
     "streak": {
       "best": "Record: {days}",
       "current": "Seria curentă",
-      "days": "{count} zi | {count} zile",
+      "days": "{count} zile | {count} zi | {count} zile | {count} de zile",
       "platform": "Seria zilnică",
       "signIn": "Conectează-te ca să-ți păstrezi seria"
     }
@@ -200,7 +200,6 @@
     "leaderboards": "Clasamente"
   },
   "home": {
-    "archive": "Arhivă",
     "games": {
       "geo": {
         "description": "Recunoaște 5 locuri din România după fotografie și plasează pinul cât mai aproape.",
@@ -224,10 +223,28 @@
       }
     },
     "play": "Joacă",
-    "practice": "Antrenament",
     "subtitle": "Cinci provocări zilnice noi în fiecare zi. Alege un joc și începe!",
     "title": "Jocurile zilei",
-    "practiceLocked": "Antrenament (doar pentru abonați)"
+    "greeting": "Bună, {name}!",
+    "progress": "{done} din {total} gata",
+    "continue": "Continuă",
+    "seeResult": "Vezi rezultatul",
+    "leaderboardsHint": "Cum stai față de ceilalți azi",
+    "friendsHint": "Joacă alături de prietenii tăi",
+    "status": {
+      "notStarted": "Nejucat",
+      "inProgress": "În desfășurare",
+      "gaveUp": "Abandonat",
+      "tries": "Ghicit {count}/{max}",
+      "notSolved": "Nerezolvat",
+      "correct": "{score}/{max} corecte",
+      "points": "{score} puncte | {score} punct | {score} puncte | {score} de puncte"
+    },
+    "streak": {
+      "title": "Seria ta",
+      "days": "zile la rând | zi la rând | zile la rând | de zile la rând",
+      "hint": "Termină un joc în fiecare zi ca s-o păstrezi."
+    }
   },
   "landing": {
     "back": "Toate jocurile",
@@ -244,7 +261,7 @@
     "result": {
       "solved": "Rezolvat",
       "notSolved": "Nerezolvat",
-      "points": "{score} puncte",
+      "points": "{score} puncte | {score} punct | {score} puncte | {score} de puncte",
       "pointsOf": "{score} / {max} puncte",
       "tries": "Ghicit în {count}/{max} încercări",
       "time": "Timp: {time}",
@@ -265,7 +282,7 @@
     "player": "Jucător",
     "result": "Rezultat",
     "you": "(tu)",
-    "points": "{points} punct | {points} puncte",
+    "points": "{points} puncte | {points} punct | {points} puncte | {points} de puncte",
     "empty": "Nimeni n-a terminat încă jocul de azi.",
     "guestNote": "Conectează-te ca să apari în clasament.",
     "friendsSignIn": "Conectează-te ca să vezi cum te clasezi printre prieteni.",
@@ -581,12 +598,10 @@
     "bestTotal": "Cel mai bun total",
     "error": "Statisticile nu au putut fi încărcate.",
     "exactSolves": "Rezolvări exacte",
-    "hide": "Ascunde statisticile",
     "loading": "Se încarcă statisticile",
     "none": "—",
     "perfectQuizzes": "Chestionare perfecte",
     "played": "Jocuri jucate",
-    "show": "Statistici",
     "signIn": "Conectează-te ca să-ți vezi statisticile",
     "title": "Statistici",
     "winRate": "Rată de câștig"
