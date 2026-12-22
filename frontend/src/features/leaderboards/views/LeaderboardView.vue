@@ -10,6 +10,7 @@ import AppMessage from '@/shared/components/AppMessage.vue'
 import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameShell from '@/shared/components/GameShell.vue'
+import { GAME_ICONS, gameThemeClass } from '@/shared/games'
 
 import { useLeaderboardQuery } from '../api/queries'
 import LeaderboardTable from '../components/LeaderboardTable.vue'
@@ -29,17 +30,25 @@ const signedIn = computed(() => board.value?.signed_in === true)
 </script>
 
 <template>
-  <GameShell :title="t('leaderboards.title')" data-test="leaderboard-view">
+  <GameShell
+    :title="t('leaderboards.title')"
+    :subtitle="t('leaderboards.today')"
+    wide
+    data-test="leaderboard-view"
+  >
     <nav class="leaderboard__games" :aria-label="t('leaderboards.games')">
       <RouterLink
         v-for="key in GAMES"
         :key="key"
         :to="`/leaderboards/${key}`"
         class="leaderboard__game"
-        :class="{ 'leaderboard__game--active': key === game }"
+        :class="[gameThemeClass(key), { 'leaderboard__game--active': key === game }]"
         :aria-current="key === game ? 'page' : undefined"
         :data-test="`leaderboard-game-${key}`"
       >
+        <span class="leaderboard__sticker" aria-hidden="true">
+          <i :class="GAME_ICONS[key]" />
+        </span>
         {{ t(`home.games.${key}.title`) }}
       </RouterLink>
     </nav>
@@ -70,7 +79,6 @@ const signedIn = computed(() => board.value?.signed_in === true)
         @retry="query.refetch()"
       />
       <template v-else-if="board && scope === 'global'">
-        <p class="leaderboard__date">{{ t('leaderboards.today') }}</p>
         <LeaderboardTable v-if="board.entries.length" :board="board" />
         <AppMessage v-else severity="secondary" data-test="leaderboard-empty">
           {{ t('leaderboards.empty') }}
@@ -93,59 +101,77 @@ const signedIn = computed(() => board.value?.signed_in === true)
 .leaderboard__games {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
+  width: 100%;
 }
 
+/* A game is a pill with its small sticker; the open one is white with a ring in its color. */
 .leaderboard__game {
-  padding: 0.35rem 0.8rem;
-  border: 1px solid var(--dz-border);
-  border-radius: 9999px;
-  color: var(--dz-text-muted);
-  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 1rem 0.375rem 0.375rem;
+  border-radius: var(--dz-radius-pill);
+  color: var(--dz-text);
   font-weight: 600;
   text-decoration: none;
 }
 
 .leaderboard__game:hover {
-  border-color: var(--dz-border-strong);
-  color: var(--dz-text);
+  background: var(--dz-surface);
 }
 
 .leaderboard__game--active {
-  border-color: var(--dz-primary);
-  background: var(--dz-primary);
-  color: var(--dz-on-primary);
+  background: var(--dz-surface);
+  box-shadow:
+    0 0 0 3px var(--dz-game),
+    0 5px 0 var(--dz-game-shadow);
 }
 
+.leaderboard__sticker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  box-sizing: border-box;
+  border: 2px solid var(--dz-sticker-edge);
+  border-radius: 11px;
+  background: var(--dz-game);
+  box-shadow: 0 3px 0 var(--dz-game-shadow);
+  color: var(--dz-on-game);
+  font-size: 0.9375rem;
+  rotate: -4deg;
+}
+
+/* Global or friends: a white pill switch. */
 .leaderboard__scopes {
   display: flex;
-  width: 100%;
-  max-width: 20rem;
-  padding: 0.25rem;
-  border: 1px solid var(--dz-border-strong);
-  border-radius: 9999px;
+  align-self: flex-start;
+  padding: 0.3rem;
+  border-radius: var(--dz-radius-pill);
   background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-chip);
 }
 
 .leaderboard__scope {
   display: inline-flex;
-  flex: 1;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.75rem;
+  gap: 0.5rem;
+  padding: 0.625rem 1.125rem;
   border: none;
-  border-radius: 9999px;
+  border-radius: var(--dz-radius-pill);
   background: none;
-  color: var(--dz-text);
+  color: var(--dz-text-muted);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .leaderboard__scope:hover {
-  background: var(--dz-page);
+  color: var(--dz-text);
 }
 
 .leaderboard__scope--active.leaderboard__scope--global {
@@ -166,7 +192,6 @@ const signedIn = computed(() => board.value?.signed_in === true)
   width: 100%;
 }
 
-.leaderboard__date,
 .leaderboard__note {
   margin: 0;
   color: var(--dz-text-muted);

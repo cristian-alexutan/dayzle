@@ -13,6 +13,7 @@ import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
 import GameShell from '@/shared/components/GameShell.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
+import { GAME_ICONS, gameThemeClass } from '@/shared/games'
 import { formatGameDay } from '@/shared/utils/formatGameDay'
 
 import { archiveErrorStatus, useArchiveQuery } from '../api/queries'
@@ -51,29 +52,30 @@ function playPath(entry: ArchiveEntry) {
 </script>
 
 <template>
-  <GameShell :title="t('archive.title')">
-    <p class="archive__subtitle">{{ t('archive.subtitle') }}</p>
-
+  <GameShell :title="t('archive.title')" :subtitle="t('archive.subtitle')" wide>
     <LockedPage v-if="status === 401" variant="signIn" :message="t('archive.signIn')" />
     <LockedPage v-else-if="status === 403" variant="subscribe" />
 
     <template v-else>
       <div class="archive__filters" role="group" :aria-label="t('archive.filter')">
         <AppButton
+          class="archive__filter"
           :label="t('archive.all')"
           :severity="game ? 'secondary' : undefined"
-          rounded
           size="small"
+          :aria-pressed="game ? 'false' : 'true'"
           data-test="filter-all"
           @click="pickGame(undefined)"
         />
         <AppButton
           v-for="key in GAMES"
           :key="key"
+          class="archive__filter archive__filter--game"
+          :class="gameThemeClass(key)"
           :label="t(`home.games.${key}.title`)"
           :severity="game === key ? undefined : 'secondary'"
-          rounded
           size="small"
+          :aria-pressed="game === key ? 'true' : 'false'"
           :data-test="`filter-${key}`"
           @click="pickGame(key)"
         />
@@ -95,7 +97,16 @@ function playPath(entry: ArchiveEntry) {
           <h2 class="archive__date">{{ formatGameDay(day.date, locale) }}</h2>
           <ul class="archive__list">
             <li v-for="entry in day.entries" :key="entry.game" class="archive__entry">
-              <span class="archive__game">{{ t(`home.games.${entry.game}.title`) }}</span>
+              <span class="archive__game">
+                <span
+                  class="archive__sticker"
+                  :class="gameThemeClass(entry.game)"
+                  aria-hidden="true"
+                >
+                  <i :class="GAME_ICONS[entry.game]" />
+                </span>
+                {{ t(`home.games.${entry.game}.title`) }}
+              </span>
               <span
                 class="archive__status"
                 :class="`archive__status--${entry.status}`"
@@ -107,7 +118,6 @@ function playPath(entry: ArchiveEntry) {
                 v-if="entry.status !== 'completed'"
                 :label="t(entry.status === 'in_progress' ? 'archive.continue' : 'archive.play')"
                 icon="pi pi-play"
-                rounded
                 size="small"
                 :data-test="`play-${entry.game}-${entry.date}`"
                 @click="router.push(playPath(entry))"
@@ -121,25 +131,38 @@ function playPath(entry: ArchiveEntry) {
 </template>
 
 <style scoped>
-.archive__subtitle {
-  margin: 0;
-  color: var(--dz-text-muted);
-  text-align: center;
-}
-
 .archive__filters {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+/* Filter pills; a game's has a dot in its color. */
+.archive__filter.p-button {
+  border-radius: var(--dz-radius-pill);
+}
+
+.archive__filter--game.p-button::before {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--dz-game);
 }
 
 .archive__empty {
   color: var(--dz-text-muted);
 }
 
+/* Each day is a white card: its date on top, one row per game. */
 .archive__day {
   width: 100%;
+  box-sizing: border-box;
+  padding: 1rem 1.25rem 1.25rem;
+  border-radius: var(--dz-radius-card);
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-card);
 }
 
 .archive__date::first-letter {
@@ -147,16 +170,15 @@ function playPath(entry: ArchiveEntry) {
 }
 
 .archive__date {
-  margin: 0.5rem 0;
-  font-size: 1.05rem;
-  font-weight: 700;
+  margin: 0 0 0.75rem;
   color: var(--dz-text);
+  font-size: 1.125rem;
+  font-weight: 700;
 }
 
 .archive__list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -164,27 +186,62 @@ function playPath(entry: ArchiveEntry) {
 
 .archive__entry {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--dz-border);
-  border-radius: 0.75rem;
-  background: var(--dz-surface);
+  padding: 0.625rem 0;
+  border-top: 2px solid var(--dz-border);
+}
+
+.archive__entry:first-child {
+  border-top: 0;
 }
 
 .archive__game {
+  display: inline-flex;
   flex: 1;
-  font-weight: 700;
+  align-items: center;
+  gap: 0.75rem;
   color: var(--dz-text);
+  font-weight: 600;
+}
+
+/* The game's sticker, small and tilted. */
+.archive__sticker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  box-sizing: border-box;
+  border: 3px solid var(--dz-sticker-edge);
+  border-radius: 11px;
+  background: var(--dz-game);
+  box-shadow: 0 3px 0 var(--dz-game-shadow);
+  color: var(--dz-on-game);
+  font-size: 0.9375rem;
+  rotate: -4deg;
+}
+
+.archive__entry:nth-child(even) .archive__sticker {
+  rotate: 3deg;
 }
 
 .archive__status {
-  font-size: 0.85rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--dz-radius-pill);
+  background: var(--dz-surface-soft);
   color: var(--dz-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .archive__status--completed {
   color: var(--dz-primary-strong);
-  font-weight: 700;
+}
+
+.archive__status--in_progress {
+  color: var(--dz-link);
 }
 </style>
