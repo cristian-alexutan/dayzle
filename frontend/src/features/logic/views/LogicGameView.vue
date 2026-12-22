@@ -16,6 +16,7 @@ import HowToPlay from '@/shared/components/HowToPlay.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
 import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
+import { useGameDateLabel } from '@/shared/composables/useGameDateLabel'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 import { useTimer } from '@/shared/composables/useTimer'
@@ -61,6 +62,7 @@ const finished = computed(() => game.value?.status === 'completed')
 const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 const title = computed(() => t(props.practice ? 'logic.practice.title' : 'logic.title'))
+const subtitle = useGameDateLabel(() => props.practice)
 const giveUpVisible = ref(false)
 /** A new grid mid-game drops the board, so the player is asked first once they've played. */
 const {
@@ -191,7 +193,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <GameShell :title="title">
+  <GameShell :title="title" game="logic" :subtitle="subtitle">
     <template #actions>
       <GameActionButton
         v-if="practice && game"
@@ -293,8 +295,6 @@ onBeforeUnmount(() => {
           class="logic-game__see-result"
           :label="t('logic.result.see')"
           icon="pi pi-trophy"
-          rounded
-          raised
           data-test="see-result"
           @click="resultVisible = true"
         />
@@ -303,7 +303,6 @@ onBeforeUnmount(() => {
           class="logic-game__see-result"
           :label="t('logic.practice.playAgain')"
           icon="pi pi-refresh"
-          rounded
           severity="secondary"
           :loading="newGrid.isPending.value"
           data-test="play-again"

@@ -80,30 +80,37 @@ const regionColor = computed(() => ({ '--cell-background': `var(--dz-region-${pr
   cursor: default;
 }
 
+.logic-cell:not(:disabled):hover {
+  filter: brightness(0.97);
+}
+
 .logic-cell:focus-visible {
-  outline: 3px solid var(--dz-primary-strong);
+  outline: 3px solid var(--dz-link);
   outline-offset: -3px;
 }
 
 .logic-cell--edge-top {
-  border-top: 2px solid var(--dz-region-edge);
+  border-top: 3px solid var(--dz-region-edge);
 }
 
 .logic-cell--edge-right {
-  border-right: 2px solid var(--dz-region-edge);
+  border-right: 3px solid var(--dz-region-edge);
 }
 
 .logic-cell--edge-bottom {
-  border-bottom: 2px solid var(--dz-region-edge);
+  border-bottom: 3px solid var(--dz-region-edge);
 }
 
 .logic-cell--edge-left {
-  border-left: 2px solid var(--dz-region-edge);
+  border-left: 3px solid var(--dz-region-edge);
 }
 
+/* The sun: a bold sun icon in its orange, glowing a little. */
 .logic-cell__sun {
   color: var(--dz-sun);
-  font-size: 1.6rem;
+  font-size: clamp(1.25rem, 5vw, 2rem);
+  font-weight: 700;
+  filter: drop-shadow(0 0 6px var(--dz-game-logic));
 }
 
 /* The hint: a dashed ring in the sun's color. */
@@ -113,8 +120,9 @@ const regionColor = computed(() => ({ '--cell-background': `var(--dz-region-${pr
 }
 
 .logic-cell__mark {
-  font-size: 0.9rem;
-  opacity: 0.7;
+  font-size: 1rem;
+  font-weight: 700;
+  opacity: 0.45;
 }
 
 .logic-cell--rejected .logic-cell__sun {
