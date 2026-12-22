@@ -62,10 +62,12 @@ const label = computed(() =>
 </template>
 
 <style scoped>
+/* A white tile on a solid shadow; picked, it becomes a tilted sticker in Numărăl's purple. */
 .number-tile {
   --tile-background: var(--dz-surface);
   --tile-color: var(--dz-text);
   --tile-border: var(--dz-border);
+  --tile-shadow: var(--dz-border);
   --p-button-secondary-background: var(--tile-background);
   --p-button-secondary-hover-background: var(--tile-background);
   --p-button-secondary-active-background: var(--tile-background);
@@ -76,35 +78,38 @@ const label = computed(() =>
   --p-button-secondary-hover-color: var(--tile-color);
   --p-button-secondary-active-color: var(--tile-color);
   position: relative;
-  height: 4.25rem;
-  border-width: 2px;
-  border-radius: 1.125rem;
-  font-size: 1.75rem;
-  font-weight: 800;
-  transition: transform 0.15s;
+  height: 5.25rem;
+  border-width: 4px;
+  border-radius: 24px;
+  box-shadow: 0 6px 0 var(--tile-shadow);
+  font-size: 1.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    transform 0.15s,
+    rotate 0.15s;
 }
 
+/* A number the player made: the game's page tint, with a "new" badge. */
 .number-tile--computed {
-  --tile-background: var(--dz-primary);
-  --tile-color: var(--dz-on-primary);
-  --tile-border: var(--dz-primary-strong);
-  border-style: dashed;
+  --tile-background: var(--dz-game-page);
+  --tile-border: var(--dz-game-dot);
+  --tile-shadow: var(--dz-game-dot);
 }
 
 .number-tile--selected {
-  --tile-background: var(--dz-primary-strong);
-  --tile-color: var(--dz-on-primary-strong);
-  --tile-border: var(--dz-primary-strong);
-  border-style: solid;
-  box-shadow:
-    0 0 0 3px var(--dz-page),
-    0 0 0 6px var(--dz-primary-strong);
+  --tile-background: var(--dz-game);
+  --tile-color: var(--dz-on-game);
+  --tile-border: var(--dz-sticker-edge);
+  --tile-shadow: var(--dz-game-shadow);
+  rotate: -3deg;
   transform: translateY(-3px);
 }
 
 .number-tile--refused {
   --tile-color: var(--dz-accent-strong);
   --tile-border: var(--dz-accent-strong);
+  --tile-shadow: var(--dz-accent);
 }
 
 .number-tile--shake-odd {
@@ -128,8 +133,8 @@ const label = computed(() =>
   right: 0.5rem;
   padding: 0 0.375rem;
   border-radius: 999px;
-  background: var(--dz-primary-strong);
-  color: var(--dz-on-primary-strong);
+  background: var(--dz-game-strong);
+  color: var(--dz-on-ink);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.04em;

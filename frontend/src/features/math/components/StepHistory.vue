@@ -29,8 +29,13 @@ const { t } = useI18n()
 .step-history {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.75rem;
   width: 100%;
+  box-sizing: border-box;
+  padding: 1.125rem 1.25rem;
+  border-radius: var(--dz-radius-card);
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-card);
 }
 
 .step-history__heading {
@@ -39,14 +44,18 @@ const { t } = useI18n()
   justify-content: space-between;
   gap: 0.5rem;
   margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
+  color: var(--dz-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .step-history__count {
   color: var(--dz-text-muted);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .step-history__empty {

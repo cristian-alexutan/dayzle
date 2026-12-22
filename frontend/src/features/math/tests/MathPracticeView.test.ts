@@ -114,7 +114,7 @@ describe('MathGameView in practice', () => {
       '/api/v1/games/math/practice/progress/',
     ])
     expect(wrapper.text()).toContain('Numărăl · Antrenament')
-    expect(wrapper.find('[data-test="subtitle"]').exists()).toBe(false)
+    expect(wrapper.find('.game-shell__subtitle').exists()).toBe(false)
     wrapper.unmount()
   })
 

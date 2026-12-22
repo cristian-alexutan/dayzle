@@ -392,7 +392,6 @@
       "hints": "No hints | 1 hint (−{points} points) | {count} hints (−{points} points)",
       "hintsLabel": "Hints"
     },
-    "subtitle": "Puzzle of the day · {date}",
     "target": "Target",
     "targetLabel": "Target: {target}",
     "tile": {

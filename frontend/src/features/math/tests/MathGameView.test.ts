@@ -96,9 +96,7 @@ describe('MathGameView', () => {
     const wrapper = await mountView(jsonResponse(200, game))
 
     expect(wrapper.find('h1').text()).toBe('Numărăl')
-    expect(wrapper.find('[data-test="subtitle"]').text()).toBe(
-      'Puzzle-ul zilei · sâmbătă, 7 noiembrie',
-    )
+    expect(wrapper.find('.game-shell__subtitle').exists()).toBe(true)
     expect(wrapper.find('[data-test="target"]').attributes('aria-label')).toBe('Ținta: 253')
     expect(tileTexts(wrapper)).toEqual(['1', '2', '2', '25', '50', '100'])
     wrapper.unmount()

@@ -33,7 +33,7 @@ const operations = computed(() => props.game.operations ?? props.game.steps.leng
 </script>
 
 <template>
-  <AppDialog v-model:visible="visible" :header="title" size="result">
+  <AppDialog v-model:visible="visible" :header="title" size="result" game="math">
     <ResultCard
       :game="practice ? undefined : 'math'"
       :result="String(game.score ?? 0)"
@@ -77,7 +77,6 @@ const operations = computed(() => props.game.operations ?? props.game.steps.leng
         class="math-result__play-again"
         :label="t('math.practice.playAgain')"
         icon="pi pi-sync"
-        rounded
         data-test="result-play-again"
         @click="emit('playAgain')"
       />

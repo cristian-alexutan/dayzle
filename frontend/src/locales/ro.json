@@ -392,7 +392,6 @@
       "hints": "Fără indicii | 1 indiciu (−{points} puncte) | {count} indicii (−{points} puncte)",
       "hintsLabel": "Indicii"
     },
-    "subtitle": "Puzzle-ul zilei · {date}",
     "target": "Ținta",
     "targetLabel": "Ținta: {target}",
     "tile": {
