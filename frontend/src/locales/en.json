@@ -238,7 +238,7 @@
       "tries": "Solved {count}/{max}",
       "notSolved": "Not solved",
       "correct": "{score}/{max} correct",
-      "points": "{score} points"
+      "points": "{score} point | {score} points"
     },
     "streak": {
       "title": "Your streak",
@@ -261,7 +261,7 @@
     "result": {
       "solved": "Solved",
       "notSolved": "Not solved",
-      "points": "{score} points",
+      "points": "{score} point | {score} points",
       "pointsOf": "{score} / {max} points",
       "tries": "Guessed in {count}/{max} tries",
       "time": "Time: {time}",

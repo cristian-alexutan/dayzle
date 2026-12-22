@@ -14,7 +14,12 @@ import LockedPage from '@/shared/components/LockedPage.vue'
 import StreakBadge from '@/shared/components/StreakBadge.vue'
 import { GAME_ICONS, GAME_KEYS, gameThemeClass, type GameKey } from '@/shared/games'
 
-import { useDailyStatusesQuery, type DailyStatus } from '../api/dailyStatus'
+import {
+  dailyResult,
+  useDailyStatusesQuery,
+  WORD_TRIES,
+  type DailyStatus,
+} from '../api/dailyStatus'
 
 /** Each game's sticker is tilted a little, each its own way. */
 const TILT: Record<GameKey, string> = {
@@ -24,10 +29,6 @@ const TILT: Record<GameKey, string> = {
   trivia: '3deg',
   geo: '-2.5deg',
 }
-const WORD_TRIES = 6
-const TRIVIA_QUESTIONS = 5
-/** Trivia stores half points (a hinted answer is worth half a point). */
-const TRIVIA_SCALE = 2
 
 const { t, locale } = useI18n()
 const session = useSessionQuery()
@@ -65,19 +66,18 @@ function statusLabel(game: GameKey): string | null {
   if (!daily) return null
   if (daily.status === 'not_started') return t('home.status.notStarted')
   if (daily.status === 'in_progress') return t('home.status.inProgress')
-  if (daily.given_up) return t('home.status.gaveUp')
+  const result = dailyResult(game, daily)
+  if (result.outcome === 'gaveUp') return t('home.status.gaveUp')
   if (game === 'word') {
-    return daily.solved && daily.guesses
-      ? t('home.status.tries', { count: daily.guesses, max: WORD_TRIES })
+    return result.tries
+      ? t('home.status.tries', { count: result.tries, max: WORD_TRIES })
       : t('home.status.notSolved')
   }
-  const score = daily.score ?? 0
-  if (game === 'trivia') {
-    const correct = (score / TRIVIA_SCALE).toLocaleString(locale.value)
-    return t('home.status.correct', { score: correct, max: TRIVIA_QUESTIONS })
-  }
-  if (!daily.solved && game === 'logic') return t('home.status.notSolved')
-  return t('home.status.points', { score: score.toLocaleString(locale.value) })
+  const score = result.score ?? 0
+  const shown = score.toLocaleString(locale.value)
+  if (game === 'trivia') return t('home.status.correct', { score: shown, max: result.max })
+  if (result.outcome === 'notSolved' && game === 'logic') return t('home.status.notSolved')
+  return t('home.status.points', { score: shown }, score)
 }
 
 function actionLabel(game: GameKey): string {

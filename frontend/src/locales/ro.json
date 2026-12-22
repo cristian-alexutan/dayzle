@@ -124,7 +124,7 @@
     "streak": {
       "best": "Record: {days}",
       "current": "Seria curentă",
-      "days": "{count} zi | {count} zile",
+      "days": "{count} zile | {count} zi | {count} zile | {count} de zile",
       "platform": "Seria zilnică",
       "signIn": "Conectează-te ca să-ți păstrezi seria"
     }
@@ -238,11 +238,11 @@
       "tries": "Ghicit {count}/{max}",
       "notSolved": "Nerezolvat",
       "correct": "{score}/{max} corecte",
-      "points": "{score} puncte"
+      "points": "{score} puncte | {score} punct | {score} puncte | {score} de puncte"
     },
     "streak": {
       "title": "Seria ta",
-      "days": "zi la rând | zile la rând",
+      "days": "zile la rând | zi la rând | zile la rând | de zile la rând",
       "hint": "Termină un joc în fiecare zi ca s-o păstrezi."
     }
   },
@@ -261,7 +261,7 @@
     "result": {
       "solved": "Rezolvat",
       "notSolved": "Nerezolvat",
-      "points": "{score} puncte",
+      "points": "{score} puncte | {score} punct | {score} puncte | {score} de puncte",
       "pointsOf": "{score} / {max} puncte",
       "tries": "Ghicit în {count}/{max} încercări",
       "time": "Timp: {time}",
@@ -282,7 +282,7 @@
     "player": "Jucător",
     "result": "Rezultat",
     "you": "(tu)",
-    "points": "{points} punct | {points} puncte",
+    "points": "{points} puncte | {points} punct | {points} puncte | {points} de puncte",
     "empty": "Nimeni n-a terminat încă jocul de azi.",
     "guestNote": "Conectează-te ca să apari în clasament.",
     "friendsSignIn": "Conectează-te ca să vezi cum te clasezi printre prieteni.",
