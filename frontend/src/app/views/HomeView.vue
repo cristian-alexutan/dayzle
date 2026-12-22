@@ -10,7 +10,6 @@ import { useI18n } from 'vue-i18n'
 
 import { useStreaksQuery } from '@/api/stats'
 import { useSessionQuery } from '@/features/auth'
-import { GameStatsPanel } from '@/features/stats'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import StreakBadge from '@/shared/components/StreakBadge.vue'
 import { GAME_ICONS, GAME_KEYS, gameThemeClass, type GameKey } from '@/shared/games'
@@ -154,13 +153,11 @@ function actionLabel(game: GameKey): string {
               <p class="game-card__description" :data-test="`game-description-${game}`">
                 {{ t(`home.games.${game}.description`) }}
               </p>
-              <div class="game-card__progress">
+              <div v-if="streaks" class="game-card__progress">
                 <StreakBadge
-                  v-if="streaks"
                   :count="streaks.games[game].current"
                   :data-test="`game-streak-${game}`"
                 />
-                <GameStatsPanel :game="game" />
               </div>
 
               <div class="game-card__actions">

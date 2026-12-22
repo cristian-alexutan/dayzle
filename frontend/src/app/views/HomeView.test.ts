@@ -133,34 +133,16 @@ describe('HomeView', () => {
     expect(wrapper.find('[data-test="game-streak-word"]').exists()).toBe(false)
   })
 
-  it("opens a panel with the game's stats from its card", async () => {
+  it('keeps the stats off the cards: they are on the profile and the landing pages', async () => {
     fetchMock.mockImplementation(signedIn)
     const { wrapper, router } = mountHome()
     await router.isReady()
     await flushPromises()
+
+    expect(wrapper.find('[data-test="game-stats-toggle-word"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="game-stats-word"]').exists()).toBe(false)
-
-    const toggle = wrapper.find('[data-test="game-stats-toggle-word"]')
-    await toggle.trigger('click')
-
-    expect(toggle.attributes('aria-expanded')).toBe('true')
-    expect(wrapper.find('[data-test="game-stats-word"]').text()).toContain('75%')
-    expect(wrapper.find('[data-test="game-stats-logic"]').exists()).toBe(false)
   })
 
-  it("asks a guest to sign in to see a game's stats", async () => {
-    const { wrapper, router } = mountHome()
-    await router.isReady()
-    await flushPromises()
-
-    await wrapper.find('[data-test="game-stats-toggle-math"]').trigger('click')
-
-    const card = wrapper.find('[data-test="game-card-math"]')
-    expect(card.find('[data-test="locked-signIn"]').text()).toContain(
-      'Conectează-te ca să-ți vezi statisticile',
-    )
-    expect(card.find('[data-test="game-stats-math"]').exists()).toBe(false)
-  })
   it("shows each game's status today and how many games are done", async () => {
     const statuses: Record<string, unknown> = {
       word: { status: 'completed', solved: true, given_up: false, score: 4, guesses: 4 },
