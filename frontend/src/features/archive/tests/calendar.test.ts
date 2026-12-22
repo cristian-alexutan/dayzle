@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatMonth, monthOf, monthWeeks, shiftMonth, weekdayNames } from '../calendar'
+import { formatMonth, monthOf, monthWeeks, weekdayNames } from '../calendar'
 
 describe('archive calendar', () => {
-  it('finds the month of a day and the months around it, across years', () => {
+  it('finds the month of a day', () => {
     expect(monthOf('2026-11-07')).toBe('2026-11')
-    expect(shiftMonth('2026-12', 1)).toBe('2027-01')
-    expect(shiftMonth('2026-01', -1)).toBe('2025-12')
   })
 
   it('lays a month out in weeks from Monday to Sunday', () => {

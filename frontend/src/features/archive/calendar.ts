@@ -15,13 +15,6 @@ export function monthOf(isoDate: string): string {
   return isoDate.slice(0, 7)
 }
 
-/** The month `by` months after `month` (before it when negative). */
-export function shiftMonth(month: string, by: number): string {
-  const [year, index] = parts(month)
-  const date = new Date(Date.UTC(year, index - 1 + by, 1))
-  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}`
-}
-
 /**
  * The month's days in weeks from Monday to Sunday, as in Romania. `null` fills the days before
  * the 1st and after the last day.

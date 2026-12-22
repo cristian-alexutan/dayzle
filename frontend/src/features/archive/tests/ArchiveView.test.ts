@@ -102,6 +102,21 @@ describe('ArchiveView', () => {
     expect(wrapper.find('[data-test="previous-month"]').attributes('disabled')).toBeDefined()
   })
 
+  it('skips the months without a puzzle, across years', async () => {
+    const { wrapper } = await mountArchive(
+      jsonResponse(200, [
+        { game: 'word', date: '2027-01-04', status: 'not_played' },
+        { game: 'word', date: '2026-09-15', status: 'completed' },
+      ]),
+    )
+
+    expect(wrapper.find('[data-test="month"]').text()).toBe('Ianuarie 2027')
+    await wrapper.find('[data-test="previous-month"]').trigger('click')
+    expect(wrapper.find('[data-test="month"]').text()).toBe('Septembrie 2026')
+    await wrapper.find('[data-test="next-month"]').trigger('click')
+    expect(wrapper.find('[data-test="month"]').text()).toBe('Ianuarie 2027')
+  })
+
   it('opens the past puzzle of a game', async () => {
     const { wrapper, router } = await mountArchive(
       jsonResponse(200, [{ game: 'math', date: '2026-11-07', status: 'not_played' }]),

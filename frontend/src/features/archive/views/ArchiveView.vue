@@ -19,7 +19,7 @@ import { GAME_ICONS, gameThemeClass } from '@/shared/games'
 import { formatGameDay } from '@/shared/utils/formatGameDay'
 
 import { archiveErrorStatus, useArchiveQuery } from '../api/queries'
-import { formatMonth, monthOf, monthWeeks, shiftMonth, weekdayNames } from '../calendar'
+import { formatMonth, monthOf, monthWeeks, weekdayNames } from '../calendar'
 import type { ArchiveEntry, GameKey } from '../types'
 
 const GAMES: readonly GameKey[] = ['word', 'logic', 'math', 'trivia', 'geo']
@@ -49,10 +49,8 @@ const byDate = computed(() => {
 })
 
 const dates = computed(() => [...byDate.value.keys()].sort())
-const firstMonth = computed(() => (dates.value.length ? monthOf(dates.value[0]!) : null))
-const lastMonth = computed(() =>
-  dates.value.length ? monthOf(dates.value[dates.value.length - 1]!) : null,
-)
+/** The months that have a puzzle, oldest first: the arrows skip the months between them. */
+const months = computed(() => [...new Set(dates.value.map(monthOf))])
 
 /** The month on show and the day picked: the latest day with a puzzle until the player picks. */
 const month = ref<string | null>(null)
@@ -74,9 +72,13 @@ const weekdays = computed(() => weekdayNames(locale.value))
 const monthLabel = computed(() => (month.value ? formatMonth(month.value, locale.value) : ''))
 const selectedEntries = computed(() => (selected.value ? byDate.value.get(selected.value) : []))
 
-function moveMonth(by: number) {
-  if (month.value) month.value = shiftMonth(month.value, by)
-}
+const previousMonth = computed(() => {
+  const earlier = months.value.filter((m) => month.value !== null && m < month.value)
+  return earlier[earlier.length - 1] ?? null
+})
+const nextMonth = computed(
+  () => months.value.find((m) => month.value !== null && m > month.value) ?? null,
+)
 
 function dayNumber(date: string) {
   return Number(date.slice(8))
@@ -150,9 +152,9 @@ function playPath(entry: ArchiveEntry) {
               text
               rounded
               :aria-label="t('archive.previousMonth')"
-              :disabled="!month || month <= firstMonth!"
+              :disabled="!previousMonth"
               data-test="previous-month"
-              @click="moveMonth(-1)"
+              @click="month = previousMonth"
             />
             <h2 class="archive-cal__month" aria-live="polite" data-test="month">
               {{ monthLabel }}
@@ -163,9 +165,9 @@ function playPath(entry: ArchiveEntry) {
               text
               rounded
               :aria-label="t('archive.nextMonth')"
-              :disabled="!month || month >= lastMonth!"
+              :disabled="!nextMonth"
               data-test="next-month"
-              @click="moveMonth(1)"
+              @click="month = nextMonth"
             />
           </header>
 
