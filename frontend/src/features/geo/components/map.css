@@ -2,20 +2,28 @@
  * The frame around the GeoGuesser's panorama and maps: Google draws inside .geo-frame__view, and
  * .geo-frame__overlay covers it while loading or when Google can't be used.
  */
+/* A sticker: a white edge and a solid shadow in RoGuesser's blue (or a plain one outside it). */
 .geo-frame {
   position: relative;
   width: 100%;
   height: 18rem;
+  box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid var(--dz-border);
-  border-radius: 0.75rem;
-  background: var(--dz-surface);
+  border: 4px solid var(--dz-sticker-edge);
+  border-radius: 24px;
+  background: var(--dz-game-page, var(--dz-surface));
+  box-shadow: 0 6px 0 var(--dz-game-shadow, var(--dz-border));
 }
 
 /* The game's main window: the panorama, or the map in its place. */
 .geo-frame--stage {
   height: min(65vh, 36rem);
   min-height: 18rem;
+  border-width: 5px;
+  border-radius: 30px;
+  box-shadow:
+    0 9px 0 var(--dz-game-shadow, var(--dz-border)),
+    var(--dz-shadow-lift);
 }
 
 .geo-frame__view {

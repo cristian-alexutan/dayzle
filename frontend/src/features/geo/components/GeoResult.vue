@@ -95,18 +95,28 @@ const durationMs = computed(() => ('duration_ms' in props.game ? props.game.dura
   font-size: 1.25rem;
 }
 
+/* The rounds on a white card, one soft blue row each. */
 .geo-result__rounds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   width: 100%;
-  margin: 0;
-  padding: 0;
+  box-sizing: border-box;
+  margin: 0.5rem 0 0;
+  padding: 1rem;
+  border-radius: var(--dz-radius-card);
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-card);
   list-style: none;
 }
 
 .geo-result__rounds li {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid var(--dz-border);
+  padding: 0.625rem 0.75rem;
+  border-radius: 14px;
+  background: var(--dz-game-page, var(--dz-surface-soft));
+  font-variant-numeric: tabular-nums;
 }
 
 .geo-result__missed {
@@ -118,6 +128,7 @@ const durationMs = computed(() => ('duration_ms' in props.game ? props.game.dura
 }
 
 .geo-result__score {
+  font-weight: 700;
   text-align: right;
 }
 </style>
