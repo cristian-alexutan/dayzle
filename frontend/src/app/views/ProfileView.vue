@@ -1,11 +1,12 @@
 <!--
-  ProfileView: the player's page. It puts the sections of the other features together: name,
-  subscription (with its activate/cancel button), streaks, stats, badges and friends. A guest
-  sees the "sign in" message.
+  ProfileView: the player's page. A menu on the left (tabs above the page on a narrow screen)
+  with the player's name over it picks one section at a time from the other features: stats,
+  streaks, badges, friends and the subscription (with its activate/cancel button). A guest sees
+  the "sign in" message.
 -->
 <script setup lang="ts">
 import { useQueryClient } from '@tanstack/vue-query'
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { sessionKey, useSessionQuery } from '@/features/auth'
@@ -27,6 +28,37 @@ const userInitials = computed(() =>
   initials(user.value?.display_name || user.value?.username || '', locale.value),
 )
 
+const SECTIONS = [
+  { key: 'stats', icon: 'pi pi-chart-bar' },
+  { key: 'streaks', icon: 'pi pi-bolt' },
+  { key: 'badges', icon: 'pi pi-star' },
+  { key: 'friends', icon: 'pi pi-users' },
+  { key: 'subscription', icon: 'pi pi-credit-card' },
+] as const
+type SectionKey = (typeof SECTIONS)[number]['key']
+
+const section = ref<SectionKey>('stats')
+const tabs = ref<HTMLButtonElement[]>([])
+
+/** Arrow keys move between the menu's tabs, Home and End to the first and last. */
+async function onTabKey(event: KeyboardEvent, index: number) {
+  const last = SECTIONS.length - 1
+  const moves: Record<string, number> = {
+    ArrowDown: index === last ? 0 : index + 1,
+    ArrowRight: index === last ? 0 : index + 1,
+    ArrowUp: index === 0 ? last : index - 1,
+    ArrowLeft: index === 0 ? last : index - 1,
+    Home: 0,
+    End: last,
+  }
+  const next = moves[event.key]
+  if (next === undefined) return
+  event.preventDefault()
+  section.value = SECTIONS[next]!.key
+  await nextTick()
+  tabs.value[next]?.focus()
+}
+
 /** The subscription changed: the session carries it too, and the header shows what it unlocks. */
 function refreshSession() {
   return queryClient.invalidateQueries({ queryKey: sessionKey })
@@ -38,37 +70,98 @@ function refreshSession() {
     <AppSpinner v-if="sessionQuery.isPending.value" :aria-label="t('profile.loading')" />
     <LockedPage v-else-if="!user" variant="signIn" data-test="profile-locked" />
     <div v-else class="profile" data-test="profile-page">
-      <section class="profile__hero">
-        <span class="profile__avatar" :class="gameThemeClass('geo')" aria-hidden="true">
-          {{ userInitials }}
-        </span>
-        <div>
-          <p class="profile__name" data-test="profile-name">{{ user.display_name }}</p>
-          <p class="profile__handle">@{{ user.username }}</p>
+      <aside class="profile__side">
+        <section class="profile__hero">
+          <span class="profile__avatar" :class="gameThemeClass('geo')" aria-hidden="true">
+            {{ userInitials }}
+          </span>
+          <div class="profile__who">
+            <p class="profile__name" data-test="profile-name">{{ user.display_name }}</p>
+            <p class="profile__handle">@{{ user.username }}</p>
+          </div>
+        </section>
+        <div
+          class="profile__menu"
+          role="tablist"
+          aria-orientation="vertical"
+          :aria-label="t('profile.menu')"
+        >
+          <button
+            v-for="(item, index) in SECTIONS"
+            :id="`profile-tab-${item.key}`"
+            :key="item.key"
+            ref="tabs"
+            type="button"
+            role="tab"
+            class="profile__tab"
+            :class="{ 'profile__tab--active': section === item.key }"
+            :aria-selected="section === item.key ? 'true' : 'false'"
+            :aria-controls="`profile-panel-${item.key}`"
+            :tabindex="section === item.key ? 0 : -1"
+            :data-test="`profile-tab-${item.key}`"
+            @click="section = item.key"
+            @keydown="onTabKey($event, index)"
+          >
+            <i :class="item.icon" aria-hidden="true" />
+            <span>{{ t(`profile.sections.${item.key}`) }}</span>
+          </button>
         </div>
-      </section>
-      <SubscriptionPanel @changed="refreshSession" />
-      <ProfileStreaks />
-      <ProfileGameStats />
-      <BadgeGrid />
-      <FriendsList show-manage-link />
+      </aside>
+      <div
+        :id="`profile-panel-${section}`"
+        class="profile__panel"
+        role="tabpanel"
+        :aria-labelledby="`profile-tab-${section}`"
+        :data-test="`profile-panel-${section}`"
+      >
+        <ProfileGameStats v-if="section === 'stats'" />
+        <ProfileStreaks v-else-if="section === 'streaks'" />
+        <BadgeGrid v-else-if="section === 'badges'" />
+        <FriendsList v-else-if="section === 'friends'" show-manage-link />
+        <SubscriptionPanel v-else @changed="refreshSession" />
+      </div>
     </div>
   </GameShell>
 </template>
 
 <style scoped>
+/* The menu on the left, one section beside it. */
 .profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  width: 100%;
+}
+
+@media (min-width: 52rem) {
+  .profile {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .profile__side {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.profile__side {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  width: 100%;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: var(--dz-radius-card);
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-card);
 }
 
 .profile__hero {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0.75rem;
+  text-align: center;
 }
 
 /* The player's initials on a round, tilted sticker. */
@@ -77,31 +170,106 @@ function refreshSession() {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 6rem;
-  height: 6rem;
+  width: 5.5rem;
+  height: 5.5rem;
   box-sizing: border-box;
   border: 6px solid var(--dz-sticker-edge);
   border-radius: 50%;
   background: var(--dz-game);
   box-shadow:
     0 0 0 2px var(--dz-border),
-    0 8px 0 var(--dz-border);
+    0 7px 0 var(--dz-border);
   color: var(--dz-on-game);
-  font-size: 2.25rem;
+  font-size: 2rem;
   font-weight: 700;
   rotate: -4deg;
 }
 
+.profile__who {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .profile__name {
   margin: 0;
+  overflow-wrap: anywhere;
   color: var(--dz-text);
-  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  font-size: 1.5rem;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .profile__handle {
   margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
   color: var(--dz-text-muted);
+}
+
+.profile__menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile__tab {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--dz-radius-control);
+  background: transparent;
+  color: var(--dz-text-muted);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile__tab:hover {
+  background: var(--dz-surface-soft);
+  color: var(--dz-text);
+}
+
+.profile__tab:focus-visible {
+  outline: 3px solid var(--dz-ink);
+  outline-offset: 2px;
+}
+
+.profile__tab--active,
+.profile__tab--active:hover {
+  background: var(--dz-ink);
+  color: var(--dz-on-ink);
+}
+
+.profile__panel {
+  min-width: 0;
+}
+
+/* Narrow: the name in a row and the menu as a row of tabs that scrolls sideways. */
+@media (max-width: 51.99rem) {
+  .profile__hero {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .profile__avatar {
+    width: 4rem;
+    height: 4rem;
+    border-width: 4px;
+    font-size: 1.375rem;
+  }
+
+  .profile__menu {
+    flex-direction: row;
+    overflow-x: auto;
+    margin: 0 -0.25rem;
+    padding: 0 0.25rem 0.25rem;
+  }
+
+  .profile__tab {
+    flex: none;
+    padding: 0.625rem 0.875rem;
+  }
 }
 </style>

@@ -33,6 +33,26 @@ const signedIn: SessionState = {
   },
 }
 
+function mockSignedIn() {
+  fetchMock.mockImplementation((url: string) =>
+    Promise.resolve(
+      url.includes('/accounts/me/')
+        ? jsonResponse(200, signedIn)
+        : url.includes('/subscriptions/status/')
+          ? jsonResponse(200, { is_subscriber: false, tier: 'user', has_archive_access: false })
+          : url.includes('/stats/streaks/')
+            ? jsonResponse(200, makeStreaks())
+            : url.includes('/stats/games/')
+              ? jsonResponse(200, makeGameStats())
+              : url.includes('/social/friends/')
+                ? jsonResponse(200, {
+                    friends: [{ id: 2, username: 'ion', display_name: 'Ion Pop' }],
+                  })
+                : jsonResponse(200, []),
+    ),
+  )
+}
+
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -44,24 +64,8 @@ afterEach(() => {
 })
 
 describe('ProfileView', () => {
-  it('shows the name, the subscription, streaks, stats, badges and friends of a signed-in player', async () => {
-    fetchMock.mockImplementation((url: string) =>
-      Promise.resolve(
-        url.includes('/accounts/me/')
-          ? jsonResponse(200, signedIn)
-          : url.includes('/subscriptions/status/')
-            ? jsonResponse(200, { is_subscriber: false, tier: 'user', has_archive_access: false })
-            : url.includes('/stats/streaks/')
-              ? jsonResponse(200, makeStreaks())
-              : url.includes('/stats/games/')
-                ? jsonResponse(200, makeGameStats())
-                : url.includes('/social/friends/')
-                  ? jsonResponse(200, {
-                      friends: [{ id: 2, username: 'ion', display_name: 'Ion Pop' }],
-                    })
-                  : jsonResponse(200, []),
-      ),
-    )
+  it('shows one section at a time from the menu: stats, streaks, badges, friends and the subscription', async () => {
+    mockSignedIn()
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [{ path: '/friends', component: { template: '<div />' } }],
@@ -70,23 +74,58 @@ describe('ProfileView', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-test="profile-name"]').text()).toBe('Ana Pop')
-    expect(wrapper.find('[data-test="subscription-panel"]').exists()).toBe(true)
-    expect(wrapper.find('[data-test="badge-grid"]').exists()).toBe(true)
 
-    const friends = wrapper.find('[data-test="friends-list-card"]')
-    expect(friends.exists()).toBe(true)
-    expect(friends.text()).toContain('Ion Pop')
-    expect(friends.find('[data-test="manage-friends-link"]').attributes('href')).toBe('/friends')
+    // Stats come first, alone.
+    expect(wrapper.find('[data-test="profile-tab-stats"]').attributes('aria-selected')).toBe('true')
+    const stats = wrapper.find('[data-test="profile-stats"]')
+    expect(stats.find('[data-test="profile-stats-word"]').text()).toContain('75%')
+    expect(stats.findAll('[data-test^="profile-stats-"]')).toHaveLength(5)
+    expect(wrapper.find('[data-test="profile-streaks"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="badge-grid"]').exists()).toBe(false)
 
+    await wrapper.find('[data-test="profile-tab-streaks"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-test="profile-stats"]').exists()).toBe(false)
     const streaks = wrapper.find('[data-test="profile-streaks"]')
     expect(streaks.find('[data-test="platform-streak"]').text()).toContain('4 zile')
     expect(streaks.find('[data-test="platform-streak"]').text()).toContain('Record: 9 zile')
     expect(streaks.find('[data-test="game-streak-word"]').text()).toContain('3 zile')
     expect(streaks.find('[data-test="game-streak-word"]').text()).toContain('5 zile')
 
-    const stats = wrapper.find('[data-test="profile-stats"]')
-    expect(stats.find('[data-test="profile-stats-word"]').text()).toContain('75%')
-    expect(stats.findAll('[data-test^="profile-stats-"]')).toHaveLength(5)
+    await wrapper.find('[data-test="profile-tab-badges"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-test="badge-grid"]').exists()).toBe(true)
+
+    await wrapper.find('[data-test="profile-tab-friends"]').trigger('click')
+    await flushPromises()
+    const friends = wrapper.find('[data-test="friends-list-card"]')
+    expect(friends.text()).toContain('Ion Pop')
+    expect(friends.find('[data-test="manage-friends-link"]').attributes('href')).toBe('/friends')
+
+    await wrapper.find('[data-test="profile-tab-subscription"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-test="subscription-panel"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="friends-list-card"]').exists()).toBe(false)
+  })
+
+  it('moves between the sections with the arrow keys', async () => {
+    mockSignedIn()
+    const router = createRouter({ history: createMemoryHistory(), routes: [] })
+    const wrapper = mountWithPlugins(ProfileView, {
+      attachTo: document.body,
+      global: { plugins: [router] },
+    })
+    await flushPromises()
+
+    await wrapper.find('[data-test="profile-tab-stats"]').trigger('keydown', { key: 'ArrowDown' })
+    expect(wrapper.find('[data-test="profile-tab-streaks"]').attributes('aria-selected')).toBe(
+      'true',
+    )
+    expect(document.activeElement).toBe(wrapper.find('[data-test="profile-tab-streaks"]').element)
+
+    await wrapper.find('[data-test="profile-tab-streaks"]').trigger('keydown', { key: 'End' })
+    expect(wrapper.find('[data-test="profile-panel-subscription"]').exists()).toBe(true)
+    wrapper.unmount()
   })
 
   it('shows the sign-in message to a guest', async () => {
