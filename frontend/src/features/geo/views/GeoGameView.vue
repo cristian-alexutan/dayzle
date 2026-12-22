@@ -16,6 +16,7 @@ import HowToPlay from '@/shared/components/HowToPlay.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
 import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
+import { useGameDateLabel } from '@/shared/composables/useGameDateLabel'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 
@@ -283,6 +284,7 @@ const hint = computed(() => {
 
 /** The title around its first "o", which is drawn as a globe: "Ge", "Guesser". */
 const title = computed(() => t(props.practice ? 'geo.practice.title' : 'geo.title'))
+const subtitle = useGameDateLabel(() => props.practice)
 const titleParts = computed(() => {
   const at = title.value.indexOf('o')
   return at < 0 ? null : [title.value.slice(0, at), title.value.slice(at + 1)]
@@ -290,7 +292,7 @@ const titleParts = computed(() => {
 </script>
 
 <template>
-  <GameShell :title="title" wide>
+  <GameShell :title="title" wide game="geo" :subtitle="subtitle">
     <template #title>
       <span v-if="titleParts" class="geo-title" data-test="title">
         <span class="geo-title__label">{{ title }}</span>
@@ -451,7 +453,6 @@ const titleParts = computed(() => {
                   :label="t('geo.backToPanorama')"
                   icon="pi pi-image"
                   severity="secondary"
-                  outlined
                   data-test="back-to-panorama"
                   @click="backToPanorama"
                 />
@@ -514,7 +515,7 @@ const titleParts = computed(() => {
 
 .geo-title__globe {
   margin: 0 0.04em;
-  color: var(--dz-primary-strong);
+  color: var(--dz-game-strong);
   font-size: 0.78em;
   vertical-align: 0.04em;
 }
@@ -539,17 +540,29 @@ const titleParts = computed(() => {
   gap: 1rem;
 }
 
+/* Round and score as white pills above the window. */
 .geo-game__status {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 0.5rem;
   width: 100%;
-  font-weight: 600;
 }
 
-/* A hint notice: the theme's green, like the app's other notices. */
+.geo-game__status > span {
+  padding: 0.4rem 0.875rem;
+  border-radius: var(--dz-radius-pill);
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-outline);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A hint notice, in RoGuesser's blue. */
 .geo-game__notice {
   margin: 0;
-  color: var(--dz-primary-strong);
+  color: var(--dz-game-strong);
   font-weight: 600;
   text-align: center;
 }
@@ -581,13 +594,14 @@ const titleParts = computed(() => {
 }
 
 .geo-game__reveal strong {
-  color: var(--dz-primary-strong);
+  color: var(--dz-game-strong);
   font-size: 1.75rem;
 }
 
 .geo-game__stage {
   position: relative;
   width: 100%;
+  margin-bottom: 0.75rem;
 }
 
 .geo-game__layer {

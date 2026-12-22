@@ -29,7 +29,6 @@ const { status, backToStart } = useStreetView(container, () => props.panoramaId,
         icon="pi pi-replay"
         severity="secondary"
         size="small"
-        raised
         data-test="back-to-start"
         @click="backToStart"
       />
