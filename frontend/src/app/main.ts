@@ -1,4 +1,4 @@
-import '@fontsource-variable/fredoka'
+import '@fontsource-variable/baloo-2'
 import { VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia } from 'pinia'
 import 'primeicons/primeicons.css'

@@ -177,8 +177,9 @@ Run frontend tools with Node 24: on the host, or in the `frontend` compose servi
 ### Colors and icons
 
 The look is "Sticker Book" (design canvas: https://claude.ai/artifact/BXKRgmW882gra3dTzDUo1P,
-page Sticker Book): the Fredoka font (`@fontsource-variable/fredoka`), a white page with a dot
-grid, white cards with an outline and a solid shadow under them, and one pastel per game.
+page Sticker Book): the Baloo 2 font (`@fontsource-variable/baloo-2`; the canvas uses Fredoka,
+which lacks ă, ș and ț), a white page with a dot grid, white cards with an outline and a solid
+shadow under them, and one pastel per game.
 
 Colors come from the `--dz-*` variables in `src/app/styles/theme.css`; don't write colors in
 components. `src/app/theme/preset.ts` and `src/app/styles/primevue.css` make PrimeVue components
