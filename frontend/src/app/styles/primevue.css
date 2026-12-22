@@ -32,7 +32,7 @@
 }
 
 .p-button-danger {
-  --dz-button-shadow: var(--dz-game-trivia-shadow);
+  --dz-button-shadow: var(--dz-accent-shadow);
 }
 
 .p-button-outlined {

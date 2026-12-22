@@ -6,6 +6,7 @@
  *   --dz-ink                          the strong ink: main buttons, the selected tab, headings
  *   --dz-primary, --dz-accent         a green and a pink for design: highlights, decoration
  *   --dz-primary-strong               green text that stands out from the page: confirmations
+ *   --dz-accent-shadow                the solid shadow under a pink sticker (the danger button)
  *   --dz-accent-strong                pink text that stands out from the page: errors
  *   --dz-game, --dz-game-*            the color of one game, set by the `.dz-game--<key>` class
  *
@@ -53,6 +54,7 @@
 
   --dz-accent: #f29bbd;
   --dz-on-accent: #2a2340;
+  --dz-accent-shadow: #dd7fa3;
   --dz-accent-strong: #a8325f;
   --dz-on-accent-strong: #ffffff;
 
@@ -170,6 +172,7 @@
 
   --dz-accent: #f29bbd;
   --dz-on-accent: #2a2340;
+  --dz-accent-shadow: #dd7fa3;
   --dz-accent-strong: #f5a9c7;
   --dz-on-accent-strong: #1c1830;
 
