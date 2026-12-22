@@ -30,8 +30,14 @@
   --dz-ink-hover: #3a3254;
   --dz-ink-shadow: #000000;
 
-  /* Stickers: their white edge and the shadows of cards and chips. */
+  /*
+   * Stickers: the white tile on a game's color (with dark ink on it), the half-see-through pill
+   * on it, the edge around them and the shadows of cards and chips.
+   */
+  --dz-sticker: #ffffff;
+  --dz-sticker-glass: rgb(255 255 255 / 0.8);
   --dz-sticker-edge: #ffffff;
+  --dz-shadow-badge: 0 2px 6px rgb(42 35 64 / 0.2);
   --dz-shadow-card: 0 0 0 2px var(--dz-border), 0 6px 0 var(--dz-border);
   --dz-shadow-chip: 0 0 0 2px var(--dz-border), 0 4px 0 var(--dz-border);
   --dz-shadow-outline: 0 0 0 2px var(--dz-border);
@@ -160,7 +166,10 @@
   --dz-ink-hover: #ddd7ec;
   --dz-ink-shadow: #8e86a6;
 
+  --dz-sticker: #f3f0fa;
+  --dz-sticker-glass: rgb(255 255 255 / 0.75);
   --dz-sticker-edge: #3a3449;
+  --dz-shadow-badge: 0 2px 6px rgb(0 0 0 / 0.4);
   --dz-shadow-lift: 0 14px 28px rgb(0 0 0 / 0.4);
 
   --dz-primary: #9ed39c;

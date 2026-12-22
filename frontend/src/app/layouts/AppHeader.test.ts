@@ -72,7 +72,8 @@ describe('AppHeader', () => {
     await router.isReady()
     await flushPromises()
 
-    expect(wrapper.find('[data-test="brand-link"]').text()).toContain('Dayzle')
+    expect(wrapper.find('[data-test="brand-link"]').attributes('aria-label')).toBe('Dayzle')
+    expect(wrapper.find('[data-test="brand-link"]').text()).toBe('dayzle')
     expect(wrapper.find('[data-test="brand-link"] .pi-sparkles').exists()).toBe(false)
     expect(wrapper.find('[data-test="home-link"]').text()).toContain('Acasă')
     expect(wrapper.find('[data-test="friends-link"]').text()).toContain('Prieteni')
@@ -80,18 +81,28 @@ describe('AppHeader', () => {
   })
 
   it('shows the signed-in user name and logs out when clicking the logout button', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockImplementationOnce(() => Promise.resolve(jsonResponse(200, USER_SESSION)))
-      .mockImplementationOnce(() => Promise.resolve(jsonResponse(200, GUEST_SESSION)))
+    let signedIn = true
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes('/stats/streaks/')) {
+        const streak = { current: 0, best: 0 }
+        return jsonResponse(200, {
+          platform: { current: 12, best: 21 },
+          games: { word: streak, logic: streak, math: streak, trivia: streak, geo: streak },
+        })
+      }
+      if (url.includes('/logout/')) signedIn = false
+      return jsonResponse(200, signedIn ? USER_SESSION : GUEST_SESSION)
+    })
     vi.stubGlobal('fetch', fetchMock)
 
     const { wrapper, router } = mountHeader()
     await router.isReady()
     await flushPromises()
 
-    expect(wrapper.find('[data-test="user-chip"]').text()).toContain('Andrei Maxim')
-    expect(wrapper.find('[data-test="logout-link"]').text()).toContain('Deconectare')
+    expect(wrapper.find('[data-test="header-streak"]').text()).toBe('12 zile')
+    expect(wrapper.find('[data-test="user-chip"]').attributes('aria-label')).toBe('Andrei Maxim')
+    expect(wrapper.find('[data-test="user-chip"]').text()).toBe('AM')
+    expect(wrapper.find('[data-test="logout-link"]').attributes('aria-label')).toBe('Deconectare')
 
     await wrapper.find('[data-test="logout-link"]').trigger('click')
     await flushPromises()

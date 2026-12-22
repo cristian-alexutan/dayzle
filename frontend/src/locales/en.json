@@ -227,7 +227,27 @@
     "practice": "Practice",
     "subtitle": "Five fresh daily puzzles every day. Pick a game and start playing!",
     "title": "Today's games",
-    "practiceLocked": "Practice (subscribers only)"
+    "practiceLocked": "Practice (subscribers only)",
+    "greeting": "Hi, {name}!",
+    "progress": "{done} of {total} done",
+    "continue": "Continue",
+    "seeResult": "See result",
+    "leaderboardsHint": "See how you rank today",
+    "friendsHint": "Play along with your friends",
+    "status": {
+      "notStarted": "Not played",
+      "inProgress": "In progress",
+      "gaveUp": "Gave up",
+      "tries": "Solved {count}/{max}",
+      "notSolved": "Not solved",
+      "correct": "{score}/{max} correct",
+      "points": "{score} points"
+    },
+    "streak": {
+      "title": "Your streak",
+      "days": "day in a row | days in a row",
+      "hint": "Finish a game every day to keep it going."
+    }
   },
   "landing": {
     "back": "All games",

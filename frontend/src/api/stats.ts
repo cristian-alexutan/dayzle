@@ -40,8 +40,8 @@ export function fetchGameStats(): Promise<GameStats | null> {
  * so a game finished since then is counted, and dropped on sign-in and sign-out with every
  * other cached query.
  */
-export function useStreaksQuery() {
-  return useQuery({ queryKey: streaksKey, queryFn: fetchStreaks })
+export function useStreaksQuery(enabled: MaybeRefOrGetter<boolean> = true) {
+  return useQuery({ queryKey: streaksKey, queryFn: fetchStreaks, enabled: () => toValue(enabled) })
 }
 
 /** The player's stats for all five games: `null` for a guest. Loaded like the streaks. */

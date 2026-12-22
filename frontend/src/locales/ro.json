@@ -227,7 +227,27 @@
     "practice": "Antrenament",
     "subtitle": "Cinci provocări zilnice noi în fiecare zi. Alege un joc și începe!",
     "title": "Jocurile zilei",
-    "practiceLocked": "Antrenament (doar pentru abonați)"
+    "practiceLocked": "Antrenament (doar pentru abonați)",
+    "greeting": "Bună, {name}!",
+    "progress": "{done} din {total} gata",
+    "continue": "Continuă",
+    "seeResult": "Vezi rezultatul",
+    "leaderboardsHint": "Cum stai față de ceilalți azi",
+    "friendsHint": "Joacă alături de prietenii tăi",
+    "status": {
+      "notStarted": "Nejucat",
+      "inProgress": "În desfășurare",
+      "gaveUp": "Abandonat",
+      "tries": "Ghicit {count}/{max}",
+      "notSolved": "Nerezolvat",
+      "correct": "{score}/{max} corecte",
+      "points": "{score} puncte"
+    },
+    "streak": {
+      "title": "Seria ta",
+      "days": "zi la rând | zile la rând",
+      "hint": "Termină un joc în fiecare zi ca s-o păstrezi."
+    }
   },
   "landing": {
     "back": "Toate jocurile",
