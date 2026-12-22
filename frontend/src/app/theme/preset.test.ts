@@ -11,8 +11,17 @@ describe('DayzlePreset', () => {
     const css = Array.from(document.head.querySelectorAll('style'))
       .map((style) => style.textContent)
       .join('')
-    expect(css).toContain('--p-primary-color:var(--dz-primary)')
+    expect(css).toContain('--p-primary-color:var(--dz-ink)')
     expect(css).toContain('--p-text-color:var(--dz-text)')
+  })
+
+  it('makes secondary buttons white stickers', () => {
+    mountWithPlugins(AppButton, { props: { label: 'x', severity: 'secondary' } })
+
+    const css = Array.from(document.head.querySelectorAll('style'))
+      .map((style) => style.textContent)
+      .join('')
+    expect(css).toContain('--p-button-secondary-background:var(--dz-surface)')
   })
 
   it('makes error messages pink text without a background', () => {

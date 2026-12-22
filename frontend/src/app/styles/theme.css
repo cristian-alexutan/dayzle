@@ -1,43 +1,124 @@
 /*
- * The app's colors. Use these variables instead of writing colors in components; PrimeVue
- * components pick them up through app/theme/preset.ts.
+ * The app's colors and shapes ("Sticker Book"). Use these variables instead of writing colors in
+ * components; PrimeVue components pick them up through app/theme/preset.ts. Every color swaps
+ * between light and dark mode (the `.app-dark` class on <html>).
  *
- * Two greens and two pinks, whose shades swap between light and dark mode:
- *   --dz-primary, --dz-accent                 for design: buttons, highlights, decoration
- *   --dz-primary-strong, --dz-accent-strong   stand out from the page: green for confirmations
- *                                             and pink for errors, as text or as a background
+ *   --dz-ink                          the strong ink: main buttons, the selected tab, headings
+ *   --dz-primary, --dz-accent         a green and a pink for design: highlights, decoration
+ *   --dz-primary-strong               green text that stands out from the page: confirmations
+ *   --dz-accent-strong                pink text that stands out from the page: errors
+ *   --dz-game, --dz-game-*            the color of one game, set by the `.dz-game--<key>` class
+ *
+ * Cards look like stickers: a thin outline and a solid shadow under them (--dz-shadow-*).
  */
 :root {
+  /* Page and surfaces: a white page with a dot grid, white cards. */
+  --dz-page: #ffffff;
+  --dz-page-dot: #e6e1f5;
+  --dz-surface: #ffffff;
+  --dz-surface-soft: #f4f1fd;
+  --dz-text: #2a2340;
+  --dz-text-muted: #5e5675;
+  --dz-border: #e6e1f5;
+  --dz-border-strong: #a9a3bd;
+  --dz-link: #6a4bd6;
+
+  /* The ink, for main buttons and the selected tab, with the solid shadow under them. */
+  --dz-ink: #2a2340;
+  --dz-on-ink: #ffffff;
+  --dz-ink-hover: #3a3254;
+  --dz-ink-shadow: #000000;
+
+  /* Stickers: their white edge and the shadows of cards and chips. */
+  --dz-sticker-edge: #ffffff;
+  --dz-shadow-card: 0 0 0 2px var(--dz-border), 0 6px 0 var(--dz-border);
+  --dz-shadow-chip: 0 0 0 2px var(--dz-border), 0 4px 0 var(--dz-border);
+  --dz-shadow-outline: 0 0 0 2px var(--dz-border);
+  --dz-shadow-lift: 0 14px 28px rgb(42 35 64 / 0.12);
+
+  --dz-radius-card: 28px;
+  --dz-radius-tile: 18px;
+  --dz-radius-control: 16px;
+  --dz-radius-pill: 999px;
+
+  --dz-font: 'Fredoka Variable', 'Fredoka', system-ui, sans-serif;
+
+  /* The two design colors, and their strong shades for text on the page. */
   --dz-primary: #9ed39c;
-  --dz-on-primary: #1a231b;
+  --dz-on-primary: #2a2340;
   --dz-primary-hover: #8fc98d;
-  --dz-primary-active: #80be7e;
-  --dz-primary-strong: #437d44;
+  --dz-primary-active: #82bf80;
+  --dz-primary-strong: #3c7a3a;
   --dz-on-primary-strong: #ffffff;
 
   --dz-accent: #f29bbd;
-  --dz-on-accent: #2b1620;
-  --dz-accent-strong: #c2416f;
+  --dz-on-accent: #2a2340;
+  --dz-accent-strong: #a8325f;
   --dz-on-accent-strong: #ffffff;
 
-  --dz-page: #f6fbf5;
-  --dz-surface: #ffffff;
-  --dz-text: #3b4a3c;
-  --dz-text-muted: #6e7d6f;
-  --dz-border: #d5dfd5;
-  --dz-border-strong: #8fa090;
+  /* The dayzle logo: one color per letter. */
+  --dz-logo-1: #4fa64c;
+  --dz-logo-2: #e8a400;
+  --dz-logo-3: #8a6bf0;
+  --dz-logo-4: #e3628f;
+  --dz-logo-5: #2e9be0;
 
-  /* Game feedback: right place, wrong place, not in the answer. */
-  --dz-correct: var(--dz-primary-strong);
-  --dz-on-correct: var(--dz-on-primary-strong);
-  --dz-present: #f2d06b;
-  --dz-on-present: #1a231b;
-  --dz-absent: #b4bfb5;
-  --dz-on-absent: #1a231b;
+  /* Streaks: the flame, the big number and the days already played. */
+  --dz-streak: #ff8a3d;
+  --dz-streak-strong: #c25113;
+  --dz-streak-soft: #ffb27a;
+
+  /*
+   * Each game's color: the sticker (with dark ink on it), its shadow, a strong shade for text on
+   * the page, and the tinted page with its dots that the game is played on.
+   */
+  --dz-on-game: #2a2340;
+
+  --dz-game-word: #9ed39c;
+  --dz-game-word-shadow: #82bf80;
+  --dz-game-word-strong: #3c7a3a;
+  --dz-game-word-page: #f1faf0;
+  --dz-game-word-dot: #d3ebd1;
+
+  --dz-game-logic: #ffd66b;
+  --dz-game-logic-shadow: #f0c24f;
+  --dz-game-logic-strong: #8a6200;
+  --dz-game-logic-page: #fff8e3;
+  --dz-game-logic-dot: #f5e3b0;
+
+  --dz-game-math: #c4b2ff;
+  --dz-game-math-shadow: #a894ee;
+  --dz-game-math-strong: #5b3fc4;
+  --dz-game-math-page: #f5f1ff;
+  --dz-game-math-dot: #e2d9fb;
+
+  --dz-game-trivia: #f29bbd;
+  --dz-game-trivia-shadow: #dd7fa3;
+  --dz-game-trivia-strong: #a8325f;
+  --dz-game-trivia-page: #fff2f7;
+  --dz-game-trivia-dot: #f6d3e1;
+
+  --dz-game-geo: #95d3ff;
+  --dz-game-geo-shadow: #74bbeb;
+  --dz-game-geo-strong: #1f6fa8;
+  --dz-game-geo-page: #eef8ff;
+  --dz-game-geo-dot: #cfe7f8;
+
+  /* Game feedback: right place, wrong place, not in the answer, each with its shadow. */
+  --dz-correct: #9ed39c;
+  --dz-on-correct: #2a2340;
+  --dz-correct-shadow: #82bf80;
+  --dz-present: #ffd66b;
+  --dz-on-present: #2a2340;
+  --dz-present-shadow: #f0c24f;
+  --dz-absent: #cfcadb;
+  --dz-on-absent: #2a2340;
+  --dz-absent-shadow: #b5afc4;
 
   /* On-screen keyboard keys that haven't been used yet. */
-  --dz-key: #dce8db;
-  --dz-on-key: #3b4a3c;
+  --dz-key: #ffffff;
+  --dz-on-key: #2a2340;
+  --dz-key-shadow: #d3ebd1;
 
   /* Logic game: one color per region (up to 9), the lines between cells and regions, the sun. */
   --dz-region-0: #f6c6c6;
@@ -49,44 +130,87 @@
   --dz-region-6: #d6c8f2;
   --dz-region-7: #f2c6e3;
   --dz-region-8: #ddd5c6;
-  --dz-on-region: #3b4a3c;
-  --dz-region-line: rgb(0 0 0 / 0.12);
-  --dz-region-edge: #3b4a3c;
+  --dz-on-region: #2a2340;
+  --dz-region-line: rgb(42 35 64 / 0.12);
+  --dz-region-edge: #2a2340;
   --dz-sun: #c26a00;
 
   /* Leaderboards: the Global tab in blue, the Friends tab in yellow. */
-  --dz-global: #a9c8f2;
-  --dz-on-global: #1a2333;
-  --dz-friends: #f2d06b;
-  --dz-on-friends: #1a231b;
+  --dz-global: #95d3ff;
+  --dz-on-global: #2a2340;
+  --dz-friends: #ffd66b;
+  --dz-on-friends: #2a2340;
 }
 
 .app-dark {
-  --dz-primary: #437d44;
-  --dz-on-primary: #ffffff;
-  --dz-primary-hover: #4e8c4f;
-  --dz-primary-active: #599a5a;
+  --dz-page: #17141f;
+  --dz-page-dot: #2c2639;
+  --dz-surface: #221e2e;
+  --dz-surface-soft: #2c2739;
+  --dz-text: #f3f0fa;
+  --dz-text-muted: #b4adc7;
+  --dz-border: #3a3449;
+  --dz-border-strong: #6f6884;
+  --dz-link: #b9a6ff;
+
+  --dz-ink: #f3f0fa;
+  --dz-on-ink: #1c1830;
+  --dz-ink-hover: #ddd7ec;
+  --dz-ink-shadow: #8e86a6;
+
+  --dz-sticker-edge: #3a3449;
+  --dz-shadow-lift: 0 14px 28px rgb(0 0 0 / 0.4);
+
+  --dz-primary: #9ed39c;
+  --dz-on-primary: #2a2340;
+  --dz-primary-hover: #aedbac;
+  --dz-primary-active: #bde3bb;
   --dz-primary-strong: #9ed39c;
-  --dz-on-primary-strong: #1a231b;
+  --dz-on-primary-strong: #1c1830;
 
-  --dz-accent: #c2416f;
-  --dz-on-accent: #ffffff;
-  --dz-accent-strong: #f29bbd;
-  --dz-on-accent-strong: #2b1620;
+  --dz-accent: #f29bbd;
+  --dz-on-accent: #2a2340;
+  --dz-accent-strong: #f5a9c7;
+  --dz-on-accent-strong: #1c1830;
 
-  --dz-page: #1b1b1e;
-  --dz-surface: #29292d;
-  --dz-text: #f2f2f4;
-  --dz-text-muted: #ababb3;
-  --dz-border: #3f3f45;
-  --dz-border-strong: #6e6e76;
+  --dz-logo-1: #7cc979;
+  --dz-logo-2: #ffc94a;
+  --dz-logo-3: #a993ff;
+  --dz-logo-4: #f28bb0;
+  --dz-logo-5: #6cc0f5;
 
-  --dz-present: #e8c85e;
-  --dz-absent: #38383d;
-  --dz-on-absent: #c6c6cc;
+  --dz-streak: #ff9d5c;
+  --dz-streak-strong: #ffa86b;
+  --dz-streak-soft: #a8572a;
 
-  --dz-key: #5c5c64;
-  --dz-on-key: #f6f6f7;
+  /* The stickers keep their pastels; the strong shades and tinted pages turn light on dark. */
+  --dz-game-word-strong: #9ed39c;
+  --dz-game-word-page: #141d17;
+  --dz-game-word-dot: #233325;
+
+  --dz-game-logic-strong: #ffd66b;
+  --dz-game-logic-page: #1e1a10;
+  --dz-game-logic-dot: #383017;
+
+  --dz-game-math-strong: #c4b2ff;
+  --dz-game-math-page: #1a1627;
+  --dz-game-math-dot: #302842;
+
+  --dz-game-trivia-strong: #f5a9c7;
+  --dz-game-trivia-page: #21141b;
+  --dz-game-trivia-dot: #3b2330;
+
+  --dz-game-geo-strong: #95d3ff;
+  --dz-game-geo-page: #111b24;
+  --dz-game-geo-dot: #1f3242;
+
+  --dz-absent: #4a4458;
+  --dz-on-absent: #e9e5f2;
+  --dz-absent-shadow: #2e2a39;
+
+  --dz-key: #2c2739;
+  --dz-on-key: #f3f0fa;
+  --dz-key-shadow: #121019;
 
   --dz-region-0: #7a4545;
   --dz-region-1: #7a5a32;
@@ -97,13 +221,52 @@
   --dz-region-6: #57487a;
   --dz-region-7: #7a4466;
   --dz-region-8: #5d564b;
-  --dz-on-region: #f2f2f4;
+  --dz-on-region: #f3f0fa;
   --dz-region-line: rgb(255 255 255 / 0.12);
-  --dz-region-edge: #f2f2f4;
+  --dz-region-edge: #f3f0fa;
   --dz-sun: #ffcf5c;
+}
 
-  --dz-global: #3a5f94;
-  --dz-on-global: #ffffff;
-  --dz-friends: #c9a634;
-  --dz-on-friends: #1a1a1d;
+/*
+ * One game's colors under short names: put `dz-game--<key>` (see `gameThemeClass` in
+ * shared/games.ts) on an element and use var(--dz-game), var(--dz-game-shadow), ... inside it.
+ */
+.dz-game--word {
+  --dz-game: var(--dz-game-word);
+  --dz-game-shadow: var(--dz-game-word-shadow);
+  --dz-game-strong: var(--dz-game-word-strong);
+  --dz-game-page: var(--dz-game-word-page);
+  --dz-game-dot: var(--dz-game-word-dot);
+}
+
+.dz-game--logic {
+  --dz-game: var(--dz-game-logic);
+  --dz-game-shadow: var(--dz-game-logic-shadow);
+  --dz-game-strong: var(--dz-game-logic-strong);
+  --dz-game-page: var(--dz-game-logic-page);
+  --dz-game-dot: var(--dz-game-logic-dot);
+}
+
+.dz-game--math {
+  --dz-game: var(--dz-game-math);
+  --dz-game-shadow: var(--dz-game-math-shadow);
+  --dz-game-strong: var(--dz-game-math-strong);
+  --dz-game-page: var(--dz-game-math-page);
+  --dz-game-dot: var(--dz-game-math-dot);
+}
+
+.dz-game--trivia {
+  --dz-game: var(--dz-game-trivia);
+  --dz-game-shadow: var(--dz-game-trivia-shadow);
+  --dz-game-strong: var(--dz-game-trivia-strong);
+  --dz-game-page: var(--dz-game-trivia-page);
+  --dz-game-dot: var(--dz-game-trivia-dot);
+}
+
+.dz-game--geo {
+  --dz-game: var(--dz-game-geo);
+  --dz-game-shadow: var(--dz-game-geo-shadow);
+  --dz-game-strong: var(--dz-game-geo-strong);
+  --dz-game-page: var(--dz-game-geo-page);
+  --dz-game-dot: var(--dz-game-geo-dot);
 }

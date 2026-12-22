@@ -176,13 +176,23 @@ Run frontend tools with Node 24: on the host, or in the `frontend` compose servi
 
 ### Colors and icons
 
-Colors come from the `--dz-*` variables in `src/app/styles/theme.css`; don't write colors in
-components. `src/app/theme/preset.ts` makes PrimeVue components follow them. There are two greens
-and two pinks, whose shades swap between light and dark mode:
+The look is "Sticker Book" (design canvas: https://claude.ai/artifact/BXKRgmW882gra3dTzDUo1P,
+page Sticker Book): the Fredoka font (`@fontsource-variable/fredoka`), a white page with a dot
+grid, white cards with an outline and a solid shadow under them, and one pastel per game.
 
-- `--dz-primary`, `--dz-accent`: for design (buttons, highlights, decoration).
+Colors come from the `--dz-*` variables in `src/app/styles/theme.css`; don't write colors in
+components. `src/app/theme/preset.ts` and `src/app/styles/primevue.css` make PrimeVue components
+follow them. Every variable has a light and a dark value:
+
+- `--dz-ink`: main buttons (PrimeVue's primary), the selected tab, headings.
+- `--dz-primary`, `--dz-accent`: a green and a pink for design (highlights, decoration).
 - `--dz-primary-strong`, `--dz-accent-strong`: stand out from the page. Green for confirmations
   and pink for errors, which are pink text with no background.
+- `--dz-game-<key>` (`-shadow`, `-strong`, `-page`, `-dot`): each game's color. Put
+  `gameThemeClass(key)` from `src/shared/games.ts` on an element to use them as `--dz-game`,
+  `--dz-game-shadow`, ... inside it.
+- `--dz-shadow-card`, `--dz-shadow-chip`, `--dz-radius-*`: the sticker shapes; `.dz-card` and
+  `.dz-chip` in `main.css` apply them.
 
 Dark mode is the `.app-dark` class on `<html>`. Icons are PrimeIcons classes (`pi pi-sun`).
 

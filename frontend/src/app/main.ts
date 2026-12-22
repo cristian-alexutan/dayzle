@@ -1,3 +1,4 @@
+import '@fontsource-variable/fredoka'
 import { VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia } from 'pinia'
 import 'primeicons/primeicons.css'
@@ -12,6 +13,7 @@ import { appQueryClient } from './queryClient'
 import router from './router'
 import './styles/theme.css'
 import './styles/main.css'
+import './styles/primevue.css'
 import { DayzlePreset } from './theme/preset'
 
 createApp(App)
