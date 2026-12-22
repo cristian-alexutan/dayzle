@@ -1,10 +1,12 @@
 <!--
-  ArchiveView: the past puzzles of every game (or of one, with `?game=`) by date, with the ones
-  the player already played. Subscribers and admins can play them; everyone else sees the page
-  locked. The backend refuses the archive to anyone else.
+  ArchiveView: the past puzzles of every game (or of one, with `?game=`) on a month calendar.
+  Each day has a dot per puzzle in its game's color: full when played, half when in progress,
+  an outline when not played. Picking a day lists its puzzles beside the calendar, with Play or
+  Continue. Subscribers and admins can play them; everyone else sees the page locked. The
+  backend refuses the archive to anyone else.
 -->
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -17,6 +19,7 @@ import { GAME_ICONS, gameThemeClass } from '@/shared/games'
 import { formatGameDay } from '@/shared/utils/formatGameDay'
 
 import { archiveErrorStatus, useArchiveQuery } from '../api/queries'
+import { formatMonth, monthOf, monthWeeks, shiftMonth, weekdayNames } from '../calendar'
 import type { ArchiveEntry, GameKey } from '../types'
 
 const GAMES: readonly GameKey[] = ['word', 'logic', 'math', 'trivia', 'geo']
@@ -33,14 +36,58 @@ const game = computed(() => {
 const query = useArchiveQuery(game)
 const status = computed(() => archiveErrorStatus(query.error.value))
 
-/** Entries grouped by day, newest first (the backend already sorts them that way). */
-const days = computed(() => {
+/** Each day's puzzles, in the order of the games. */
+const byDate = computed(() => {
   const groups = new Map<string, ArchiveEntry[]>()
   for (const entry of query.data.value ?? []) {
     groups.set(entry.date, [...(groups.get(entry.date) ?? []), entry])
   }
-  return [...groups.entries()].map(([date, entries]) => ({ date, entries }))
+  for (const entries of groups.values()) {
+    entries.sort((a, b) => GAMES.indexOf(a.game) - GAMES.indexOf(b.game))
+  }
+  return groups
 })
+
+const dates = computed(() => [...byDate.value.keys()].sort())
+const firstMonth = computed(() => (dates.value.length ? monthOf(dates.value[0]!) : null))
+const lastMonth = computed(() => (dates.value.length ? monthOf(dates.value.at(-1)!) : null))
+
+/** The month on show and the day picked: the latest day with a puzzle until the player picks. */
+const month = ref<string | null>(null)
+const selected = ref<string | null>(null)
+
+watch(
+  dates,
+  (all) => {
+    if (selected.value && byDate.value.has(selected.value)) return
+    const latest = all.at(-1) ?? null
+    selected.value = latest
+    month.value = latest && monthOf(latest)
+  },
+  { immediate: true },
+)
+
+const weeks = computed(() => (month.value ? monthWeeks(month.value) : []))
+const weekdays = computed(() => weekdayNames(locale.value))
+const monthLabel = computed(() => (month.value ? formatMonth(month.value, locale.value) : ''))
+const selectedEntries = computed(() => (selected.value ? byDate.value.get(selected.value) : []))
+
+function moveMonth(by: number) {
+  if (month.value) month.value = shiftMonth(month.value, by)
+}
+
+function dayNumber(date: string) {
+  return Number(date.slice(8))
+}
+
+function dayLabel(date: string) {
+  const entries = byDate.value.get(date) ?? []
+  const done = entries.filter((entry) => entry.status === 'completed').length
+  const text = formatGameDay(date, locale.value)
+  return entries.length
+    ? `${text}: ${t('archive.dayPlayed', { done, total: entries.length })}`
+    : text
+}
 
 function pickGame(key: GameKey | undefined) {
   router.replace({ path: '/archive', query: key ? { game: key } : {} })
@@ -88,15 +135,90 @@ function playPath(entry: ArchiveEntry) {
         retryable
         @retry="query.refetch()"
       />
-      <p v-else-if="!days.length" class="archive__empty" data-test="archive-empty">
+      <p v-else-if="!dates.length" class="archive__empty" data-test="archive-empty">
         {{ t('archive.empty') }}
       </p>
 
-      <template v-else>
-        <section v-for="day in days" :key="day.date" class="archive__day" data-test="archive-day">
-          <h2 class="archive__date">{{ formatGameDay(day.date, locale) }}</h2>
+      <div v-else class="archive__layout">
+        <section class="archive-cal" :aria-label="t('archive.calendar')">
+          <header class="archive-cal__header">
+            <AppButton
+              icon="pi pi-chevron-left"
+              severity="secondary"
+              text
+              rounded
+              :aria-label="t('archive.previousMonth')"
+              :disabled="!month || month <= firstMonth!"
+              data-test="previous-month"
+              @click="moveMonth(-1)"
+            />
+            <h2 class="archive-cal__month" aria-live="polite" data-test="month">
+              {{ monthLabel }}
+            </h2>
+            <AppButton
+              icon="pi pi-chevron-right"
+              severity="secondary"
+              text
+              rounded
+              :aria-label="t('archive.nextMonth')"
+              :disabled="!month || month >= lastMonth!"
+              data-test="next-month"
+              @click="moveMonth(1)"
+            />
+          </header>
+
+          <div class="archive-cal__grid">
+            <span
+              v-for="name in weekdays"
+              :key="name"
+              class="archive-cal__weekday"
+              aria-hidden="true"
+            >
+              {{ name }}
+            </span>
+            <template v-for="(week, row) in weeks" :key="row">
+              <template v-for="(date, column) in week" :key="`${row}-${column}`">
+                <span v-if="!date" class="archive-cal__blank" aria-hidden="true" />
+                <button
+                  v-else
+                  type="button"
+                  class="archive-cal__day"
+                  :class="{
+                    'archive-cal__day--empty': !byDate.has(date),
+                    'archive-cal__day--selected': date === selected,
+                  }"
+                  :disabled="!byDate.has(date)"
+                  :aria-pressed="date === selected ? 'true' : 'false'"
+                  :aria-label="dayLabel(date)"
+                  :data-test="`day-${date}`"
+                  @click="selected = date"
+                >
+                  <span class="archive-cal__number">{{ dayNumber(date) }}</span>
+                  <span v-if="byDate.has(date)" class="archive-cal__dots" aria-hidden="true">
+                    <span
+                      v-for="entry in byDate.get(date)"
+                      :key="entry.game"
+                      class="archive-cal__dot"
+                      :class="[gameThemeClass(entry.game), `archive-cal__dot--${entry.status}`]"
+                    />
+                  </span>
+                </button>
+              </template>
+            </template>
+          </div>
+
+          <ul class="archive-cal__legend">
+            <li v-for="key in ['completed', 'in_progress', 'not_played'] as const" :key="key">
+              <span class="archive-cal__dot" :class="`archive-cal__dot--${key}`" />
+              {{ t(`archive.status.${key}`) }}
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="selected" class="archive__day" aria-live="polite" data-test="archive-day">
+          <h2 class="archive__date">{{ formatGameDay(selected, locale) }}</h2>
           <ul class="archive__list">
-            <li v-for="entry in day.entries" :key="entry.game" class="archive__entry">
+            <li v-for="entry in selectedEntries" :key="entry.game" class="archive__entry">
               <span class="archive__game">
                 <span
                   class="archive__sticker"
@@ -125,7 +247,7 @@ function playPath(entry: ArchiveEntry) {
             </li>
           </ul>
         </section>
-      </template>
+      </div>
     </template>
   </GameShell>
 </template>
@@ -155,14 +277,160 @@ function playPath(entry: ArchiveEntry) {
   color: var(--dz-text-muted);
 }
 
-/* Each day is a white card: its date on top, one row per game. */
-.archive__day {
+/* The calendar, with the picked day beside it on a wide screen and under it on a narrow one. */
+.archive__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
   width: 100%;
+}
+
+@media (min-width: 56rem) {
+  .archive__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  }
+}
+
+.archive-cal,
+.archive__day {
   box-sizing: border-box;
   padding: 1rem 1.25rem 1.25rem;
   border-radius: var(--dz-radius-card);
   background: var(--dz-surface);
   box-shadow: var(--dz-shadow-card);
+}
+
+.archive-cal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.archive-cal__month {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.archive-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.archive-cal__weekday {
+  padding-bottom: 0.25rem;
+  color: var(--dz-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+/* A day: its number on top and a dot per puzzle under it. */
+.archive-cal__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  min-height: 4.25rem;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--dz-surface-soft);
+  color: var(--dz-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.archive-cal__day:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.archive-cal__day:focus-visible {
+  outline: 3px solid var(--dz-ink);
+  outline-offset: 2px;
+}
+
+.archive-cal__day--empty {
+  background: transparent;
+  color: var(--dz-text-muted);
+  font-weight: 500;
+  cursor: default;
+  opacity: 0.6;
+}
+
+.archive-cal__day--selected {
+  background: var(--dz-ink);
+  color: var(--dz-on-ink);
+}
+
+.archive-cal__number {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.archive-cal__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+
+/* A puzzle's dot: full when played, half when in progress, an outline when not played. */
+.archive-cal__dot {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  box-sizing: border-box;
+  border: 2px solid var(--dz-game-shadow, var(--dz-text-muted));
+  border-radius: 50%;
+}
+
+.archive-cal__dot--completed {
+  background: var(--dz-game-shadow, var(--dz-text-muted));
+}
+
+.archive-cal__dot--in_progress {
+  background: linear-gradient(
+    90deg,
+    var(--dz-game-shadow, var(--dz-text-muted)) 50%,
+    transparent 50%
+  );
+}
+
+.archive-cal__day--selected .archive-cal__dot {
+  border-color: var(--dz-game, var(--dz-on-ink));
+}
+
+.archive-cal__day--selected .archive-cal__dot--completed {
+  background: var(--dz-game, var(--dz-on-ink));
+}
+
+.archive-cal__day--selected .archive-cal__dot--in_progress {
+  background: linear-gradient(90deg, var(--dz-game, var(--dz-on-ink)) 50%, transparent 50%);
+}
+
+.archive-cal__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  color: var(--dz-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  list-style: none;
+}
+
+.archive-cal__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
 }
 
 .archive__date::first-letter {

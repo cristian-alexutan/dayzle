@@ -47,7 +47,7 @@ afterEach(() => {
 })
 
 describe('ArchiveView', () => {
-  it('lists past puzzles by day with what the player already played', async () => {
+  it("shows the latest month with a dot per puzzle and the latest day's puzzles", async () => {
     const { wrapper } = await mountArchive(
       jsonResponse(200, [
         { game: 'word', date: '2026-11-07', status: 'completed' },
@@ -56,12 +56,50 @@ describe('ArchiveView', () => {
       ]),
     )
 
-    expect(wrapper.findAll('[data-test="archive-day"]')).toHaveLength(2)
+    expect(wrapper.find('[data-test="month"]').text()).toBe('Noiembrie 2026')
+    const day = wrapper.find('[data-test="day-2026-11-07"]')
+    expect(day.attributes('aria-pressed')).toBe('true')
+    expect(day.attributes('aria-label')).toContain('1 din 2 jucate')
+    expect(day.findAll('.archive-cal__dot')).toHaveLength(2)
+    expect(day.find('.archive-cal__dot--completed').exists()).toBe(true)
+    // A day without puzzles can't be picked.
+    expect(wrapper.find('[data-test="day-2026-11-05"]').attributes('disabled')).toBeDefined()
+
     expect(wrapper.find('[data-test="status-word-2026-11-07"]').text()).toBe('Jucat')
     // A finished puzzle is played once: it has no play button.
     expect(wrapper.find('[data-test="play-word-2026-11-07"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="play-math-2026-11-07"]').text()).toBe('Joacă')
+  })
+
+  it('lists the puzzles of the day the player picks', async () => {
+    const { wrapper } = await mountArchive(
+      jsonResponse(200, [
+        { game: 'word', date: '2026-11-07', status: 'completed' },
+        { game: 'word', date: '2026-11-06', status: 'in_progress' },
+      ]),
+    )
+
+    await wrapper.find('[data-test="day-2026-11-06"]').trigger('click')
+
+    expect(wrapper.find('[data-test="day-2026-11-06"]').attributes('aria-pressed')).toBe('true')
     expect(wrapper.find('[data-test="play-word-2026-11-06"]').text()).toBe('Continuă')
+    expect(wrapper.find('[data-test="status-word-2026-11-07"]').exists()).toBe(false)
+  })
+
+  it('moves between the months that have puzzles', async () => {
+    const { wrapper } = await mountArchive(
+      jsonResponse(200, [
+        { game: 'geo', date: '2026-11-02', status: 'not_played' },
+        { game: 'geo', date: '2026-10-30', status: 'completed' },
+      ]),
+    )
+
+    expect(wrapper.find('[data-test="next-month"]').attributes('disabled')).toBeDefined()
+    await wrapper.find('[data-test="previous-month"]').trigger('click')
+
+    expect(wrapper.find('[data-test="month"]').text()).toBe('Octombrie 2026')
+    expect(wrapper.find('[data-test="day-2026-10-30"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="previous-month"]').attributes('disabled')).toBeDefined()
   })
 
   it('opens the past puzzle of a game', async () => {

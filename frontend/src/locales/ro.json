@@ -7,6 +7,10 @@
     "all": "Toate jocurile",
     "loading": "Se încarcă arhiva",
     "empty": "Încă nu există puzzle-uri din zilele trecute.",
+    "calendar": "Calendarul arhivei",
+    "previousMonth": "Luna anterioară",
+    "nextMonth": "Luna următoare",
+    "dayPlayed": "{done} din {total} jucate",
     "play": "Joacă",
     "continue": "Continuă",
     "errors": {
