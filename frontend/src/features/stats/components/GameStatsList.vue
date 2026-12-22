@@ -1,6 +1,7 @@
 <!--
   GameStatsList: one game's stats as label and value pairs, e.g. Word's games played, win rate
-  and average attempts. A value with nothing to average yet shows a dash.
+  and average attempts. A value with nothing to average yet shows a dash. `tiles` shows each
+  pair on its own white tile (a game's landing page).
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
@@ -10,7 +11,7 @@ import { formatDuration } from '@/shared/utils/formatDuration'
 
 import type { GameKey, GameStats } from '../types'
 
-const props = defineProps<{ game: GameKey; stats: GameStats }>()
+const props = defineProps<{ game: GameKey; stats: GameStats; tiles?: boolean }>()
 
 const { t, locale } = useI18n()
 
@@ -69,7 +70,11 @@ const rows = computed<[string, string][]>(() => {
 </script>
 
 <template>
-  <dl class="game-stats-list" :data-test="`game-stats-${game}`">
+  <dl
+    class="game-stats-list"
+    :class="{ 'game-stats-list--tiles': tiles }"
+    :data-test="`game-stats-${game}`"
+  >
     <div v-for="[label, value] in rows" :key="label" class="game-stats-list__row">
       <dt>{{ t(label) }}</dt>
       <dd>{{ value }}</dd>
@@ -104,5 +109,31 @@ const rows = computed<[string, string][]>(() => {
   font-size: 1.125rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.game-stats-list--tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.game-stats-list--tiles .game-stats-list__row {
+  flex: 1 1 7rem;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 18px;
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-outline);
+  text-align: left;
+}
+
+.game-stats-list--tiles dt {
+  font-size: 0.8125rem;
+}
+
+.game-stats-list--tiles dd {
+  font-size: 1.75rem;
+  line-height: 1;
 }
 </style>

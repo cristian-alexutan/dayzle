@@ -38,21 +38,30 @@ const sections = computed(() =>
 </template>
 
 <style scoped>
+/* The icons sit on small tiles in the game's color (inside a `gameThemeClass` element). */
 .game-rules {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .game-rules__heading {
-  margin: 0.25rem 0 0;
-  font-weight: 700;
+  margin: 0.75rem 0 0;
+  color: var(--dz-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.game-rules__heading:first-child {
+  margin-top: 0;
 }
 
 .game-rules__list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -61,11 +70,24 @@ const sections = computed(() =>
 .game-rules__list li {
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
+  gap: 0.875rem;
+  line-height: 1.45;
 }
 
 .game-rules__list i {
-  margin-top: 0.2rem;
-  color: var(--dz-primary);
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: var(--dz-game-page, var(--dz-surface-soft));
+  color: var(--dz-game-strong, var(--dz-link));
+  font-size: 1.125rem;
+}
+
+.game-rules__list span {
+  padding-top: 0.5rem;
 }
 </style>

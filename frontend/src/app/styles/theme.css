@@ -81,6 +81,10 @@
    * the page, and the tinted page with its dots that the game is played on.
    */
   --dz-on-game: #2a2340;
+  /* A main button on a game's color: dark ink in light and dark mode alike. */
+  --dz-game-button: #2a2340;
+  --dz-on-game-button: #ffffff;
+  --dz-game-button-shadow: #000000;
 
   --dz-game-word: #9ed39c;
   --dz-game-word-shadow: #82bf80;

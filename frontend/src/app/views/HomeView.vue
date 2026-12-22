@@ -363,7 +363,12 @@ function actionLabel(game: GameKey): string {
   font-weight: 700;
 }
 
+.game-card__sticker > .pi {
+  font-size: inherit;
+}
+
 .game-card__check .pi {
+  font-size: 0.875rem;
   font-weight: 700;
 }
 

@@ -1,18 +1,19 @@
 <!--
-  GameLandingView: a game's landing page, opened from its card on the home page. It shows the
-  game's rules, Start (Continue while the game is in progress, or today's result and the time
-  to the next puzzle once it is finished) and Practice (for subscribers and admins).
+  GameLandingView: a game's landing page, opened from its card on the home page. A big sticker
+  in the game's color with its name, today's date, Start (Continue while the game is in
+  progress, or today's result and the time to the next puzzle once it is finished) and Practice
+  (for subscribers and admins); under it the player's stats, beside it the rules.
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useSessionQuery } from '@/features/auth'
-import AppCard from '@/shared/components/AppCard.vue'
+import { GameStatsTiles } from '@/features/stats'
 import AppMessage from '@/shared/components/AppMessage.vue'
 import AppSpinner from '@/shared/components/AppSpinner.vue'
 import GameRules from '@/shared/components/GameRules.vue'
-import { GAME_ICONS, type GameKey } from '@/shared/games'
+import { GAME_ICONS, gameThemeClass, type GameKey } from '@/shared/games'
 import { formatDuration } from '@/shared/utils/formatDuration'
 
 import { dailyResult, useDailyStatusQuery, WORD_TRIES, type DailyStatus } from '../api/dailyStatus'
@@ -30,6 +31,17 @@ const session = useSessionQuery()
 const canPractice = computed(() => {
   const tier = session.data.value?.user?.tier
   return tier === 'subscriber' || tier === 'admin'
+})
+
+/** "Vineri, 11 decembrie": today in Romania, where the game day is counted. */
+const today = computed(() => {
+  const text = new Intl.DateTimeFormat(locale.value, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Europe/Bucharest',
+  }).format(new Date())
+  return text.charAt(0).toLocaleUpperCase(locale.value) + text.slice(1)
 })
 
 const playPath = computed(() => `/games/${props.game}/play`)
@@ -93,106 +105,116 @@ onBeforeUnmount(() => clearInterval(ticker))
 </script>
 
 <template>
-  <main class="game-landing" :data-test="`landing-${game}`">
+  <main class="game-landing" :class="gameThemeClass(game)" :data-test="`landing-${game}`">
     <RouterLink to="/" class="game-landing__back" data-test="landing-back">
       <i class="pi pi-arrow-left" aria-hidden="true" />
       <span>{{ t('landing.back') }}</span>
     </RouterLink>
 
-    <header class="game-landing__header">
-      <span class="game-landing__icon" aria-hidden="true"><i :class="GAME_ICONS[game]" /></span>
-      <h1 class="game-landing__title" data-test="landing-title">
-        {{ t(`home.games.${game}.title`) }}
-      </h1>
-      <p class="game-landing__description">{{ t(`home.games.${game}.description`) }}</p>
-    </header>
+    <div class="game-landing__layout">
+      <div class="game-landing__main">
+        <section class="game-landing__hero">
+          <i :class="GAME_ICONS[game]" class="game-landing__watermark" aria-hidden="true" />
+          <span class="game-landing__icon" aria-hidden="true"><i :class="GAME_ICONS[game]" /></span>
+          <h1 class="game-landing__title" data-test="landing-title">
+            {{ t(`home.games.${game}.title`) }}
+          </h1>
+          <p class="game-landing__date">{{ today }}</p>
+          <p class="game-landing__description">{{ t(`home.games.${game}.description`) }}</p>
 
-    <section class="game-landing__actions" aria-live="polite">
-      <AppSpinner v-if="status.isPending.value" :aria-label="t('landing.loading')" />
-      <div v-else-if="completed && daily" class="game-landing__done" data-test="landing-result">
-        <p class="game-landing__done-title">
-          <i class="pi pi-check-circle" aria-hidden="true" />
-          {{ t('landing.played') }}
-        </p>
-        <p
-          v-for="(line, index) in result"
-          :key="index"
-          class="game-landing__result-line"
-          :class="{ 'game-landing__result-line--main': index === 0 }"
-        >
-          {{ line }}
-        </p>
-        <p class="game-landing__next" data-test="landing-next">
-          <template v-if="msToNext > 0">
-            {{ t('landing.nextIn') }}
-            <strong class="game-landing__countdown">{{ formatDuration(msToNext) }}</strong>
-          </template>
-          <template v-else>{{ t('landing.newPuzzle') }}</template>
-        </p>
+          <div class="game-landing__actions" aria-live="polite">
+            <AppSpinner v-if="status.isPending.value" :aria-label="t('landing.loading')" />
+            <div
+              v-else-if="completed && daily"
+              class="game-landing__done"
+              data-test="landing-result"
+            >
+              <p class="game-landing__done-title">
+                <i class="pi pi-check-circle" aria-hidden="true" />
+                {{ t('landing.played') }}
+              </p>
+              <p
+                v-for="(line, index) in result"
+                :key="index"
+                class="game-landing__result-line"
+                :class="{ 'game-landing__result-line--main': index === 0 }"
+              >
+                {{ line }}
+              </p>
+              <p class="game-landing__next" data-test="landing-next">
+                <template v-if="msToNext > 0">
+                  {{ t('landing.nextIn') }}
+                  <strong class="game-landing__countdown">{{ formatDuration(msToNext) }}</strong>
+                </template>
+                <template v-else>{{ t('landing.newPuzzle') }}</template>
+              </p>
+            </div>
+            <template v-else>
+              <!-- With the status unknown (an error) the game itself says where the player is. -->
+              <RouterLink :to="playPath" class="game-landing__start" data-test="landing-start">
+                {{ daily?.status === 'in_progress' ? t('landing.continue') : t('landing.start') }}
+              </RouterLink>
+            </template>
+
+            <RouterLink
+              v-if="canPractice"
+              :to="practicePath"
+              class="game-landing__practice"
+              data-test="landing-practice"
+            >
+              <i class="pi pi-refresh" aria-hidden="true" />
+              <span>{{ t('landing.practice') }}</span>
+            </RouterLink>
+            <div v-else class="game-landing__practice-locked" data-test="landing-practice-locked">
+              <span
+                class="game-landing__practice game-landing__practice--locked"
+                role="link"
+                aria-disabled="true"
+              >
+                <i class="pi pi-lock" aria-hidden="true" />
+                <span>{{ t('landing.practice') }}</span>
+              </span>
+              <small>{{ t('landing.practiceLocked') }}</small>
+            </div>
+          </div>
+          <AppMessage
+            v-if="status.isError.value"
+            class="game-landing__error"
+            severity="secondary"
+            size="small"
+            data-test="landing-status-error"
+          >
+            {{ t('landing.statusError') }}
+          </AppMessage>
+        </section>
+
+        <GameStatsTiles :game="game" />
       </div>
-      <template v-else>
-        <!-- With the status unknown (an error) the game itself says where the player is. -->
-        <RouterLink :to="playPath" class="game-landing__start" data-test="landing-start">
-          <i class="pi pi-play" aria-hidden="true" />
-          <span>
-            {{ daily?.status === 'in_progress' ? t('landing.continue') : t('landing.start') }}
-          </span>
-        </RouterLink>
-        <AppMessage
-          v-if="status.isError.value"
-          severity="secondary"
-          size="small"
-          data-test="landing-status-error"
-        >
-          {{ t('landing.statusError') }}
-        </AppMessage>
-      </template>
 
-      <RouterLink
-        v-if="canPractice"
-        :to="practicePath"
-        class="game-landing__practice"
-        data-test="landing-practice"
-      >
-        <i class="pi pi-refresh" aria-hidden="true" />
-        <span>{{ t('landing.practice') }}</span>
-      </RouterLink>
-      <div v-else class="game-landing__practice-locked" data-test="landing-practice-locked">
-        <span
-          class="game-landing__practice game-landing__practice--locked"
-          role="link"
-          aria-disabled="true"
-        >
-          <i class="pi pi-lock" aria-hidden="true" />
-          <span>{{ t('landing.practice') }}</span>
-        </span>
-        <small>{{ t('landing.practiceLocked') }}</small>
-      </div>
-    </section>
-
-    <AppCard class="game-landing__rules">
-      <template #title>{{ t('landing.rulesTitle') }}</template>
-      <template #content><GameRules :game="game" /></template>
-    </AppCard>
+      <section class="dz-card game-landing__rules" :aria-labelledby="`rules-title-${game}`">
+        <h2 :id="`rules-title-${game}`" class="game-landing__rules-title">
+          {{ t('landing.rulesTitle') }}
+        </h2>
+        <GameRules :game="game" />
+      </section>
+    </div>
   </main>
 </template>
 
 <style scoped>
 .game-landing {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  max-width: 32rem;
+  max-width: 80rem;
   margin: 0 auto;
-  padding: 1rem 1rem 3rem;
+  padding: 0.5rem 2rem 3rem;
+  box-sizing: border-box;
 }
 
 .game-landing__back {
   display: inline-flex;
-  align-self: flex-start;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.375rem;
   color: var(--dz-text-muted);
+  font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -201,42 +223,89 @@ onBeforeUnmount(() => clearInterval(ticker))
   color: var(--dz-text);
 }
 
-.game-landing__header {
+.game-landing__layout {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-top: 1.125rem;
+}
+
+.game-landing__main {
+  display: flex;
+  flex: 1 1 28rem;
   flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  text-align: center;
+  gap: 1.375rem;
+  min-width: 0;
+}
+
+.game-landing__hero {
+  position: relative;
+  overflow: hidden;
+  padding: 2rem 2.125rem;
+  border: 5px solid var(--dz-sticker-edge);
+  border-radius: 36px;
+  background: var(--dz-game);
+  box-shadow:
+    0 10px 0 var(--dz-game-shadow),
+    var(--dz-shadow-lift);
+  color: var(--dz-on-game);
+}
+
+/* The game's icon, big and faint, in the sticker's corner. */
+.game-landing__watermark {
+  position: absolute;
+  top: -1.5rem;
+  right: -1.5rem;
+  font-size: 13rem;
+  opacity: 0.12;
+  rotate: 12deg;
 }
 
 .game-landing__icon {
-  display: inline-flex;
+  position: relative;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 1rem;
-  background: var(--dz-primary);
-  color: var(--dz-on-primary);
-  font-size: 1.6rem;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 20px;
+  background: var(--dz-sticker);
+  box-shadow: 0 4px 0 var(--dz-game-shadow);
+  font-size: 2rem;
+  rotate: -6deg;
+}
+
+.game-landing__icon .pi {
+  font-size: inherit;
 }
 
 .game-landing__title {
+  position: relative;
+  margin: 1.125rem 0 0.25rem;
+  font-size: clamp(2.5rem, 6vw, 3.75rem);
+  line-height: 1;
+}
+
+.game-landing__date {
+  position: relative;
   margin: 0;
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  opacity: 0.8;
 }
 
 .game-landing__description {
-  margin: 0;
-  color: var(--dz-text-muted);
-  line-height: 1.5;
+  position: relative;
+  max-width: 27.5rem;
+  margin: 0.875rem 0 1.5rem;
+  font-size: 1.1875rem;
+  line-height: 1.4;
 }
 
 .game-landing__actions {
+  position: relative;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
 }
@@ -247,61 +316,56 @@ onBeforeUnmount(() => clearInterval(ticker))
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  width: min(100%, 16rem);
-  padding: 0.75rem 1.25rem;
-  border-radius: 9999px;
-  font-size: 1.05rem;
-  font-weight: 700;
+  padding: 0.9375rem 1.875rem;
+  border-radius: var(--dz-radius-pill);
+  font-size: 1.125rem;
+  font-weight: 600;
   text-decoration: none;
+  transition: transform 0.1s;
 }
 
 .game-landing__start {
-  background: var(--dz-primary);
-  color: var(--dz-on-primary);
-  transition: background-color 0.15s ease;
-}
-
-.game-landing__start:hover {
-  background: var(--dz-primary-strong);
+  background: var(--dz-game-button);
+  box-shadow: 0 5px 0 var(--dz-game-button-shadow);
+  color: var(--dz-on-game-button);
 }
 
 .game-landing__practice {
-  border: 1px solid var(--dz-border-strong);
-  color: var(--dz-text);
+  background: var(--dz-sticker);
+  box-shadow: 0 5px 0 var(--dz-game-shadow);
+  color: var(--dz-on-game);
 }
 
-.game-landing__practice:hover {
-  border-color: var(--dz-primary-strong);
+.game-landing__start:active,
+.game-landing__practice:active {
+  transform: translateY(3px);
 }
 
 .game-landing__practice-locked {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  width: 100%;
-  color: var(--dz-text-muted);
+  gap: 0.25rem;
 }
 
-.game-landing__practice--locked,
-.game-landing__practice--locked:hover {
-  border-color: var(--dz-border);
-  color: var(--dz-text-muted);
+.game-landing__practice--locked {
   cursor: not-allowed;
-  opacity: 0.7;
+  opacity: 0.75;
+}
+
+.game-landing__practice-locked small {
+  padding-left: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .game-landing__done {
   display: flex;
+  flex: 1 1 100%;
   flex-direction: column;
-  align-items: center;
   gap: 0.25rem;
-  width: 100%;
-  padding: 1rem;
-  border: 1px solid var(--dz-border);
-  border-radius: 1rem;
-  background: var(--dz-surface);
-  text-align: center;
+  padding: 1rem 1.25rem;
+  border-radius: 22px;
+  background: var(--dz-sticker-glass);
 }
 
 .game-landing__done p {
@@ -309,29 +373,60 @@ onBeforeUnmount(() => clearInterval(ticker))
 }
 
 .game-landing__done-title {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 0.25rem !important;
-  color: var(--dz-primary-strong);
+  gap: 0.5rem;
+  font-size: 1.125rem;
   font-weight: 700;
 }
 
-.game-landing__result-line {
-  color: var(--dz-text-muted);
-}
-
 .game-landing__result-line--main {
-  color: var(--dz-text);
-  font-size: 1.2rem;
+  font-size: 1.375rem;
   font-weight: 700;
 }
 
 .game-landing__next {
-  margin-top: 0.5rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 600;
 }
 
 .game-landing__countdown {
   font-variant-numeric: tabular-nums;
+}
+
+.game-landing__error {
+  position: relative;
+  margin-top: 0.75rem;
+}
+
+.game-landing__rules {
+  flex: 1 1 26rem;
+  min-width: 0;
+  padding: 1.625rem 1.875rem 1.875rem;
+}
+
+.game-landing__rules-title {
+  margin: 0 0 1.125rem;
+  font-size: 1.875rem;
+}
+
+@media (max-width: 40rem) {
+  .game-landing {
+    padding: 0.25rem 1.25rem 2rem;
+  }
+
+  .game-landing__hero {
+    padding: 1.5rem;
+    border-radius: 30px;
+  }
+
+  .game-landing__start,
+  .game-landing__practice {
+    flex: 1 1 auto;
+  }
+
+  .game-landing__rules {
+    padding: 1.375rem;
+  }
 }
 </style>

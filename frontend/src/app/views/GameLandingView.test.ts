@@ -180,7 +180,8 @@ describe('GameLandingView', () => {
     await vi.advanceTimersByTimeAsync(3_000)
     await flushPromises()
 
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const statusCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes('/results/'))
+    expect(statusCalls).toHaveLength(2)
   })
 
   it('still offers Start when the status cannot be loaded', async () => {
