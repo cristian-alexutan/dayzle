@@ -33,7 +33,7 @@ describe('LockedPage', () => {
     expect(router.currentRoute.value.query.next).toBe('/')
   })
 
-  it('tells a user the archive is for subscribers, and the button goes to the profile', async () => {
+  it("tells a user the archive is for subscribers, and the button opens the profile's subscription", async () => {
     const { wrapper, router } = mountLocked({ variant: 'subscribe' })
     await router.push('/')
 
@@ -41,7 +41,7 @@ describe('LockedPage', () => {
     await wrapper.find('[data-test="locked-button"]').trigger('click')
     await flushPromises()
 
-    expect(router.currentRoute.value.path).toBe('/profile')
+    expect(router.currentRoute.value.fullPath).toBe('/profile?section=subscription')
   })
 
   it('shows a custom message instead of the default one', () => {

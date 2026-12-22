@@ -2,12 +2,14 @@
   ProfileView: the player's page. A menu on the left (on a narrow screen folded behind a button
   that names the open section) with the player's name over it picks one section at a time from the other features: stats,
   streaks, badges, friends and the subscription (with its activate/cancel button). A guest sees
-  the "sign in" message.
+  the "sign in" message. The open section is in the URL (`?section=subscription`), so a link can
+  open one, a refresh keeps it and Back returns to the one before.
 -->
 <script setup lang="ts">
 import { useQueryClient } from '@tanstack/vue-query'
 import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 
 import { sessionKey, useSessionQuery } from '@/features/auth'
 import { FriendsList } from '@/features/social'
@@ -21,6 +23,8 @@ import { initials } from '@/shared/utils/initials'
 
 const { t, locale } = useI18n()
 const queryClient = useQueryClient()
+const route = useRoute()
+const router = useRouter()
 const sessionQuery = useSessionQuery()
 
 const user = computed(() => sessionQuery.data.value?.user ?? null)
@@ -37,7 +41,22 @@ const SECTIONS = [
 ] as const
 type SectionKey = (typeof SECTIONS)[number]['key']
 
-const section = ref<SectionKey>('stats')
+function isSection(value: unknown): value is SectionKey {
+  return SECTIONS.some((item) => item.key === value)
+}
+
+/** The section in the URL; Statistici when it names none. */
+const section = computed<SectionKey>(() => {
+  const asked = route.query.section
+  return isSection(asked) ? asked : 'stats'
+})
+
+/** Opens a section. Picking one is a step Back can undo; arrow keys only replace it. */
+function show(key: SectionKey, { replace = false } = {}) {
+  if (key === section.value) return
+  const to = { query: { ...route.query, section: key === 'stats' ? undefined : key } }
+  return replace ? router.replace(to) : router.push(to)
+}
 const current = computed(() => SECTIONS.find((item) => item.key === section.value)!)
 const tabs = ref<HTMLButtonElement[]>([])
 // Narrow screens only: whether the folded menu is open. Wide screens always show it.
@@ -45,8 +64,8 @@ const menuOpen = ref(false)
 const toggle = ref<HTMLButtonElement | null>(null)
 
 function pick(key: SectionKey) {
-  section.value = key
   menuOpen.value = false
+  return show(key)
 }
 
 /** Escape folds the menu back and returns to its button. */
@@ -71,7 +90,7 @@ async function onTabKey(event: KeyboardEvent, index: number) {
   const next = moves[event.key]
   if (next === undefined) return
   event.preventDefault()
-  section.value = SECTIONS[next]!.key
+  await show(SECTIONS[next]!.key, { replace: true })
   await nextTick()
   tabs.value[next]?.focus()
 }
@@ -133,7 +152,7 @@ function refreshSession() {
             class="profile__tab"
             :class="{ 'profile__tab--active': section === item.key }"
             :aria-selected="section === item.key ? 'true' : 'false'"
-            :aria-controls="`profile-panel-${item.key}`"
+            :aria-controls="section === item.key ? `profile-panel-${item.key}` : undefined"
             :tabindex="section === item.key ? 0 : -1"
             :data-test="`profile-tab-${item.key}`"
             @click="pick(item.key)"

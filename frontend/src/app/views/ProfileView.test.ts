@@ -53,6 +53,20 @@ function mockSignedIn() {
   )
 }
 
+/** A router on the profile page, at `path`. */
+async function profileRouter(path = '/profile') {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/profile', component: { template: '<div />' } },
+      { path: '/friends', component: { template: '<div />' } },
+    ],
+  })
+  await router.push(path)
+  await router.isReady()
+  return router
+}
+
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -66,10 +80,7 @@ afterEach(() => {
 describe('ProfileView', () => {
   it('shows one section at a time from the menu: stats, streaks, badges, friends and the subscription', async () => {
     mockSignedIn()
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/friends', component: { template: '<div />' } }],
-    })
+    const router = await profileRouter()
     const wrapper = mountWithPlugins(ProfileView, { global: { plugins: [router] } })
     await flushPromises()
 
@@ -110,7 +121,7 @@ describe('ProfileView', () => {
 
   it('moves between the sections with the arrow keys', async () => {
     mockSignedIn()
-    const router = createRouter({ history: createMemoryHistory(), routes: [] })
+    const router = await profileRouter()
     const wrapper = mountWithPlugins(ProfileView, {
       attachTo: document.body,
       global: { plugins: [router] },
@@ -118,19 +129,21 @@ describe('ProfileView', () => {
     await flushPromises()
 
     await wrapper.find('[data-test="profile-tab-stats"]').trigger('keydown', { key: 'ArrowDown' })
+    await flushPromises()
     expect(wrapper.find('[data-test="profile-tab-streaks"]').attributes('aria-selected')).toBe(
       'true',
     )
     expect(document.activeElement).toBe(wrapper.find('[data-test="profile-tab-streaks"]').element)
 
     await wrapper.find('[data-test="profile-tab-streaks"]').trigger('keydown', { key: 'End' })
+    await flushPromises()
     expect(wrapper.find('[data-test="profile-panel-subscription"]').exists()).toBe(true)
     wrapper.unmount()
   })
 
   it('on a narrow screen folds the menu behind a button that names the open section', async () => {
     mockSignedIn()
-    const router = createRouter({ history: createMemoryHistory(), routes: [] })
+    const router = await profileRouter()
     const wrapper = mountWithPlugins(ProfileView, {
       attachTo: document.body,
       global: { plugins: [router] },
@@ -148,6 +161,7 @@ describe('ProfileView', () => {
 
     // Picking a section folds the menu and puts the section on the button.
     await wrapper.find('[data-test="profile-tab-badges"]').trigger('click')
+    await flushPromises()
     expect(toggle.attributes('aria-expanded')).toBe('false')
     expect(toggle.text()).toContain('Insigne')
     expect(wrapper.find('[data-test="profile-panel-badges"]').exists()).toBe(true)
@@ -160,9 +174,49 @@ describe('ProfileView', () => {
     wrapper.unmount()
   })
 
+  it('keeps the open section in the URL: a link opens it and Back returns to the one before', async () => {
+    mockSignedIn()
+    const router = await profileRouter('/profile?section=subscription')
+    const wrapper = mountWithPlugins(ProfileView, { global: { plugins: [router] } })
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="subscription-panel"]').exists()).toBe(true)
+    const tab = wrapper.find('[data-test="profile-tab-subscription"]')
+    expect(tab.attributes('aria-selected')).toBe('true')
+    // Only the open tab points at a panel; the others' panels aren't on the page.
+    expect(tab.attributes('aria-controls')).toBe('profile-panel-subscription')
+    expect(
+      wrapper.find('[data-test="profile-tab-stats"]').attributes('aria-controls'),
+    ).toBeUndefined()
+
+    await wrapper.find('[data-test="profile-tab-badges"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/profile?section=badges')
+    expect(wrapper.find('[data-test="badge-grid"]').exists()).toBe(true)
+
+    // Statistici, the first, needs nothing in the URL.
+    await wrapper.find('[data-test="profile-tab-stats"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/profile')
+
+    router.back()
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/profile?section=badges')
+    expect(wrapper.find('[data-test="badge-grid"]').exists()).toBe(true)
+  })
+
+  it('opens Statistici when the URL names no known section', async () => {
+    mockSignedIn()
+    const router = await profileRouter('/profile?section=nope')
+    const wrapper = mountWithPlugins(ProfileView, { global: { plugins: [router] } })
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="profile-panel-stats"]').exists()).toBe(true)
+  })
+
   it('shows the sign-in message to a guest', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(jsonResponse(200, guest)))
-    const router = createRouter({ history: createMemoryHistory(), routes: [] })
+    const router = await profileRouter()
     const wrapper = mountWithPlugins(ProfileView, { global: { plugins: [router] } })
     await flushPromises()
 
