@@ -44,6 +44,7 @@
     },
     "level": "Level {level}",
     "earned": "Earned",
+    "notEarned": "Not earned yet",
     "earnedTitle": "New badge",
     "signInToEarn": "Sign in to earn badges",
     "items": {
@@ -407,6 +408,15 @@
   "profile": {
     "title": "Your profile",
     "loading": "Loading your profile",
+    "menu": "Profile sections",
+    "menuToggle": "Section: {section}. Choose another",
+    "sections": {
+      "stats": "Stats",
+      "streaks": "Streaks",
+      "badges": "Badges",
+      "friends": "Friends",
+      "subscription": "Subscription"
+    },
     "streaks": "Streaks",
     "game": "Game",
     "current": "Current",

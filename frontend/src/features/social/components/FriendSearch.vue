@@ -222,8 +222,6 @@ function handleDecline(friendshipId: number) {
 <style scoped>
 .social-card {
   width: 100%;
-  border: 1px solid var(--dz-border);
-  background: var(--dz-surface);
 }
 
 .social-card__title {
@@ -231,12 +229,21 @@ function handleDecline(friendshipId: number) {
   align-items: center;
   gap: 0.5rem;
   color: var(--dz-text);
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   font-weight: 700;
 }
 
+/* The card's icon on a small soft tile, like the rules' icons. */
 .social-card__icon {
-  color: var(--dz-primary-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 12px;
+  background: var(--dz-surface-soft);
+  color: var(--dz-link);
+  font-size: 1rem;
 }
 
 .social-card__center {
@@ -273,25 +280,26 @@ function handleDecline(friendshipId: number) {
 
 .friend-search__input-icon {
   position: absolute;
-  left: 0.75rem;
+  left: 1rem;
   color: var(--dz-text-muted);
   pointer-events: none;
 }
 
 .friend-search__input {
   width: 100%;
-  padding: 0.55rem 0.75rem 0.55rem 2.2rem;
-  border: 1px solid var(--dz-border);
-  border-radius: 0.5rem;
-  background: var(--dz-page);
+  box-sizing: border-box;
+  padding: 0.75rem 1rem 0.75rem 2.5rem;
+  border: 2px solid var(--dz-border);
+  border-radius: 16px;
+  background: var(--dz-surface);
   color: var(--dz-text);
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-family: inherit;
 }
 
 .friend-search__input:focus {
-  outline: 2px solid var(--dz-primary-strong);
-  outline-offset: 1px;
+  border-color: var(--dz-ink);
+  outline: none;
 }
 
 .social-list {
@@ -309,10 +317,9 @@ function handleDecline(friendshipId: number) {
   justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid var(--dz-border);
-  border-radius: 0.65rem;
-  background: var(--dz-page);
+  padding: 0.75rem 0.875rem;
+  border-radius: 16px;
+  background: var(--dz-surface-soft);
 }
 
 .social-list__user {
@@ -351,7 +358,7 @@ function handleDecline(friendshipId: number) {
 
 .social-badge--muted {
   background: var(--dz-surface);
-  border: 1px solid var(--dz-border);
+  box-shadow: var(--dz-shadow-outline);
   color: var(--dz-text-muted);
 }
 

@@ -1,7 +1,7 @@
 <!--
   LockedPage: shown in place of a page or section the player's tier can't use. A guest sees
   "Sign in to see this" with a sign-in button; a user without a subscription sees "The archive is
-  for subscribers" with a subscribe button. `message` replaces the default text, for example
+  for subscribers" with a subscribe button that opens the profile's subscription. `message` replaces the default text, for example
   "Sign in to see your stats", and `compact` is the small version for use inside another page.
   The backend enforces access: this only explains why something is closed.
 -->
@@ -26,7 +26,7 @@ function unlock() {
   if (props.variant === 'signIn') {
     router.push({ path: '/login', query: { next: route.fullPath } })
   } else {
-    router.push('/profile')
+    router.push({ path: '/profile', query: { section: 'subscription' } })
   }
 }
 </script>

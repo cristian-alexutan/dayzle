@@ -1,6 +1,6 @@
 <!--
-  BadgeGrid: every badge on the profile page. Earned badges show their level; the ones not
-  earned yet are grayed out with their rule. A guest sees the "sign in" message instead.
+  BadgeGrid: every badge on the profile page, each with what it is for. Earned badges show their
+  level; the ones not earned yet are grayed out. A guest sees the "sign in" message instead.
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
@@ -53,6 +53,9 @@ const signedOut = computed(() => isSignedOutError(query.error.value))
           <i :class="ICONS[badge.key] ?? 'pi pi-star'" />
         </span>
         <span class="badge__name">{{ t(`badges.items.${badge.key}.name`) }}</span>
+        <span class="badge__rule" data-test="badge-rule">
+          {{ t(`badges.items.${badge.key}.rule`) }}
+        </span>
         <span
           v-if="badge.earned && badge.levels.length"
           class="badge__level"
@@ -63,8 +66,9 @@ const signedOut = computed(() => isSignedOutError(query.error.value))
         <span v-if="badge.earned && !badge.levels.length" class="badge__level">
           {{ t('badges.earned') }}
         </span>
-        <span v-if="!badge.earned" class="badge__rule" data-test="badge-rule">
-          {{ t(`badges.items.${badge.key}.rule`) }}
+        <span v-if="!badge.earned" class="badge__level badge__level--locked">
+          <i class="pi pi-lock" aria-hidden="true" />
+          {{ t('badges.notEarned') }}
         </span>
       </li>
     </ul>
@@ -77,15 +81,15 @@ const signedOut = computed(() => isSignedOutError(query.error.value))
 }
 
 .badges__title {
-  margin: 0 0 0.75rem;
-  font-size: 1.2rem;
-  font-weight: 700;
+  margin: 0 0 0.875rem;
   color: var(--dz-text);
+  font-size: 1.75rem;
+  font-weight: 700;
 }
 
 .badges__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
@@ -97,10 +101,10 @@ const signedOut = computed(() => isSignedOutError(query.error.value))
   flex-direction: column;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.9rem 0.6rem;
-  border: 1px solid var(--dz-border);
-  border-radius: 0.9rem;
+  padding: 1.125rem 0.875rem;
+  border-radius: 22px;
   background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-card);
   text-align: center;
 }
 
@@ -108,12 +112,15 @@ const signedOut = computed(() => isSignedOutError(query.error.value))
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3rem;
+  height: 3rem;
+  box-sizing: border-box;
+  border: 3px solid var(--dz-sticker-edge);
   border-radius: 50%;
-  background: var(--dz-accent);
-  color: var(--dz-on-primary);
-  font-size: 1.2rem;
+  background: var(--dz-game-logic);
+  box-shadow: 0 3px 0 var(--dz-game-logic-shadow);
+  color: var(--dz-on-game);
+  font-size: 1.25rem;
 }
 
 .badge__name {
@@ -121,20 +128,38 @@ const signedOut = computed(() => isSignedOutError(query.error.value))
   color: var(--dz-text);
 }
 
-.badge__level {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--dz-accent-strong);
+/* What the badge is for, then its level on a pill at the bottom. */
+.badge__rule {
+  flex: 1;
+  color: var(--dz-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
 }
 
-.badge__rule {
-  font-size: 0.8rem;
+.badge__level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+  padding: 0.2rem 0.75rem;
+  border-radius: var(--dz-radius-pill);
+  background: var(--dz-surface-soft);
+  color: var(--dz-link);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.badge__level--locked {
   color: var(--dz-text-muted);
 }
 
-/* Not earned yet: grayed out. */
+/* Not earned yet: the icon grayed out, the card faded. */
 .badge--locked {
-  opacity: 0.6;
+  opacity: 0.75;
+}
+
+.badge--locked .badge__icon {
   filter: grayscale(1);
+  opacity: 0.6;
 }
 </style>

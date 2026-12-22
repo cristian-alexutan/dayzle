@@ -11,6 +11,7 @@ import { useStreaksQuery } from '@/api/stats'
 import { useLogoutMutation, useSessionQuery } from '@/features/auth'
 import AppButton from '@/shared/components/AppButton.vue'
 import { useThemeStore } from '@/shared/stores/theme'
+import { initials } from '@/shared/utils/initials'
 
 import { storeLocale, type AppLocale } from '../i18n'
 
@@ -34,12 +35,9 @@ const themeLabel = computed(() => t(`header.theme.${theme.mode}`))
 const streak = computed(() => streaksQuery.data.value?.platform.current)
 
 /** Up to two letters of the player's name for their avatar: "Andrei Maxim" is AM. */
-const initials = computed(() => {
-  const name = user.value?.display_name?.trim() || user.value?.username || ''
-  const words = name.split(/\s+/).filter(Boolean)
-  const letters = words.length > 1 ? words[0]![0]! + words[1]![0]! : name.slice(0, 2)
-  return letters.toLocaleUpperCase(locale.value)
-})
+const userInitials = computed(() =>
+  initials(user.value?.display_name?.trim() || user.value?.username || '', locale.value),
+)
 
 watchEffect(() => {
   document.documentElement.lang = locale.value
@@ -126,7 +124,7 @@ function handleLogout() {
             :title="user.display_name"
             data-test="user-chip"
           >
-            <span aria-hidden="true">{{ initials }}</span>
+            <span aria-hidden="true">{{ userInitials }}</span>
           </RouterLink>
           <AppButton
             class="app-header__control"

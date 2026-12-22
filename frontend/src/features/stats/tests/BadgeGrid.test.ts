@@ -62,11 +62,15 @@ describe('BadgeGrid', () => {
     const streak = wrapper.find('[data-test="badge-streak"]')
     expect(streak.attributes('data-earned')).toBe('true')
     expect(streak.find('[data-test="badge-level"]').text()).toBe('Nivelul 2')
-    expect(streak.find('[data-test="badge-rule"]').exists()).toBe(false)
+    // Every badge says what it is for, earned or not.
+    expect(streak.find('[data-test="badge-rule"]').text()).toBe(
+      'Termină un joc zilnic 7, 30 și 100 de zile la rând',
+    )
 
     const bullseye = wrapper.find('[data-test="badge-bullseye"]')
     expect(bullseye.attributes('data-earned')).toBe('false')
     expect(bullseye.classes()).toContain('badge--locked')
+    expect(bullseye.text()).toContain('Neobținută')
     expect(bullseye.find('[data-test="badge-rule"]').text()).toBe(
       'Obține 1000 de puncte într-o rundă RoGuesser',
     )

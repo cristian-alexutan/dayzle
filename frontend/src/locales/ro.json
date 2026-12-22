@@ -44,6 +44,7 @@
     },
     "level": "Nivelul {level}",
     "earned": "Câștigată",
+    "notEarned": "Neobținută",
     "earnedTitle": "Insignă nouă",
     "signInToEarn": "Autentifică-te ca să câștigi insigne",
     "items": {
@@ -407,6 +408,15 @@
   "profile": {
     "title": "Profilul tău",
     "loading": "Se încarcă profilul",
+    "menu": "Secțiunile profilului",
+    "menuToggle": "Secțiunea: {section}. Alege alta",
+    "sections": {
+      "stats": "Statistici",
+      "streaks": "Serii",
+      "badges": "Insigne",
+      "friends": "Prieteni",
+      "subscription": "Abonament"
+    },
     "streaks": "Serii",
     "game": "Joc",
     "current": "Curentă",
