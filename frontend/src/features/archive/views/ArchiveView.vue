@@ -50,7 +50,9 @@ const byDate = computed(() => {
 
 const dates = computed(() => [...byDate.value.keys()].sort())
 const firstMonth = computed(() => (dates.value.length ? monthOf(dates.value[0]!) : null))
-const lastMonth = computed(() => (dates.value.length ? monthOf(dates.value.at(-1)!) : null))
+const lastMonth = computed(() =>
+  dates.value.length ? monthOf(dates.value[dates.value.length - 1]!) : null,
+)
 
 /** The month on show and the day picked: the latest day with a puzzle until the player picks. */
 const month = ref<string | null>(null)
@@ -60,7 +62,7 @@ watch(
   dates,
   (all) => {
     if (selected.value && byDate.value.has(selected.value)) return
-    const latest = all.at(-1) ?? null
+    const latest = all[all.length - 1] ?? null
     selected.value = latest
     month.value = latest && monthOf(latest)
   },
