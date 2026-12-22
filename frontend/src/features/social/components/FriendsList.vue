@@ -6,6 +6,8 @@ import { useI18n } from 'vue-i18n'
 import AppCard from '@/shared/components/AppCard.vue'
 import AppSpinner from '@/shared/components/AppSpinner.vue'
 import ErrorState from '@/shared/components/ErrorState.vue'
+import { GAME_KEYS, gameThemeClass } from '@/shared/games'
+import { initials } from '@/shared/utils/initials'
 
 import { socialErrorKey, useFriendsQuery } from '../api/queries'
 
@@ -57,14 +59,18 @@ const friends = computed(() => friendsQuery.data.value?.friends ?? [])
 
       <ul v-else class="social-list" data-test="friends-list">
         <li
-          v-for="friend in friends"
+          v-for="(friend, index) in friends"
           :key="friend.id"
           class="social-list__row"
           :data-test="`friend-item-${friend.id}`"
         >
           <div class="friends-card__person">
-            <span class="friends-card__avatar" aria-hidden="true">
-              <i class="pi pi-user" />
+            <span
+              class="friends-card__avatar"
+              :class="gameThemeClass(GAME_KEYS[index % GAME_KEYS.length]!)"
+              aria-hidden="true"
+            >
+              {{ initials(friend.display_name || friend.username) }}
             </span>
             <div class="social-list__user">
               <span class="social-list__name">{{ friend.display_name }}</span>
@@ -80,8 +86,6 @@ const friends = computed(() => friendsQuery.data.value?.friends ?? [])
 <style scoped>
 .social-card {
   width: 100%;
-  border: 1px solid var(--dz-border);
-  background: var(--dz-surface);
 }
 
 .friends-card__header {
@@ -97,12 +101,21 @@ const friends = computed(() => friendsQuery.data.value?.friends ?? [])
   align-items: center;
   gap: 0.5rem;
   color: var(--dz-text);
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   font-weight: 700;
 }
 
+/* The card's icon on a small soft tile, like the rules' icons. */
 .social-card__icon {
-  color: var(--dz-primary-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 12px;
+  background: var(--dz-surface-soft);
+  color: var(--dz-link);
+  font-size: 1rem;
 }
 
 .friends-card__count {
@@ -112,14 +125,14 @@ const friends = computed(() => friendsQuery.data.value?.friends ?? [])
   min-width: 1.5rem;
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
-  background: var(--dz-page);
+  background: var(--dz-surface-soft);
   color: var(--dz-text-muted);
   font-size: 0.85rem;
   font-weight: 700;
 }
 
 .friends-card__manage {
-  color: var(--dz-primary-strong);
+  color: var(--dz-link);
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
@@ -155,10 +168,9 @@ const friends = computed(() => friendsQuery.data.value?.friends ?? [])
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid var(--dz-border);
-  border-radius: 0.65rem;
-  background: var(--dz-page);
+  padding: 0.75rem 0.875rem;
+  border-radius: 16px;
+  background: var(--dz-surface-soft);
 }
 
 .friends-card__person {
@@ -171,12 +183,16 @@ const friends = computed(() => friendsQuery.data.value?.friends ?? [])
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.15rem;
-  height: 2.15rem;
-  border-radius: 999px;
-  background: var(--dz-primary);
-  color: var(--dz-on-primary);
-  font-size: 0.95rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  box-sizing: border-box;
+  border: 3px solid var(--dz-sticker-edge);
+  border-radius: 50%;
+  background: var(--dz-game);
+  box-shadow: 0 3px 0 var(--dz-game-shadow);
+  color: var(--dz-on-game);
+  font-size: 0.875rem;
+  font-weight: 700;
   flex-shrink: 0;
 }
 

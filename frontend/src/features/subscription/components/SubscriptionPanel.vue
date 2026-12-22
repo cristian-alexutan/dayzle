@@ -56,7 +56,6 @@ function toggle() {
           :label="status.is_subscriber ? t('subscription.cancel') : t('subscription.activate')"
           :icon="status.is_subscriber ? 'pi pi-times' : 'pi pi-star'"
           :severity="status.is_subscriber ? 'secondary' : undefined"
-          rounded
           :loading="busy"
           data-test="subscription-toggle"
           @click="toggle"
@@ -69,8 +68,6 @@ function toggle() {
 <style scoped>
 .subscription {
   width: 100%;
-  border: 1px solid var(--dz-border);
-  background: var(--dz-surface);
 }
 
 .subscription__body {

@@ -77,10 +77,10 @@ const signedOut = computed(() => isSignedOutError(query.error.value))
 }
 
 .badges__title {
-  margin: 0 0 0.75rem;
-  font-size: 1.2rem;
-  font-weight: 700;
+  margin: 0 0 0.875rem;
   color: var(--dz-text);
+  font-size: 1.75rem;
+  font-weight: 700;
 }
 
 .badges__grid {
@@ -97,10 +97,10 @@ const signedOut = computed(() => isSignedOutError(query.error.value))
   flex-direction: column;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.9rem 0.6rem;
-  border: 1px solid var(--dz-border);
-  border-radius: 0.9rem;
+  padding: 1rem 0.75rem;
+  border-radius: 22px;
   background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-card);
   text-align: center;
 }
 
@@ -108,12 +108,15 @@ const signedOut = computed(() => isSignedOutError(query.error.value))
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3rem;
+  height: 3rem;
+  box-sizing: border-box;
+  border: 3px solid var(--dz-sticker-edge);
   border-radius: 50%;
-  background: var(--dz-accent);
-  color: var(--dz-on-primary);
-  font-size: 1.2rem;
+  background: var(--dz-game-logic);
+  box-shadow: 0 3px 0 var(--dz-game-logic-shadow);
+  color: var(--dz-on-game);
+  font-size: 1.25rem;
 }
 
 .badge__name {
@@ -122,9 +125,9 @@ const signedOut = computed(() => isSignedOutError(query.error.value))
 }
 
 .badge__level {
+  color: var(--dz-link);
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--dz-accent-strong);
 }
 
 .badge__rule {

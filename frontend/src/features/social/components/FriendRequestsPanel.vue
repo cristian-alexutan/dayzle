@@ -147,8 +147,6 @@ function handleDecline(requestId: number) {
 <style scoped>
 .social-card {
   width: 100%;
-  border: 1px solid var(--dz-border);
-  background: var(--dz-surface);
 }
 
 .social-card__title {
@@ -156,12 +154,21 @@ function handleDecline(requestId: number) {
   align-items: center;
   gap: 0.5rem;
   color: var(--dz-text);
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   font-weight: 700;
 }
 
+/* The card's icon on a small soft tile, like the rules' icons. */
 .social-card__icon {
-  color: var(--dz-primary-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 12px;
+  background: var(--dz-surface-soft);
+  color: var(--dz-link);
+  font-size: 1rem;
 }
 
 .social-card__center {
@@ -210,10 +217,9 @@ function handleDecline(requestId: number) {
   justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid var(--dz-border);
-  border-radius: 0.65rem;
-  background: var(--dz-page);
+  padding: 0.75rem 0.875rem;
+  border-radius: 16px;
+  background: var(--dz-surface-soft);
 }
 
 .social-list__user {
@@ -251,7 +257,7 @@ function handleDecline(requestId: number) {
 
 .social-badge--muted {
   background: var(--dz-surface);
-  border: 1px solid var(--dz-border);
+  box-shadow: var(--dz-shadow-outline);
   color: var(--dz-text-muted);
 }
 </style>
