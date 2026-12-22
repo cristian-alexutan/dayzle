@@ -77,6 +77,7 @@ async function mountLanding(
       { path: '/games/:game', component: GameLandingView, props: true },
       { path: '/games/:game/play', component: { template: '<div />' } },
       { path: '/games/:game/practice', component: { template: '<div />' } },
+      { path: '/archive', component: { template: '<div />' } },
     ],
   })
   await router.push(`/games/${game}`)
@@ -103,15 +104,17 @@ afterEach(() => {
 })
 
 describe('GameLandingView', () => {
-  it("shows the game's name, rules, Start and a locked Practice for a guest", async () => {
+  it("shows the game's name, rules, Start and a locked Practice and archive for a guest", async () => {
     const { wrapper, router } = await mountLanding('trivia', status())
 
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/results/trivia/today/')
     expect(wrapper.find('[data-test="landing-title"]').text()).toBe('Trivia')
     expect(wrapper.find('[data-test="rules-trivia"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="landing-practice"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="landing-archive"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="landing-archive-locked"]').exists()).toBe(true)
     expect(wrapper.find('[data-test="landing-practice-locked"]').text()).toContain(
-      'Antrenamentul e pentru abonați',
+      'Antrenamentul și arhiva sunt pentru abonați',
     )
 
     const start = wrapper.find('[data-test="landing-start"]')
@@ -199,6 +202,14 @@ describe('GameLandingView', () => {
     await wrapper.find('[data-test="landing-practice"]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/games/math/practice')
+  })
+
+  it.each(['subscriber', 'admin'] as const)("opens the game's archive for a %s", async (tier) => {
+    const { wrapper, router } = await mountLanding('math', status(), withTier(tier))
+
+    await wrapper.find('[data-test="landing-archive"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/archive?game=math')
   })
 
   it('keeps Practice locked for a normal user', async () => {

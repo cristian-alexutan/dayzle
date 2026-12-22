@@ -1,8 +1,8 @@
 <!--
   GameLandingView: a game's landing page, opened from its card on the home page. A big sticker
   in the game's color with its name, today's date, Start (Continue while the game is in
-  progress, or today's result and the time to the next puzzle once it is finished) and Practice
-  (for subscribers and admins); under it the player's stats, beside it the rules.
+  progress, or today's result and the time to the next puzzle once it is finished), Practice and
+  the game's archive (both for subscribers and admins); under it the player's stats, beside it the rules.
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
@@ -26,7 +26,7 @@ const status = useDailyStatusQuery(() => props.game)
 const daily = computed(() => status.data.value)
 const completed = computed(() => daily.value?.status === 'completed')
 
-// Practice is for subscribers and admins; guests (no profile) and normal users see it locked.
+// Practice and the archive are for subscribers and admins; guests (no profile) and normal users see it locked.
 const session = useSessionQuery()
 const canPractice = computed(() => {
   const tier = session.data.value?.user?.tier
@@ -46,6 +46,7 @@ const today = computed(() => {
 
 const playPath = computed(() => `/games/${props.game}/play`)
 const practicePath = computed(() => `/games/${props.game}/practice`)
+const archivePath = computed(() => ({ path: '/archive', query: { game: props.game } }))
 
 function resultLines(game: GameKey, day: DailyStatus): string[] {
   const result = dailyResult(game, day)
@@ -156,25 +157,41 @@ onBeforeUnmount(() => clearInterval(ticker))
               </RouterLink>
             </template>
 
-            <RouterLink
-              v-if="canPractice"
-              :to="practicePath"
-              class="game-landing__practice"
-              data-test="landing-practice"
-            >
-              <i class="pi pi-refresh" aria-hidden="true" />
-              <span>{{ t('landing.practice') }}</span>
-            </RouterLink>
-            <div v-else class="game-landing__practice-locked" data-test="landing-practice-locked">
-              <span
-                class="game-landing__practice game-landing__practice--locked"
-                role="link"
-                aria-disabled="true"
+            <div v-if="canPractice" class="game-landing__extras">
+              <RouterLink
+                :to="practicePath"
+                class="game-landing__extra"
+                data-test="landing-practice"
               >
-                <i class="pi pi-lock" aria-hidden="true" />
+                <i class="pi pi-refresh" aria-hidden="true" />
                 <span>{{ t('landing.practice') }}</span>
-              </span>
-              <small>{{ t('landing.practiceLocked') }}</small>
+              </RouterLink>
+              <RouterLink :to="archivePath" class="game-landing__extra" data-test="landing-archive">
+                <i class="pi pi-calendar" aria-hidden="true" />
+                <span>{{ t('landing.archive') }}</span>
+              </RouterLink>
+            </div>
+            <div v-else class="game-landing__extras-locked" data-test="landing-practice-locked">
+              <div class="game-landing__extras">
+                <span
+                  class="game-landing__extra game-landing__extra--locked"
+                  role="link"
+                  aria-disabled="true"
+                >
+                  <i class="pi pi-lock" aria-hidden="true" />
+                  <span>{{ t('landing.practice') }}</span>
+                </span>
+                <span
+                  class="game-landing__extra game-landing__extra--locked"
+                  role="link"
+                  aria-disabled="true"
+                  data-test="landing-archive-locked"
+                >
+                  <i class="pi pi-lock" aria-hidden="true" />
+                  <span>{{ t('landing.archive') }}</span>
+                </span>
+              </div>
+              <small>{{ t('landing.subscribersOnly') }}</small>
             </div>
           </div>
           <AppMessage
@@ -311,7 +328,7 @@ onBeforeUnmount(() => clearInterval(ticker))
 }
 
 .game-landing__start,
-.game-landing__practice {
+.game-landing__extra {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -330,29 +347,35 @@ onBeforeUnmount(() => clearInterval(ticker))
   color: var(--dz-on-game-button);
 }
 
-.game-landing__practice {
+.game-landing__extra {
   background: var(--dz-sticker);
   box-shadow: 0 5px 0 var(--dz-game-shadow);
   color: var(--dz-on-game);
 }
 
 .game-landing__start:active,
-.game-landing__practice:active {
+.game-landing__extra:active {
   transform: translateY(3px);
 }
 
-.game-landing__practice-locked {
+.game-landing__extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.game-landing__extras-locked {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
-.game-landing__practice--locked {
+.game-landing__extra--locked {
   cursor: not-allowed;
   opacity: 0.75;
 }
 
-.game-landing__practice-locked small {
+.game-landing__extras-locked small {
   padding-left: 1rem;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -421,7 +444,9 @@ onBeforeUnmount(() => clearInterval(ticker))
   }
 
   .game-landing__start,
-  .game-landing__practice {
+  .game-landing__extras,
+  .game-landing__extras-locked,
+  .game-landing__extra {
     flex: 1 1 auto;
   }
 
