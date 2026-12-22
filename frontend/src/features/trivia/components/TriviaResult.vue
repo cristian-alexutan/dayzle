@@ -96,7 +96,6 @@ const rows = computed(() =>
         class="trivia-result__play-again"
         :label="t('trivia.practice.playAgain')"
         icon="pi pi-sync"
-        rounded
         :loading="starting"
         data-test="play-again"
         @click="emit('playAgain')"
@@ -133,6 +132,10 @@ const rows = computed(() =>
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 14px;
+  background: var(--dz-game-page, var(--dz-surface-soft));
+  font-weight: 600;
 }
 
 .trivia-result__row .pi {
@@ -159,6 +162,7 @@ const rows = computed(() =>
 .trivia-result__answer {
   color: var(--dz-text-muted);
   font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .trivia-result__hinted .pi {

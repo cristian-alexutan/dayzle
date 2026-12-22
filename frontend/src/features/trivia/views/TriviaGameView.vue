@@ -14,6 +14,7 @@ import HowToPlay from '@/shared/components/HowToPlay.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
 import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
 import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
+import { useGameDateLabel } from '@/shared/composables/useGameDateLabel'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
 
@@ -70,6 +71,7 @@ const inProgress = computed(() => game.value?.status === 'in_progress')
 const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
 const title = computed(() => (props.practice ? t('trivia.practice.title') : t('trivia.title')))
+const subtitle = useGameDateLabel(() => props.practice)
 
 const progress = useQuizProgress(game)
 const { currentQuestion, currentAnswer, finished } = progress
@@ -183,7 +185,7 @@ const {
 </script>
 
 <template>
-  <GameShell :title="title" data-test="trivia-game">
+  <GameShell :title="title" game="trivia" :subtitle="subtitle" data-test="trivia-game">
     <template #actions>
       <GameActionButton
         v-if="practice && game"
@@ -280,7 +282,7 @@ const {
           :label="progress.isLast.value ? t('trivia.seeResult') : t('trivia.next')"
           :icon="progress.isLast.value ? 'pi pi-trophy' : 'pi pi-arrow-right'"
           icon-pos="right"
-          rounded
+          class="trivia-game__next"
           data-test="next"
           @click="progress.next()"
         />
@@ -301,8 +303,13 @@ const {
 
 .trivia-game__verdict {
   margin: 0;
+  font-size: 1.25rem;
   font-weight: 700;
   text-align: center;
+}
+
+.trivia-game__next {
+  align-self: flex-end;
 }
 
 .trivia-game__verdict--right {

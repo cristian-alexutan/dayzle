@@ -48,31 +48,47 @@ const icon = computed(() => {
 
 <style scoped>
 .answer-option {
+  --option-background: var(--dz-surface);
+  --option-color: var(--dz-text);
+  --option-border: var(--dz-border);
+  --option-shadow: var(--dz-border);
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.875rem;
   width: 100%;
-  min-height: 3rem;
-  padding: 0.6rem 0.85rem;
-  border: 2px solid var(--dz-border);
-  border-radius: 0.75rem;
-  background: var(--dz-surface);
-  color: var(--dz-text);
+  min-height: 4.25rem;
+  box-sizing: border-box;
+  padding: 0.75rem 1rem;
+  border: 4px solid var(--option-border);
+  border-radius: 22px;
+  background: var(--option-background);
+  box-shadow: 0 5px 0 var(--option-shadow);
+  color: var(--option-color);
   font: inherit;
+  font-size: 1.1875rem;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s,
     opacity 0.15s;
 }
 
 .answer-option:hover:not(:disabled) {
-  border-color: var(--dz-primary);
+  --option-border: var(--dz-game-dot);
+  --option-shadow: var(--dz-game-dot);
+  transform: translateY(-2px);
+}
+
+.answer-option:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--option-shadow);
+  transform: translateY(5px);
 }
 
 .answer-option:focus-visible {
-  outline: 2px solid var(--dz-primary-strong);
+  outline: 3px solid var(--dz-link);
   outline-offset: 2px;
 }
 
@@ -81,7 +97,7 @@ const icon = computed(() => {
 }
 
 .answer-option--selected {
-  border-color: var(--dz-primary);
+  --option-border: var(--dz-ink);
 }
 
 .answer-option__letter {
@@ -89,11 +105,11 @@ const icon = computed(() => {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: var(--dz-key);
-  color: var(--dz-on-key);
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 12px;
+  background: var(--dz-game-page, var(--dz-surface-soft));
+  font-size: 1rem;
   font-weight: 700;
 }
 
@@ -101,15 +117,30 @@ const icon = computed(() => {
   flex: 1;
 }
 
+.answer-option__icon {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
 .answer-option--correct {
-  border-color: var(--dz-correct);
-  background: var(--dz-correct);
-  color: var(--dz-on-correct);
+  --option-background: var(--dz-correct);
+  --option-color: var(--dz-on-correct);
+  --option-border: var(--dz-sticker-edge);
+  --option-shadow: var(--dz-correct-shadow);
+  rotate: -1deg;
 }
 
 .answer-option--wrong {
-  border-color: var(--dz-accent-strong);
-  color: var(--dz-accent-strong);
+  --option-background: var(--dz-accent);
+  --option-color: var(--dz-on-accent);
+  --option-border: var(--dz-sticker-edge);
+  --option-shadow: var(--dz-game-trivia-shadow);
+  rotate: 1deg;
+}
+
+.answer-option--correct .answer-option__letter,
+.answer-option--wrong .answer-option__letter {
+  background: var(--dz-sticker-glass);
 }
 
 .answer-option--dimmed {
@@ -133,5 +164,11 @@ const icon = computed(() => {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answer-option {
+    transition: none;
+  }
 }
 </style>
