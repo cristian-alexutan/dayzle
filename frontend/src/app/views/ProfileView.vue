@@ -1,6 +1,6 @@
 <!--
-  ProfileView: the player's page. A menu on the left (tabs above the page on a narrow screen)
-  with the player's name over it picks one section at a time from the other features: stats,
+  ProfileView: the player's page. A menu on the left (on a narrow screen folded behind a button
+  that names the open section) with the player's name over it picks one section at a time from the other features: stats,
   streaks, badges, friends and the subscription (with its activate/cancel button). A guest sees
   the "sign in" message.
 -->
@@ -38,7 +38,23 @@ const SECTIONS = [
 type SectionKey = (typeof SECTIONS)[number]['key']
 
 const section = ref<SectionKey>('stats')
+const current = computed(() => SECTIONS.find((item) => item.key === section.value)!)
 const tabs = ref<HTMLButtonElement[]>([])
+// Narrow screens only: whether the folded menu is open. Wide screens always show it.
+const menuOpen = ref(false)
+const toggle = ref<HTMLButtonElement | null>(null)
+
+function pick(key: SectionKey) {
+  section.value = key
+  menuOpen.value = false
+}
+
+/** Escape folds the menu back and returns to its button. */
+function closeMenu() {
+  if (!menuOpen.value) return
+  menuOpen.value = false
+  toggle.value?.focus()
+}
 
 /** Arrow keys move between the menu's tabs, Home and End to the first and last. */
 async function onTabKey(event: KeyboardEvent, index: number) {
@@ -51,6 +67,7 @@ async function onTabKey(event: KeyboardEvent, index: number) {
     Home: 0,
     End: last,
   }
+  if (event.key === 'Escape') return closeMenu()
   const next = moves[event.key]
   if (next === undefined) return
   event.preventDefault()
@@ -80,8 +97,28 @@ function refreshSession() {
             <p class="profile__handle">@{{ user.username }}</p>
           </div>
         </section>
+        <button
+          ref="toggle"
+          type="button"
+          class="profile__toggle"
+          aria-controls="profile-menu"
+          :aria-expanded="menuOpen ? 'true' : 'false'"
+          :aria-label="t('profile.menuToggle', { section: t(`profile.sections.${current.key}`) })"
+          data-test="profile-menu-toggle"
+          @click="menuOpen = !menuOpen"
+        >
+          <i :class="current.icon" aria-hidden="true" />
+          <span>{{ t(`profile.sections.${current.key}`) }}</span>
+          <i
+            class="pi pi-chevron-down profile__chevron"
+            :class="{ 'profile__chevron--open': menuOpen }"
+            aria-hidden="true"
+          />
+        </button>
         <div
+          id="profile-menu"
           class="profile__menu"
+          :class="{ 'profile__menu--open': menuOpen }"
           role="tablist"
           aria-orientation="vertical"
           :aria-label="t('profile.menu')"
@@ -99,7 +136,7 @@ function refreshSession() {
             :aria-controls="`profile-panel-${item.key}`"
             :tabindex="section === item.key ? 0 : -1"
             :data-test="`profile-tab-${item.key}`"
-            @click="section = item.key"
+            @click="pick(item.key)"
             @keydown="onTabKey($event, index)"
           >
             <i :class="item.icon" aria-hidden="true" />
@@ -246,7 +283,44 @@ function refreshSession() {
   min-width: 0;
 }
 
-/* Narrow: the name in a row and the menu as a row of tabs that scrolls sideways. */
+/* The button that unfolds the menu on a narrow screen; a wide screen shows the menu itself. */
+.profile__toggle {
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--dz-radius-control);
+  background: var(--dz-ink);
+  color: var(--dz-on-ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile__toggle:focus-visible {
+  outline: 3px solid var(--dz-ink);
+  outline-offset: 2px;
+}
+
+.profile__chevron {
+  margin-left: auto;
+  transition: rotate 0.15s ease;
+}
+
+.profile__chevron--open {
+  rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile__chevron {
+    transition: none;
+  }
+}
+
+/* Narrow: the name in a row, and the menu folded behind the button that names the section. */
 @media (max-width: 51.99rem) {
   .profile__hero {
     flex-direction: row;
@@ -260,16 +334,16 @@ function refreshSession() {
     font-size: 1.375rem;
   }
 
-  .profile__menu {
-    flex-direction: row;
-    overflow-x: auto;
-    margin: 0 -0.25rem;
-    padding: 0 0.25rem 0.25rem;
+  .profile__toggle {
+    display: flex;
   }
 
-  .profile__tab {
-    flex: none;
-    padding: 0.625rem 0.875rem;
+  .profile__menu {
+    display: none;
+  }
+
+  .profile__menu--open {
+    display: flex;
   }
 }
 </style>

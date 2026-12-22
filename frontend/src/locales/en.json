@@ -409,6 +409,7 @@
     "title": "Your profile",
     "loading": "Loading your profile",
     "menu": "Profile sections",
+    "menuToggle": "Section: {section}. Choose another",
     "sections": {
       "stats": "Stats",
       "streaks": "Streaks",

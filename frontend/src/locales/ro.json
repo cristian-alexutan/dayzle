@@ -409,6 +409,7 @@
     "title": "Profilul tău",
     "loading": "Se încarcă profilul",
     "menu": "Secțiunile profilului",
+    "menuToggle": "Secțiunea: {section}. Alege alta",
     "sections": {
       "stats": "Statistici",
       "streaks": "Serii",

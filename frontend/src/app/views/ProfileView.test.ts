@@ -128,6 +128,38 @@ describe('ProfileView', () => {
     wrapper.unmount()
   })
 
+  it('on a narrow screen folds the menu behind a button that names the open section', async () => {
+    mockSignedIn()
+    const router = createRouter({ history: createMemoryHistory(), routes: [] })
+    const wrapper = mountWithPlugins(ProfileView, {
+      attachTo: document.body,
+      global: { plugins: [router] },
+    })
+    await flushPromises()
+
+    const toggle = wrapper.find('[data-test="profile-menu-toggle"]')
+    expect(toggle.text()).toContain('Statistici')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('#profile-menu').classes()).not.toContain('profile__menu--open')
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find('#profile-menu').classes()).toContain('profile__menu--open')
+
+    // Picking a section folds the menu and puts the section on the button.
+    await wrapper.find('[data-test="profile-tab-badges"]').trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(toggle.text()).toContain('Insigne')
+    expect(wrapper.find('[data-test="profile-panel-badges"]').exists()).toBe(true)
+
+    // Escape folds it too, back on the button.
+    await toggle.trigger('click')
+    await wrapper.find('[data-test="profile-tab-badges"]').trigger('keydown', { key: 'Escape' })
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(toggle.element)
+    wrapper.unmount()
+  })
+
   it('shows the sign-in message to a guest', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(jsonResponse(200, guest)))
     const router = createRouter({ history: createMemoryHistory(), routes: [] })
