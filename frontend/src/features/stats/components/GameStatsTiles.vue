@@ -10,11 +10,12 @@ import { useGameStatsQuery } from '../api/queries'
 import type { GameKey } from '../types'
 import GameStatsList from './GameStatsList.vue'
 
-defineProps<{ game: GameKey }>()
+const props = defineProps<{ game: GameKey }>()
 
 const { t } = useI18n()
 const query = useGameStatsQuery()
-const stats = computed(() => query.data.value)
+// Shown only once the stats hold this game (guests get none).
+const stats = computed(() => (query.data.value?.[props.game] ? query.data.value : null))
 </script>
 
 <template>
