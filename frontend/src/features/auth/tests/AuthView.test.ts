@@ -68,7 +68,9 @@ describe('AuthView', () => {
     const { wrapper, router } = await mountAuthView()
 
     expect(wrapper.find('[data-test="guest-panel"]').exists()).toBe(true)
-    expect(wrapper.find('[data-test="guest-badge"]').text()).toContain('Joci ca vizitator')
+    expect(wrapper.find('[data-test="guest-badge"]').text()).toContain(
+      'Ca vizitator, progresul de azi',
+    )
     expect(wrapper.find('[data-test="login-back-home"]').text()).toContain('Continuă ca vizitator')
 
     await wrapper.find('[data-test="login-back-home"]').trigger('click')

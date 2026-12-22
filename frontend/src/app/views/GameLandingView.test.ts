@@ -77,6 +77,7 @@ async function mountLanding(
       { path: '/games/:game', component: GameLandingView, props: true },
       { path: '/games/:game/play', component: { template: '<div />' } },
       { path: '/games/:game/practice', component: { template: '<div />' } },
+      { path: '/archive', component: { template: '<div />' } },
     ],
   })
   await router.push(`/games/${game}`)
@@ -103,16 +104,23 @@ afterEach(() => {
 })
 
 describe('GameLandingView', () => {
-  it("shows the game's name, rules, Start and a locked Practice for a guest", async () => {
+  it("shows the game's name, rules, Start and a locked Practice and archive for a guest", async () => {
     const { wrapper, router } = await mountLanding('trivia', status())
 
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/results/trivia/today/')
     expect(wrapper.find('[data-test="landing-title"]').text()).toBe('Trivia')
     expect(wrapper.find('[data-test="rules-trivia"]').exists()).toBe(true)
-    expect(wrapper.find('[data-test="landing-practice"]').exists()).toBe(false)
+    // Locked, but they still lead to the pages that say how to sign in or subscribe.
     expect(wrapper.find('[data-test="landing-practice-locked"]').text()).toContain(
-      'Antrenamentul e pentru abonați',
+      'Antrenamentul și arhiva sunt pentru abonați',
     )
+    const practice = wrapper.find('[data-test="landing-practice"]')
+    expect(practice.attributes('href')).toBe('/games/trivia/practice')
+    expect(practice.find('.pi-lock').exists()).toBe(true)
+    expect(practice.attributes('aria-describedby')).toBe('landing-locked-note')
+    const archive = wrapper.find('[data-test="landing-archive"]')
+    expect(archive.attributes('href')).toBe('/archive?game=trivia')
+    expect(archive.find('.pi-lock').exists()).toBe(true)
 
     const start = wrapper.find('[data-test="landing-start"]')
     expect(start.text()).toBe('Începe')
@@ -180,7 +188,8 @@ describe('GameLandingView', () => {
     await vi.advanceTimersByTimeAsync(3_000)
     await flushPromises()
 
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const statusCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes('/results/'))
+    expect(statusCalls).toHaveLength(2)
   })
 
   it('still offers Start when the status cannot be loaded', async () => {
@@ -200,10 +209,22 @@ describe('GameLandingView', () => {
     expect(router.currentRoute.value.path).toBe('/games/math/practice')
   })
 
-  it('keeps Practice locked for a normal user', async () => {
-    const { wrapper } = await mountLanding('math', status(), withTier('user'))
+  it.each(['subscriber', 'admin'] as const)("opens the game's archive for a %s", async (tier) => {
+    const { wrapper, router } = await mountLanding('math', status(), withTier(tier))
 
-    expect(wrapper.find('[data-test="landing-practice"]').exists()).toBe(false)
+    await wrapper.find('[data-test="landing-archive"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/archive?game=math')
+  })
+
+  it('shows Practice locked to a normal user, leading to the page that offers subscribing', async () => {
+    const { wrapper, router } = await mountLanding('math', status(), withTier('user'))
+
     expect(wrapper.find('[data-test="landing-practice-locked"]').exists()).toBe(true)
+    const practice = wrapper.find('[data-test="landing-practice"]')
+    expect(practice.find('.pi-lock').exists()).toBe(true)
+    await practice.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/games/math/practice')
   })
 })

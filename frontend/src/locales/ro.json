@@ -26,13 +26,14 @@
       "invalidToken": "Token-ul Google nu este valid sau a expirat.",
       "notConfigured": "Autentificarea cu Google nu este configurată pe server."
     },
-    "guestInfo": "Joci ca vizitator. Progresul de azi este salvat în sesiunea ta.",
+    "guestInfo": "Ca vizitator, progresul de azi e salvat doar în sesiunea ta și nu apari în clasament.",
     "loading": "Se verifică sesiunea",
     "logout": "Deconectare",
     "signedInAs": "Ești conectat ca {name}.",
     "subtitle": "Conectează-ți contul Google pentru a-ți păstra rezultatele, seria zilnică și locul în clasament.",
     "title": "Contul tău",
-    "unconfigured": "Setează VITE_GOOGLE_CLIENT_ID în frontend/.env pentru a activa butonul Google Sign-In. Poți continua ca vizitator."
+    "unconfigured": "Setează VITE_GOOGLE_CLIENT_ID în frontend/.env pentru a activa butonul Google Sign-In. Poți continua ca vizitator.",
+    "or": "sau"
   },
   "badges": {
     "title": "Insigne",
@@ -252,7 +253,8 @@
     "start": "Începe",
     "continue": "Continuă",
     "practice": "Antrenament",
-    "practiceLocked": "Antrenamentul e pentru abonați",
+    "archive": "Arhivă",
+    "subscribersOnly": "Antrenamentul și arhiva sunt pentru abonați",
     "rulesTitle": "Cum se joacă",
     "played": "Ai jucat puzzle-ul de azi",
     "nextIn": "Următorul puzzle în",
@@ -604,6 +606,7 @@
     "played": "Jocuri jucate",
     "signIn": "Conectează-te ca să-ți vezi statisticile",
     "title": "Statistici",
-    "winRate": "Rată de câștig"
+    "winRate": "Rată de câștig",
+    "yours": "Statisticile tale"
   }
 }

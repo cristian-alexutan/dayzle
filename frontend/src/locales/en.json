@@ -26,13 +26,14 @@
       "invalidToken": "The Google sign-in token is invalid or has expired.",
       "notConfigured": "Google sign-in is not configured on this server."
     },
-    "guestInfo": "Playing as a guest. Today's progress is saved in your session.",
+    "guestInfo": "As a guest, today's progress is saved only in your session and you're not on the leaderboard.",
     "loading": "Checking session",
     "logout": "Log out",
     "signedInAs": "Signed in as {name}.",
     "subtitle": "Sign in with Google to keep your results, daily streaks and leaderboard rankings.",
     "title": "Your account",
-    "unconfigured": "Set VITE_GOOGLE_CLIENT_ID in frontend/.env to enable the Google Sign-In button. You can continue playing as a guest."
+    "unconfigured": "Set VITE_GOOGLE_CLIENT_ID in frontend/.env to enable the Google Sign-In button. You can continue playing as a guest.",
+    "or": "or"
   },
   "badges": {
     "title": "Badges",
@@ -252,7 +253,8 @@
     "start": "Start",
     "continue": "Continue",
     "practice": "Practice",
-    "practiceLocked": "Practice is for subscribers",
+    "archive": "Archive",
+    "subscribersOnly": "Practice and the archive are for subscribers",
     "rulesTitle": "How to play",
     "played": "You've played today's puzzle",
     "nextIn": "Next puzzle in",
@@ -604,6 +606,7 @@
     "played": "Games played",
     "signIn": "Sign in to see your stats",
     "title": "Stats",
-    "winRate": "Win rate"
+    "winRate": "Win rate",
+    "yours": "Your stats"
   }
 }
