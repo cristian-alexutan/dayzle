@@ -2,11 +2,14 @@
 <script setup lang="ts">
 import Dialog from 'primevue/dialog'
 
+import { gameThemeClass, type GameKey } from '../games'
+
 /**
  * `result` (a game's end: same width) and `rules` (how to play: same width and height) keep
- * every game's dialogs of that kind alike.
+ * every game's dialogs of that kind alike. `game` gives the dialog that game's colors: the
+ * dialog is drawn at the end of the page, outside the game's frame.
  */
-defineProps<{ size?: 'result' | 'rules' }>()
+defineProps<{ size?: 'result' | 'rules'; game?: GameKey }>()
 
 const CLOSE_BUTTON = {
   severity: 'secondary',
@@ -19,7 +22,7 @@ const CLOSE_BUTTON = {
 <template>
   <Dialog
     class="app-dialog"
-    :class="size && `app-dialog--${size}`"
+    :class="[size && `app-dialog--${size}`, game && gameThemeClass(game)]"
     modal
     dismissable-mask
     :draggable="false"
@@ -35,7 +38,7 @@ const CLOSE_BUTTON = {
 <style>
 /* Every result dialog has the same width; its height follows what the game shows. */
 .app-dialog--result {
-  width: min(90vw, 24rem);
+  width: min(92vw, 26rem);
 }
 
 /* Every rules dialog has the same size; longer rules scroll inside it. */

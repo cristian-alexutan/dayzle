@@ -26,7 +26,12 @@ const { t } = useI18n()
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  margin: 0.75rem 0 0;
+  width: fit-content;
+  margin: 1rem auto 0;
+  padding: 0.5rem 1rem;
+  border-radius: var(--dz-radius-pill);
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-chip);
 }
 
 .game-streak__label {

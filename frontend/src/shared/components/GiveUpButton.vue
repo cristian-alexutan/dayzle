@@ -39,7 +39,6 @@ function confirm() {
         <AppButton
           :label="t('common.giveUp.cancel')"
           severity="secondary"
-          rounded
           data-test="give-up-cancel"
           @click="visible = false"
         />
@@ -47,7 +46,7 @@ function confirm() {
           class="give-up__confirm"
           :label="t('common.giveUp.confirm')"
           icon="pi pi-flag"
-          rounded
+          severity="danger"
           data-test="give-up-confirm"
           @click="confirm"
         />
@@ -60,26 +59,20 @@ function confirm() {
 .give-up {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
   text-align: center;
 }
 
 .give-up__text {
   margin: 0;
+  color: var(--dz-text-muted);
+  font-size: 1.0625rem;
+  line-height: 1.45;
 }
 
 .give-up__actions {
   display: flex;
   justify-content: center;
   gap: 0.75rem;
-}
-
-.give-up__confirm {
-  --p-button-primary-background: var(--dz-accent);
-  --p-button-primary-border-color: var(--dz-accent);
-  --p-button-primary-color: var(--dz-on-accent);
-  --p-button-primary-hover-background: var(--dz-accent-strong);
-  --p-button-primary-hover-border-color: var(--dz-accent-strong);
-  --p-button-primary-hover-color: var(--dz-on-accent-strong);
 }
 </style>

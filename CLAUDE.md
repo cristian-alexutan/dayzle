@@ -165,7 +165,8 @@ Run frontend tools with Node 24: on the host, or in the `frontend` compose servi
 - `src/shared/components`: `AppButton`, `AppCard`, `AppDialog`, `AppMessage`, `AppSelect`,
   `AppSpinner` wrap PrimeVue; use them instead of PrimeVue, and add a wrapper for any other
   component you need.
-  Also `GameShell`, `ResultCard`, `ErrorState`, `LockedPage`, `NewGameConfirm`, `GameRules` (a
+  Also `GameShell` (pass `game` for a game's frame: its tinted page, sticker and back link),
+  `ResultCard`, `ErrorState`, `LockedPage`, `NewGameConfirm`, `GameRules` (a
   game's rules) and `HowToPlay` (the "?" button in a game's top row that opens them).
   `ShareButton` and `Timer` are still placeholders.
 - `src/shared/games.ts`: the game keys, icons and rules. The rules' numbers mirror each game's

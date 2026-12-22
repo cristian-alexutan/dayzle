@@ -24,5 +24,9 @@ const { t } = useI18n()
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+  padding: 1.5rem;
+  border-radius: var(--dz-radius-card);
+  background: var(--dz-surface);
+  box-shadow: var(--dz-shadow-card);
 }
 </style>

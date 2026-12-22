@@ -20,7 +20,7 @@ const ACTIONS_ROW = 2
     <div v-for="(row, rowIndex) in ROWS" :key="rowIndex" class="word-keyboard__row">
       <AppButton
         v-if="rowIndex === ACTIONS_ROW"
-        class="word-keyboard__key word-keyboard__key--wide"
+        class="word-keyboard__key word-keyboard__key--wide word-keyboard__key--action"
         :label="t('word.enter')"
         :disabled="disabled"
         severity="secondary"
@@ -42,7 +42,7 @@ const ACTIONS_ROW = 2
       />
       <AppButton
         v-if="rowIndex === ACTIONS_ROW"
-        class="word-keyboard__key word-keyboard__key--wide"
+        class="word-keyboard__key word-keyboard__key--wide word-keyboard__key--action"
         icon="pi pi-delete-left"
         :aria-label="t('word.backspace')"
         :disabled="disabled"
@@ -58,19 +58,22 @@ const ACTIONS_ROW = 2
 <style scoped>
 .word-keyboard {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.5rem;
   width: 100%;
+  max-width: 36rem;
 }
 
 .word-keyboard__row {
   display: flex;
   justify-content: center;
-  gap: 0.25rem;
+  gap: 0.3125rem;
 }
 
-.word-keyboard__key {
+/* A white key on a solid tinted shadow; a used letter takes its color, Enter and ⌫ are ink. */
+.word-keyboard__key.p-button {
   --key-background: var(--dz-key);
   --key-color: var(--dz-on-key);
+  --key-shadow: var(--dz-game-dot, var(--dz-key-shadow));
   --p-button-secondary-background: var(--key-background);
   --p-button-secondary-hover-background: var(--key-background);
   --p-button-secondary-active-background: var(--key-background);
@@ -82,30 +85,54 @@ const ACTIONS_ROW = 2
   --p-button-secondary-active-color: var(--key-color);
   flex: 1 1 0;
   min-width: 0;
-  max-width: 2.75rem;
-  height: 3.25rem;
+  max-width: 2.875rem;
+  height: 3.625rem;
   padding: 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--key-shadow);
+  font-size: 1.25rem;
   font-weight: 600;
 }
 
-.word-keyboard__key--wide {
-  flex-grow: 1.6;
-  max-width: 4.5rem;
-  font-size: 0.8rem;
+.word-keyboard__key.p-button:not(:disabled):active {
+  box-shadow: 0 0 0 var(--key-shadow);
+  transform: translateY(3px);
 }
 
-.word-keyboard__key--correct {
+.word-keyboard__key--wide.p-button {
+  flex-grow: 1.7;
+  max-width: 4.875rem;
+  font-size: 0.9375rem;
+}
+
+.word-keyboard__key--action.p-button {
+  --key-background: var(--dz-ink);
+  --key-color: var(--dz-on-ink);
+  --key-shadow: var(--dz-ink-shadow);
+}
+
+.word-keyboard__key--correct.p-button {
   --key-background: var(--dz-correct);
   --key-color: var(--dz-on-correct);
+  --key-shadow: var(--dz-correct-shadow);
 }
 
-.word-keyboard__key--present {
+.word-keyboard__key--present.p-button {
   --key-background: var(--dz-present);
   --key-color: var(--dz-on-present);
+  --key-shadow: var(--dz-present-shadow);
 }
 
-.word-keyboard__key--absent {
+.word-keyboard__key--absent.p-button {
   --key-background: var(--dz-absent);
   --key-color: var(--dz-on-absent);
+  --key-shadow: var(--dz-absent-shadow);
+}
+
+@media (max-width: 30rem) {
+  .word-keyboard__key.p-button {
+    height: 3.25rem;
+    font-size: 1.125rem;
+  }
 }
 </style>

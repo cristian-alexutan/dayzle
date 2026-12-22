@@ -27,13 +27,17 @@ const { t } = useI18n()
     data-test="how-to-play"
     @click="visible = true"
   />
-  <AppDialog v-model:visible="visible" :header="t('common.howToPlay.title')" size="rules">
+  <AppDialog
+    v-model:visible="visible"
+    :header="t('common.howToPlay.title')"
+    size="rules"
+    :game="game"
+  >
     <div class="how-to-play" data-test="how-to-play-rules">
       <GameRules :game="game" />
       <AppButton
         class="how-to-play__close"
         :label="t('common.howToPlay.close')"
-        rounded
         data-test="how-to-play-close"
         @click="visible = false"
       />
@@ -45,7 +49,7 @@ const { t } = useI18n()
 .how-to-play {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 1rem;
 }
 
 .how-to-play__close {

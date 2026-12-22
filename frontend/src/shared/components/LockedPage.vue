@@ -46,7 +46,6 @@ function unlock() {
         <AppButton
           :label="t(`common.locked.${variant}.button`)"
           :icon="variant === 'signIn' ? 'pi pi-sign-in' : 'pi pi-star'"
-          rounded
           data-test="locked-button"
           @click="unlock"
         />
@@ -58,7 +57,6 @@ function unlock() {
 <style scoped>
 .locked-page {
   width: 100%;
-  border: 1px solid var(--dz-border);
   background: var(--dz-surface);
 }
 
@@ -74,12 +72,17 @@ function unlock() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: var(--dz-page);
-  color: var(--dz-text-muted);
-  font-size: 1.3rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 18px;
+  background: var(--dz-surface-soft);
+  color: var(--dz-link);
+  font-size: 1.375rem;
+  rotate: -4deg;
+}
+
+.locked-page__icon .pi {
+  font-size: inherit;
 }
 
 .locked-page__message {
