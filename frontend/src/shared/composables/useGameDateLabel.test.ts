@@ -48,7 +48,7 @@ describe('useGameDateLabel', () => {
     expect(await render(false, '/games/word/archive/2026-11-07')).toBe('Sâmbătă, 7 noiembrie 2026')
   })
 
-  it('says Practice for a practice round', async () => {
-    expect(await render(true)).toBe('Antrenament')
+  it('is empty for a practice round, whose title already says so', async () => {
+    expect(await render(true)).toBe('')
   })
 })
