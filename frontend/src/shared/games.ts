@@ -8,13 +8,21 @@ export function isGameKey(value: unknown): value is GameKey {
   return typeof value === 'string' && (GAME_KEYS as readonly string[]).includes(value)
 }
 
-/** A PrimeIcons class for each game, used on its card and landing page. */
+/** A PrimeIcons class for each game, used on its sticker (card, landing page, game). */
 export const GAME_ICONS: Record<GameKey, string> = {
-  word: 'pi pi-align-left',
+  word: 'pi pi-th-large',
   logic: 'pi pi-sun',
-  math: 'pi pi-calculator',
-  trivia: 'pi pi-question-circle',
+  math: 'pi pi-bullseye',
+  trivia: 'pi pi-question',
   geo: 'pi pi-map-marker',
+}
+
+/**
+ * The class that gives an element one game's colors (`--dz-game`, `--dz-game-shadow`,
+ * `--dz-game-strong`, `--dz-game-page`, `--dz-game-dot`), defined in app/styles/theme.css.
+ */
+export function gameThemeClass(game: GameKey): string {
+  return `dz-game--${game}`
 }
 
 /** One rule: an icon and the key of its text under `rules.<game>`, with numbers to fill in. */

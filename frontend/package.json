@@ -17,6 +17,7 @@
     "generate:api": "openapi-typescript ${API_SCHEMA_URL:-http://localhost:8000/api/schema/} -o src/api/generated/schema.d.ts"
   },
   "dependencies": {
+    "@fontsource-variable/baloo-2": "5.3.1",
     "@primeuix/themes": "2.0.3",
     "@tanstack/vue-query": "5.104.5",
     "pinia": "4.1.0",

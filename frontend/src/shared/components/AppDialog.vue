@@ -54,22 +54,22 @@ const CLOSE_BUTTON = {
 .app-dialog__close.p-button {
   width: 2.75rem;
   height: 2.75rem;
-  --p-button-text-secondary-color: var(--dz-accent-strong);
-  --p-button-text-secondary-hover-color: var(--dz-accent-strong);
-  --p-button-text-secondary-active-color: var(--dz-accent-strong);
-  --p-button-text-secondary-hover-background: transparent;
-  --p-button-text-secondary-active-background: transparent;
-  transition: transform 0.15s;
+  --p-button-text-secondary-color: var(--dz-text-muted);
+  --p-button-text-secondary-hover-color: var(--dz-text);
+  --p-button-text-secondary-active-color: var(--dz-text);
+  --p-button-text-secondary-hover-background: var(--dz-surface-soft);
+  --p-button-text-secondary-active-background: var(--dz-surface-soft);
+  transition:
+    transform 0.15s,
+    background 0.15s;
 }
 
 .app-dialog__close.p-button svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-.app-dialog__close.p-button:hover,
-.app-dialog__close.p-button:focus-visible {
-  outline: none;
-  transform: scale(1.2);
+.app-dialog__close.p-button:hover {
+  transform: rotate(90deg);
 }
 </style>

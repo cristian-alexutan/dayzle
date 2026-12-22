@@ -30,7 +30,7 @@ const { t } = useI18n()
 }
 
 .streak-badge .pi {
-  color: var(--dz-sun);
+  color: var(--dz-streak);
 }
 
 .streak-badge--small {

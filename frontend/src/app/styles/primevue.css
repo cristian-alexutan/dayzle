@@ -1,0 +1,54 @@
+/*
+ * The sticker shapes of PrimeVue components that their tokens (app/theme/preset.ts) can't
+ * express: the solid shadow under buttons and the outline around white ones.
+ */
+.p-button {
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s,
+    background 0.15s;
+}
+
+/* Filled buttons sit on a solid shadow and press down into it. */
+.p-button:not(.p-button-text, .p-button-link, .p-button-outlined) {
+  box-shadow: 0 4px 0 var(--dz-button-shadow, var(--dz-ink-shadow));
+}
+
+.p-button:not(.p-button-text, .p-button-link, .p-button-outlined):not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--dz-button-shadow, var(--dz-ink-shadow));
+}
+
+.p-button-secondary:not(.p-button-text, .p-button-link, .p-button-outlined) {
+  box-shadow: var(--dz-shadow-chip);
+}
+
+.p-button-secondary:not(.p-button-text, .p-button-link, .p-button-outlined):not(:disabled):active {
+  box-shadow: var(--dz-shadow-outline);
+}
+
+.p-button-success {
+  --dz-button-shadow: var(--dz-primary-active);
+}
+
+.p-button-danger {
+  --dz-button-shadow: var(--dz-accent-shadow);
+}
+
+.p-button-outlined {
+  border-width: 2px;
+}
+
+.p-button:disabled {
+  opacity: 0.55;
+}
+
+.p-dialog {
+  border: none;
+}
+
+.p-inputtext,
+.p-select,
+.p-password-input {
+  border-width: 2px;
+}
