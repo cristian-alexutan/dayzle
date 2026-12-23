@@ -51,16 +51,17 @@ class CorrectChoiceSerializer(serializers.Serializer):
     correct_choice = serializers.IntegerField()
 
 
-class _QuizSerializer(serializers.Serializer):
-    """A quiz, daily or practice. The correct choice of a question is revealed only once it's
+class TriviaGameSerializer(serializers.Serializer):
+    """The player's daily quiz. The correct choice of a question is revealed only once it's
     answered.
 
-    ``score`` and ``solved`` stay null until the quiz ends. ``score`` goes from 0 to
-    ``max_score`` (5) in halves: a correct answer after a hint is worth half a point.
+    ``score``, ``solved`` and ``duration_ms`` stay null until the quiz ends. ``score`` goes
+    from 0 to ``max_score`` (5) in halves: a correct answer after a hint is worth half a point.
     ``given_up``: the player gave up, so some questions may have no answer; ``solution`` (the
     correct choice of every question) is sent once the quiz ends.
     """
 
+    date = serializers.DateField(source="puzzle.daily_puzzle.date")
     status = serializers.ChoiceField(
         choices=GameResult.Status.choices, source="result.status", read_only=True
     )
@@ -72,6 +73,7 @@ class _QuizSerializer(serializers.Serializer):
     max_score = serializers.SerializerMethodField()
     solved = serializers.SerializerMethodField()
     solution = serializers.SerializerMethodField()
+    duration_ms = serializers.SerializerMethodField()
 
     def _finished(self, game) -> bool:
         return game.result.status == GameResult.Status.COMPLETED
@@ -110,16 +112,5 @@ class _QuizSerializer(serializers.Serializer):
     def get_solved(self, game) -> bool | None:
         return game.result.solved if self._finished(game) else None
 
-
-class TriviaGameSerializer(_QuizSerializer):
-    """The player's daily quiz; ``duration_ms`` stays null until the quiz ends."""
-
-    date = serializers.DateField(source="puzzle.daily_puzzle.date")
-    duration_ms = serializers.SerializerMethodField()
-
     def get_duration_ms(self, game) -> int | None:
         return game.result.duration_ms if self._finished(game) else None
-
-
-class TriviaPracticeSerializer(_QuizSerializer):
-    """The player's practice quiz: random questions apart from the daily ones."""

@@ -43,7 +43,6 @@ function mountHome() {
       { path: '/games/math', component: { template: '<div />' } },
       { path: '/games/math/practice', component: { template: '<div />' } },
       { path: '/games/trivia', component: { template: '<div />' } },
-      { path: '/games/trivia/practice', component: { template: '<div />' } },
       { path: '/games/geo/practice', component: { template: '<div />' } },
       { path: '/games/geo', component: { template: '<div />' } },
       { path: '/login', component: { template: '<div />' } },

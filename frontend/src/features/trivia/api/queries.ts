@@ -6,22 +6,10 @@ import { useEarnedBadgesQuery } from '@/api/earnedBadges'
 import { useGameStreakQuery } from '@/api/stats'
 import { useHeartbeat } from '@/shared/composables/useHeartbeat'
 
-import type { GameDay, TriviaBoardGame } from '../types'
-import {
-  fetchGame,
-  fetchPractice,
-  sendAnswer,
-  sendGiveUp,
-  sendHeartbeat,
-  sendHint,
-  sendPracticeAnswer,
-  sendPracticeGiveUp,
-  sendPracticeHint,
-  startPractice,
-} from './endpoints'
+import type { GameDay, TriviaGame } from '../types'
+import { fetchGame, sendAnswer, sendGiveUp, sendHeartbeat, sendHint } from './endpoints'
 
 const gameKey = (day: GameDay) => ['trivia', 'game', day]
-const practiceKey = ['trivia', 'practice']
 
 type AnswerInput = { question: number; choice: number }
 
@@ -29,10 +17,6 @@ export { errorCode } from '@/api/http'
 
 export function useTriviaGameQuery(day: GameDay) {
   return useQuery({ queryKey: gameKey(day), queryFn: () => fetchGame(day) })
-}
-
-export function usePracticeQuery() {
-  return useQuery({ queryKey: practiceKey, queryFn: fetchPractice })
 }
 
 /**
@@ -43,7 +27,7 @@ export function usePracticeQuery() {
  */
 function useQuizMutation<Input>(
   queryKey: readonly unknown[],
-  send: (input: Input) => Promise<TriviaBoardGame>,
+  send: (input: Input) => Promise<TriviaGame>,
 ) {
   const queryClient = useQueryClient()
   const cancelReloads = () => queryClient.cancelQueries({ queryKey })
@@ -69,28 +53,9 @@ export function useHintMutation(day: GameDay) {
   return useQuizMutation(gameKey(day), () => sendHint(day))
 }
 
-export function usePracticeAnswerMutation() {
-  return useQuizMutation(practiceKey, ({ question, choice }: AnswerInput) =>
-    sendPracticeAnswer(question, choice),
-  )
-}
-
-export function usePracticeHintMutation() {
-  return useQuizMutation(practiceKey, () => sendPracticeHint())
-}
-
-/** Start a practice quiz with new questions, finished or not. */
-export function useNewPracticeMutation() {
-  return useQuizMutation(practiceKey, () => startPractice())
-}
-
 /** Give up. Like an answer, it replaces the cached quiz, now finished. */
 export function useGiveUpMutation(day: GameDay) {
   return useQuizMutation(gameKey(day), () => sendGiveUp(day))
-}
-
-export function usePracticeGiveUpMutation() {
-  return useQuizMutation(practiceKey, () => sendPracticeGiveUp())
 }
 
 export function useTriviaHeartbeat(day: GameDay, active: MaybeRefOrGetter<boolean>) {

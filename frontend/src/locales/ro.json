@@ -273,7 +273,9 @@
       "tries": "Ghicit în {count}/{max} încercări",
       "time": "Timp: {time}",
       "gaveUp": "Ai renunțat"
-    }
+    },
+    "noPractice": "Acest joc nu are mod de antrenament",
+    "archiveSubscribersOnly": "Arhiva e pentru abonați"
   },
   "leaderboards": {
     "title": "Clasamente",
@@ -550,12 +552,6 @@
       "correct": "Întrebarea {number}: corect",
       "pending": "Întrebarea {number}: fără răspuns",
       "wrong": "Întrebarea {number}: greșit"
-    },
-    "practice": {
-      "newQuiz": "Quiz nou",
-      "playAgain": "Joacă din nou",
-      "title": "Trivia · Antrenament",
-      "tooFew": "Nu sunt destule întrebări pentru un quiz de antrenament acum. Încearcă mai târziu."
     },
     "progress": "Întrebarea {current}/{total}",
     "progressDots": "Răspunsurile tale",

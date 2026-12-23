@@ -105,28 +105,62 @@ afterEach(() => {
 
 describe('GameLandingView', () => {
   it("shows the game's name, rules, Start and a locked Practice and archive for a guest", async () => {
-    const { wrapper, router } = await mountLanding('trivia', status())
+    const { wrapper, router } = await mountLanding('word', status())
 
-    expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/results/trivia/today/')
-    expect(wrapper.find('[data-test="landing-title"]').text()).toBe('Trivia')
-    expect(wrapper.find('[data-test="rules-trivia"]').exists()).toBe(true)
+    expect(fetchMock.mock.calls[0]![0]).toBe('/api/v1/results/word/today/')
+    expect(wrapper.find('[data-test="landing-title"]').text()).toBe('Cuvântăl')
+    expect(wrapper.find('[data-test="rules-word"]').exists()).toBe(true)
     // Locked, but they still lead to the pages that say how to sign in or subscribe.
     expect(wrapper.find('[data-test="landing-practice-locked"]').text()).toContain(
       'Antrenamentul și arhiva sunt pentru abonați',
     )
     const practice = wrapper.find('[data-test="landing-practice"]')
-    expect(practice.attributes('href')).toBe('/games/trivia/practice')
+    expect(practice.attributes('href')).toBe('/games/word/practice')
     expect(practice.find('.pi-lock').exists()).toBe(true)
     expect(practice.attributes('aria-describedby')).toBe('landing-locked-note')
     const archive = wrapper.find('[data-test="landing-archive"]')
-    expect(archive.attributes('href')).toBe('/archive?game=trivia')
+    expect(archive.attributes('href')).toBe('/archive?game=word')
     expect(archive.find('.pi-lock').exists()).toBe(true)
 
     const start = wrapper.find('[data-test="landing-start"]')
     expect(start.text()).toBe('Începe')
     await start.trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/games/trivia/play')
+    expect(router.currentRoute.value.path).toBe('/games/word/play')
+  })
+
+  it.each([
+    ['guest', guest],
+    ['subscriber', withTier('subscriber')],
+  ] as const)(
+    'shows Practice grayed out, with a tooltip, in a game without practice (%s)',
+    async (_name, session) => {
+      const { wrapper, router } = await mountLanding('trivia', status(), session)
+
+      expect(wrapper.find('[data-test="landing-practice"]').exists()).toBe(false)
+      const practice = wrapper.find('[data-test="landing-practice-unavailable"]')
+      expect(practice.element.tagName).toBe('BUTTON')
+      expect(practice.attributes('aria-disabled')).toBe('true')
+      expect(practice.attributes('aria-describedby')).toBe('landing-no-practice')
+      expect(wrapper.find('#landing-no-practice').text()).toBe(
+        'Acest joc nu are mod de antrenament',
+      )
+      expect(wrapper.find('[data-test="landing-archive"]').attributes('href')).toBe(
+        '/archive?game=trivia',
+      )
+
+      await practice.trigger('click')
+      await flushPromises()
+      expect(router.currentRoute.value.path).toBe('/games/trivia')
+    },
+  )
+
+  it('says only the archive is for subscribers in a game without practice', async () => {
+    const { wrapper } = await mountLanding('trivia', status())
+
+    expect(wrapper.find('[data-test="landing-practice-locked"]').text()).toContain(
+      'Arhiva e pentru abonați',
+    )
   })
 
   it('says Continue while the game is in progress', async () => {

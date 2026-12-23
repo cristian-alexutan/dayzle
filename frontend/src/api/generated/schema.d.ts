@@ -686,89 +686,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/games/trivia/practice/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description The subscriber's current practice quiz (subscribers and admins only). */
-        get: operations["v1_games_trivia_practice_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/games/trivia/practice/answer/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["v1_games_trivia_practice_answer_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/games/trivia/practice/give-up/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @description End the practice quiz as failed, with the correct choice of every question. */
-        post: operations["v1_games_trivia_practice_give_up_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/games/trivia/practice/hint/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["v1_games_trivia_practice_hint_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/games/trivia/practice/new/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @description Start a new practice quiz, finished or not. */
-        post: operations["v1_games_trivia_practice_new_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/games/word/{day}/": {
         parameters: {
             query?: never;
@@ -1743,24 +1660,18 @@ export interface components {
             readonly tier: string;
             readonly has_archive_access: boolean;
         };
-        /** @description The player's daily quiz; ``duration_ms`` stays null until the quiz ends. */
+        /**
+         * @description The player's daily quiz. The correct choice of a question is revealed only once it's
+         *     answered.
+         *
+         *     ``score``, ``solved`` and ``duration_ms`` stay null until the quiz ends. ``score`` goes
+         *     from 0 to ``max_score`` (5) in halves: a correct answer after a hint is worth half a point.
+         *     ``given_up``: the player gave up, so some questions may have no answer; ``solution`` (the
+         *     correct choice of every question) is sent once the quiz ends.
+         */
         TriviaGame: {
-            readonly status: components["schemas"]["StatusEnum"];
-            given_up: boolean;
-            questions: components["schemas"]["Question"][];
-            readonly answers: components["schemas"]["Answer"][];
-            readonly hints: components["schemas"]["Hint"][];
-            /** Format: double */
-            readonly score: number | null;
-            readonly max_score: number;
-            readonly solved: boolean | null;
-            readonly solution: components["schemas"]["CorrectChoice"][] | null;
             /** Format: date */
             date: string;
-            readonly duration_ms: number | null;
-        };
-        /** @description The player's practice quiz: random questions apart from the daily ones. */
-        TriviaPractice: {
             readonly status: components["schemas"]["StatusEnum"];
             given_up: boolean;
             questions: components["schemas"]["Question"][];
@@ -1771,6 +1682,7 @@ export interface components {
             readonly max_score: number;
             readonly solved: boolean | null;
             readonly solution: components["schemas"]["CorrectChoice"][] | null;
+            readonly duration_ms: number | null;
         };
         TriviaStats: {
             /** @description Quizzes finished, given-up ones included. */
@@ -2724,107 +2636,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TriviaGame"];
-                };
-            };
-        };
-    };
-    v1_games_trivia_practice_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TriviaPractice"];
-                };
-            };
-        };
-    };
-    v1_games_trivia_practice_answer_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AnswerInput"];
-                "application/x-www-form-urlencoded": components["schemas"]["AnswerInput"];
-                "multipart/form-data": components["schemas"]["AnswerInput"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TriviaPractice"];
-                };
-            };
-        };
-    };
-    v1_games_trivia_practice_give_up_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TriviaPractice"];
-                };
-            };
-        };
-    };
-    v1_games_trivia_practice_hint_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TriviaPractice"];
-                };
-            };
-        };
-    };
-    v1_games_trivia_practice_new_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TriviaPractice"];
                 };
             };
         };
