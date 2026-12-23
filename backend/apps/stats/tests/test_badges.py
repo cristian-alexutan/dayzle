@@ -52,6 +52,7 @@ def test_definitions_are_synced_after_migrating():
         "flawless",
         "on_target",
         "bullseye",
+        "clean_sweep",
     }
     assert BadgeDefinition.objects.get(key="streak").levels == [7, 30, 100]
 
@@ -81,6 +82,7 @@ def test_an_unfinished_game_earns_nothing(user):
         (Game.MATH, True, {"distance": 0, "hints": 0}, "on_target"),
         (Game.TRIVIA, True, {"answers": [{"is_correct": True}] * 5}, "perfect_quiz"),
         (Game.GEO, True, {"guesses": [{"score": 400}, {"score": 1000}]}, "bullseye"),
+        (Game.GROUPS, True, {"found": [1, 2, 3, 4], "mistakes": 0}, "clean_sweep"),
     ],
 )
 def test_perfect_play_earns_the_games_badge(user, game, solved, details, badge):
@@ -98,6 +100,8 @@ def test_perfect_play_earns_the_games_badge(user, game, solved, details, badge):
         (Game.MATH, True, {"distance": 0, "hints": 0}),  # replaced below with a miss
         (Game.TRIVIA, True, {"answers": [{"is_correct": True}] * 4 + [{"is_correct": False}]}),
         (Game.GEO, True, {"guesses": [{"score": 999}]}),
+        (Game.GROUPS, True, {"found": [1, 2, 3, 4], "mistakes": 1}),
+        (Game.GROUPS, False, {"found": [1, 2], "mistakes": 0}),
     ],
 )
 def test_near_misses_earn_no_game_badge(user, game, solved, details):
@@ -176,9 +180,9 @@ def test_streak_levels_at_7_30_and_100_days():
     assert [rules.level_for("streak", n) for n in (6, 7, 29, 30, 99, 100)] == [0, 1, 1, 2, 2, 3]
 
 
-def test_completionist_needs_all_five_games_on_the_same_day(user):
+def test_completionist_needs_every_game_on_the_same_day(user):
     today = today_in_romania()
-    for game in (Game.WORD, Game.LOGIC, Game.MATH, Game.TRIVIA):
+    for game in (Game.WORD, Game.LOGIC, Game.MATH, Game.TRIVIA, Game.GROUPS):
         award_badges(finished(user, game, day=today))
     assert "completionist" not in keys(user)
 

@@ -229,6 +229,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/groups/{day}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The day's 16 words and the player's progress. The first open starts the clock. */
+        get: operations["v1_games_groups_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/groups/{day}/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description End the game unsolved; the board comes back with every group. */
+        post: operations["v1_games_groups_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/groups/{day}/guess/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Try 4 words as a group (400 ``invalid``, 409 ``already_guessed`` for the same 4 again). */
+        post: operations["v1_games_groups_guess_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/logic/{day}/": {
         parameters: {
             query?: never;
@@ -1262,6 +1313,12 @@ export interface components {
             readonly level: number;
             readonly levels: number[];
         };
+        FoundGroup: {
+            /** @description 1 is the easiest group, 4 the hardest. */
+            level: number;
+            title: string;
+            words: string[];
+        };
         FriendListResponse: {
             readonly friends: components["schemas"]["SocialUser"][];
         };
@@ -1290,9 +1347,10 @@ export interface components {
          *     * `math` - Math
          *     * `trivia` - Trivia
          *     * `geo` - GeoGuesser
+         *     * `groups` - Grupuri
          * @enum {string}
          */
-        GameEnum: "word" | "logic" | "math" | "trivia" | "geo";
+        GameEnum: "word" | "logic" | "math" | "trivia" | "geo" | "groups";
         /**
          * @description The signed-in user's stats per game, over daily and archive games.
          *
@@ -1304,6 +1362,7 @@ export interface components {
             math: components["schemas"]["MathStats"];
             trivia: components["schemas"]["TriviaStats"];
             geo: components["schemas"]["GeoStats"];
+            groups: components["schemas"]["GroupsStats"];
         };
         /** @description One streak per game: days in a row that game was finished on its own puzzle day. */
         GameStreaks: {
@@ -1312,6 +1371,7 @@ export interface components {
             math: components["schemas"]["Streak"];
             trivia: components["schemas"]["Streak"];
             geo: components["schemas"]["Streak"];
+            groups: components["schemas"]["Streak"];
         };
         /** @description The player's daily game; ``duration_ms`` stays null until the game ends. */
         GeoGame: {
@@ -1368,6 +1428,47 @@ export interface components {
         };
         GoogleLoginInput: {
             credential: string;
+        };
+        /**
+         * @description The player's board for the day.
+         *
+         *     ``words`` are the 16 words in the board's order, the found ones included. While the game is
+         *     in progress only the groups found so far are sent (``found``, in the order they were
+         *     found); ``solution`` (every group) comes once the game ends. ``score``, ``solved`` and
+         *     ``duration_ms`` stay null until then. ``given_up``: the player gave up.
+         */
+        GroupsGame: {
+            /** Format: date */
+            date: string;
+            readonly status: components["schemas"]["StatusEnum"];
+            given_up: boolean;
+            readonly words: string[];
+            readonly found: components["schemas"]["FoundGroup"][];
+            readonly guesses: components["schemas"]["GroupsGuess"][];
+            readonly mistakes: number;
+            readonly max_mistakes: number;
+            readonly score: number | null;
+            readonly max_score: number;
+            readonly solved: boolean | null;
+            readonly duration_ms: number | null;
+            readonly solution: components["schemas"]["FoundGroup"][] | null;
+        };
+        GroupsGuess: {
+            words: string[];
+            readonly correct: boolean;
+            /** @description Wrong, but 3 of the 4 words were a group. */
+            one_away: boolean;
+        };
+        GroupsGuessInput: {
+            words: string[];
+        };
+        GroupsStats: {
+            /** @description Games finished, given-up ones included. */
+            played: number;
+            /** @description Percent of games with all 4 groups found, 0 to 100. */
+            win_rate: number | null;
+            /** @description Games with every group and no mistake. */
+            perfect_games: number;
         };
         GuessInput: {
             guess: string;
@@ -2066,6 +2167,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Region"][];
+                };
+            };
+        };
+    };
+    v1_games_groups_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupsGame"];
+                };
+            };
+        };
+    };
+    v1_games_groups_give_up_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupsGame"];
+                };
+            };
+        };
+    };
+    v1_games_groups_guess_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupsGuessInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["GroupsGuessInput"];
+                "multipart/form-data": components["schemas"]["GroupsGuessInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupsGame"];
                 };
             };
         };

@@ -57,7 +57,7 @@ describe('app router and layout', () => {
       '/login',
       '/friends',
       '/archive',
-      '/games/:game(word|logic|math|trivia|geo)',
+      '/games/:game(word|logic|math|trivia|geo|groups)',
       '/games/word/play',
       '/games/word/archive/:day(\\d{4}-\\d{2}-\\d{2})',
       '/games/word/practice',
@@ -72,8 +72,10 @@ describe('app router and layout', () => {
       '/games/geo/play',
       '/games/geo/archive/:day(\\d{4}-\\d{2}-\\d{2})',
       '/games/geo/practice',
+      '/games/groups/play',
+      '/games/groups/archive/:day(\\d{4}-\\d{2}-\\d{2})',
       '/leaderboards',
-      '/leaderboards/:game(word|logic|math|trivia|geo)',
+      '/leaderboards/:game(word|logic|math|trivia|geo|groups)',
     ])
   })
 

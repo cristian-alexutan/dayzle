@@ -206,7 +206,7 @@ on the shared pieces described in the README (Shared building blocks for games).
    `apps/puzzles/tests/factories.py` and `apps/results/tests/factories.py`.
 8. **Practice** (subscribers only, see README "MVP scope"), only for a game whose puzzles a
    program can make (a generator, or a bank far larger than the dailies need). A game with
-   hand-written content (like Trivia) has none and stays out of `PRACTICE_GAMES` in
+   hand-written content (like Trivia or Grupuri) has none and stays out of `PRACTICE_GAMES` in
    `frontend/src/shared/games.ts`. Endpoints under `practice/`
    (`GET practice/`, `POST practice/new/` and the game's moves) with
    `@permission_classes([IsSubscriber])` (`apps.common.permissions`: 401 for a guest, 403

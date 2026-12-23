@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from apps.games.groups import rules as groups_rules
 from apps.puzzles.models import DailyPuzzle, Game
 from apps.results import services
 from apps.results.tests.factories import GameResultFactory
@@ -101,6 +102,21 @@ def test_trivia_scores_are_out_of_5_and_given_up_answers_keep_their_points(user,
     assert trivia == selectors.TriviaStats(played=3, avg_score=3.3, perfect_quizzes=1)
 
 
+def test_groups_counts_wins_and_games_without_a_mistake(user, finish):
+    finish(user.player_id, Game.GROUPS, solved=True, score=100)
+    finish(user.player_id, Game.GROUPS, solved=True, score=90)
+    finish(user.player_id, Game.GROUPS, solved=False, score=30)
+    finish(user.player_id, Game.GROUPS, give_up=True, score=25)
+
+    groups = selectors.get_user_game_stats(user).groups
+
+    assert groups == selectors.GroupsStats(played=4, win_rate=50, perfect_games=1)
+
+
+def test_the_groups_best_score_matches_the_groups_game():
+    assert selectors.GROUPS_MAX_SCORE == groups_rules.MAX_SCORE
+
+
 def test_geo_averages_totals_and_keeps_the_best(user, finish):
     finish(user.player_id, Game.GEO, solved=True, score=4200)
     finish(user.player_id, Game.GEO, solved=False, score=1800)
@@ -158,4 +174,5 @@ def test_api_returns_every_game(api_client, user, finish):
         "math": {"played": 0, "avg_score": None, "exact_solves": 0},
         "trivia": {"played": 1, "avg_score": 3.5, "perfect_quizzes": 0},
         "geo": {"played": 0, "avg_score": None, "best_score": None},
+        "groups": {"played": 0, "win_rate": None, "perfect_games": 0},
     }

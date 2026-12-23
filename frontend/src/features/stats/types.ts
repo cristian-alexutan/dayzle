@@ -2,7 +2,7 @@
 export type { GameKey, GameStats, Streak, Streaks } from '@/api/stats'
 
 /** The games in the order the app lists them. */
-export const GAME_KEYS = ['word', 'logic', 'math', 'trivia', 'geo'] as const
+export const GAME_KEYS = ['word', 'logic', 'math', 'trivia', 'geo', 'groups'] as const
 
 /** A badge as the player sees it: its rule, and whether and how far they have earned it. */
 export interface BadgeStatus {

@@ -1,14 +1,15 @@
 # Dayzle
 
-A web platform with five daily puzzle games: a Romanian Wordle, a Queens-style logic game,
-a "Make the Target" math game, a 5-question trivia quiz and a GeoGuesser for Romania.
+A web platform with six daily puzzle games: a Romanian Wordle, a Queens-style logic game,
+a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Romania and Grupuri
+(find 4 hidden groups among 16 words, like NYT Connections).
 
 - `backend/`: REST API under `/api/v1/` (Python 3.14, Django 6.1, Django REST Framework,
   drf-spectacular, PostgreSQL 16)
 - `frontend/`: Vue 3 single-page app (Vite, TypeScript, Vue Router, Pinia, TanStack Query,
   PrimeVue, Google Maps JavaScript API, vue-i18n)
 
-> **First demo (MVP): the five games only.** Everyone plays anonymously; login, subscriptions,
+> **First demo (MVP): the games only.** Everyone plays anonymously; login, subscriptions,
 > archive, leaderboards, stats and friends come after the demo. See [MVP scope](#mvp-scope).
 
 Before contributing, read [CONTRIBUTING.md](CONTRIBUTING.md). Building a game? Follow
@@ -47,6 +48,10 @@ The Trivia question bank lives in `backend/apps/games/trivia/data/questions.json
 questions in six categories, each with 4 choices and the index of the correct one). `seed_dev`
 loads it when the bank is too small; after adding questions, run
 `python manage.py import_questions` (existing questions are kept as they are).
+
+Grupuri boards are written by hand in the admin (Grupuri › Groups puzzles: 4 groups, levels 1 to
+4, 16 different words). `seed_dev` fills empty days from the sample boards in
+`backend/apps/games/groups/data/puzzles.json`.
 
 The GeoGuesser plays random Google Street View panoramas, so nothing from Google is committed:
 each developer's location bank lives only in their database. Put a server key in `.env`
@@ -207,7 +212,7 @@ docker run -p 8080:80 dayzle-frontend
 
 ## MVP scope
 
-The first demo only needs the five games playable. Decisions for the MVP:
+The first demo only needs the games playable. Decisions for the MVP:
 
 - **Play as a guest or with Google.** Each visitor gets a `guest_id` stored in their Django
   session, and play-once is per guest (clearing cookies resets it). A player signed in with
@@ -243,8 +248,8 @@ The first demo only needs the five games playable. Decisions for the MVP:
   the daily). Practice is kept in `PracticeGame`, apart from `GameResult`, so it never uses up or
   blocks the daily game and never counts for leaderboards, stats or streaks. Only games whose
   puzzles a program can make have practice (Word, Sunspots, Math, Geo; `PRACTICE_GAMES` in
-  `frontend/src/shared/games.ts`). Trivia's questions are written by hand, so it has none: its
-  landing page has no Practice button.
+  `frontend/src/shared/games.ts`). Trivia's questions and Grupuri's boards are written by hand,
+  so they have none: their landing pages have no Practice button.
 - **UI library: PrimeVue** (Aura theme).
 
 **After the demo** (already decided): Google login with session cookies, guest results moving

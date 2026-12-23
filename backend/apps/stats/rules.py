@@ -52,7 +52,8 @@ def per_game_badge(game: str, solved: bool, details: dict) -> str | None:
     """The perfect-play badge this game earns, if any.
 
     A hint rules every one of them out. A badge on its own: ``first_try`` (Word), ``flawless``
-    (Logic), ``on_target`` (Math), ``perfect_quiz`` (Trivia), ``bullseye`` (Geo).
+    (Logic), ``on_target`` (Math), ``perfect_quiz`` (Trivia), ``bullseye`` (Geo),
+    ``clean_sweep`` (Grupuri).
     """
     if _had_hints(details):
         return None
@@ -68,4 +69,6 @@ def per_game_badge(game: str, solved: bool, details: dict) -> str | None:
     if game == Game.GEO:
         full = any(guess.get("score") == 1000 for guess in details.get("guesses", []))
         return "bullseye" if full else None
+    if game == Game.GROUPS:
+        return "clean_sweep" if solved and details.get("mistakes", 0) == 0 else None
     return None

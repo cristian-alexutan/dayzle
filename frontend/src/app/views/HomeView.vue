@@ -28,6 +28,7 @@ const TILT: Record<GameKey, string> = {
   math: '-2deg',
   trivia: '3deg',
   geo: '-2.5deg',
+  groups: '2.5deg',
 }
 
 const { t, locale } = useI18n()

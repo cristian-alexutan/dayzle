@@ -36,6 +36,7 @@ LOCAL_APPS = [
     "apps.games.logic",
     "apps.games.math",
     "apps.games.trivia",
+    "apps.games.groups",
     "apps.games.geo",
     "apps.leaderboards",
     "apps.stats",

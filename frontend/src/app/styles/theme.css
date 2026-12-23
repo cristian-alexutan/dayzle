@@ -116,6 +116,12 @@
   --dz-game-geo-page: #eef8ff;
   --dz-game-geo-dot: #cfe7f8;
 
+  --dz-game-groups: #8fdccb;
+  --dz-game-groups-shadow: #6cc4b1;
+  --dz-game-groups-strong: #1d7563;
+  --dz-game-groups-page: #eefaf7;
+  --dz-game-groups-dot: #cdeee6;
+
   /* Game feedback: right place, wrong place, not in the answer, each with its shadow. */
   --dz-correct: #9ed39c;
   --dz-on-correct: #2a2340;
@@ -223,6 +229,10 @@
   --dz-game-geo-page: #111b24;
   --dz-game-geo-dot: #1f3242;
 
+  --dz-game-groups-strong: #8fdccb;
+  --dz-game-groups-page: #0f1d1a;
+  --dz-game-groups-dot: #1e3631;
+
   --dz-absent: #4a4458;
   --dz-on-absent: #e9e5f2;
   --dz-absent-shadow: #2e2a39;
@@ -290,4 +300,12 @@
   --dz-game-strong: var(--dz-game-geo-strong);
   --dz-game-page: var(--dz-game-geo-page);
   --dz-game-dot: var(--dz-game-geo-dot);
+}
+
+.dz-game--groups {
+  --dz-game: var(--dz-game-groups);
+  --dz-game-shadow: var(--dz-game-groups-shadow);
+  --dz-game-strong: var(--dz-game-groups-strong);
+  --dz-game-page: var(--dz-game-groups-page);
+  --dz-game-dot: var(--dz-game-groups-dot);
 }

@@ -1,0 +1,322 @@
+[
+  {
+    "groups": [
+      {
+        "title": "Râuri din România",
+        "words": [
+          "OLT",
+          "MUREȘ",
+          "SIRET",
+          "PRUT"
+        ]
+      },
+      {
+        "title": "Instrumente populare",
+        "words": [
+          "NAI",
+          "CIMPOI",
+          "ȚAMBAL",
+          "CAVAL"
+        ]
+      },
+      {
+        "title": "Mâncăruri tradiționale",
+        "words": [
+          "SARMALE",
+          "MICI",
+          "COZONAC",
+          "MĂMĂLIGĂ"
+        ]
+      },
+      {
+        "title": "___ de mare",
+        "words": [
+          "CAL",
+          "STEA",
+          "ARICI",
+          "LUP"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Anotimpuri",
+        "words": [
+          "PRIMĂVARĂ",
+          "VARĂ",
+          "TOAMNĂ",
+          "IARNĂ"
+        ]
+      },
+      {
+        "title": "Capitale europene",
+        "words": [
+          "VIENA",
+          "PARIS",
+          "ROMA",
+          "LISABONA"
+        ]
+      },
+      {
+        "title": "Pietre prețioase",
+        "words": [
+          "RUBIN",
+          "SAFIR",
+          "SMARALD",
+          "OPAL"
+        ]
+      },
+      {
+        "title": "Planete",
+        "words": [
+          "MARTE",
+          "VENUS",
+          "SATURN",
+          "JUPITER"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Fructe",
+        "words": [
+          "CAISĂ",
+          "PRUNĂ",
+          "GUTUIE",
+          "CIREAȘĂ"
+        ]
+      },
+      {
+        "title": "Munți din România",
+        "words": [
+          "BUCEGI",
+          "FĂGĂRAȘ",
+          "RETEZAT",
+          "CEAHLĂU"
+        ]
+      },
+      {
+        "title": "Scriitori români",
+        "words": [
+          "EMINESCU",
+          "CREANGĂ",
+          "CARAGIALE",
+          "SLAVICI"
+        ]
+      },
+      {
+        "title": "Piese de șah",
+        "words": [
+          "REGE",
+          "NEBUN",
+          "TURN",
+          "CAL"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Păsări",
+        "words": [
+          "BARZĂ",
+          "CIOCÂRLIE",
+          "VULTUR",
+          "PRIVIGHETOARE"
+        ]
+      },
+      {
+        "title": "Unelte",
+        "words": [
+          "CIOCAN",
+          "CLEȘTE",
+          "FIERĂSTRĂU",
+          "ȘURUBELNIȚĂ"
+        ]
+      },
+      {
+        "title": "Orașe din Transilvania",
+        "words": [
+          "SIBIU",
+          "BRAȘOV",
+          "CLUJ",
+          "MEDIAȘ"
+        ]
+      },
+      {
+        "title": "Dansuri românești",
+        "words": [
+          "HORA",
+          "SÂRBA",
+          "CĂLUȘ",
+          "BĂTUTA"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Mobilă",
+        "words": [
+          "MASĂ",
+          "SCAUN",
+          "DULAP",
+          "PAT"
+        ]
+      },
+      {
+        "title": "Sporturi",
+        "words": [
+          "FOTBAL",
+          "TENIS",
+          "HANDBAL",
+          "RUGBY"
+        ]
+      },
+      {
+        "title": "Organe",
+        "words": [
+          "INIMĂ",
+          "FICAT",
+          "PLĂMÂN",
+          "RINICHI"
+        ]
+      },
+      {
+        "title": "Zodii",
+        "words": [
+          "LEU",
+          "RAC",
+          "BERBEC",
+          "PEȘTI"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Legume",
+        "words": [
+          "CEAPĂ",
+          "MORCOV",
+          "ARDEI",
+          "VARZĂ"
+        ]
+      },
+      {
+        "title": "Metale",
+        "words": [
+          "AUR",
+          "ARGINT",
+          "FIER",
+          "CUPRU"
+        ]
+      },
+      {
+        "title": "Monede",
+        "words": [
+          "EURO",
+          "DOLAR",
+          "LIRĂ",
+          "YEN"
+        ]
+      },
+      {
+        "title": "Note muzicale",
+        "words": [
+          "DO",
+          "RE",
+          "MI",
+          "SOL"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Mijloace de transport",
+        "words": [
+          "TRAMVAI",
+          "AVION",
+          "TREN",
+          "VAPOR"
+        ]
+      },
+      {
+        "title": "Băuturi",
+        "words": [
+          "ȚUICĂ",
+          "VIN",
+          "BERE",
+          "CAFEA"
+        ]
+      },
+      {
+        "title": "Meserii",
+        "words": [
+          "BRUTAR",
+          "ZIDAR",
+          "CROITOR",
+          "OLAR"
+        ]
+      },
+      {
+        "title": "Stațiuni de pe litoral",
+        "words": [
+          "MAMAIA",
+          "EFORIE",
+          "NEPTUN",
+          "COSTINEȘTI"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Culori",
+        "words": [
+          "ROȘU",
+          "GALBEN",
+          "VERDE",
+          "MOV"
+        ]
+      },
+      {
+        "title": "Copaci",
+        "words": [
+          "STEJAR",
+          "FAG",
+          "BRAD",
+          "TEI"
+        ]
+      },
+      {
+        "title": "Părți ale casei",
+        "words": [
+          "ACOPERIȘ",
+          "PERETE",
+          "PODEA",
+          "FEREASTRĂ"
+        ]
+      },
+      {
+        "title": "Pictori români",
+        "words": [
+          "GRIGORESCU",
+          "LUCHIAN",
+          "TONITZA",
+          "ANDREESCU"
+        ]
+      }
+    ]
+  }
+]

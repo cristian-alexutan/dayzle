@@ -90,7 +90,7 @@ describe('ProfileView', () => {
     expect(wrapper.find('[data-test="profile-tab-stats"]').attributes('aria-selected')).toBe('true')
     const stats = wrapper.find('[data-test="profile-stats"]')
     expect(stats.find('[data-test="profile-stats-word"]').text()).toContain('75%')
-    expect(stats.findAll('[data-test^="profile-stats-"]')).toHaveLength(5)
+    expect(stats.findAll('[data-test^="profile-stats-"]')).toHaveLength(6)
     expect(wrapper.find('[data-test="profile-streaks"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="badge-grid"]').exists()).toBe(false)
 

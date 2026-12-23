@@ -62,7 +62,7 @@
       },
       "completionist": {
         "name": "Completionist",
-        "rule": "Finish all 5 games on the same day"
+        "rule": "Finish all 6 games on the same day"
       },
       "first_try": {
         "name": "First try",
@@ -83,6 +83,10 @@
       "bullseye": {
         "name": "Bullseye",
         "rule": "Score 1000 in a RoGuesser round"
+      },
+      "clean_sweep": {
+        "name": "Clean sweep",
+        "rule": "Find every group in Grupuri without a mistake"
       }
     }
   },
@@ -226,6 +230,10 @@
       "word": {
         "description": "Guess the 5-letter Romanian word in at most 6 attempts.",
         "title": "Cuvântăl"
+      },
+      "groups": {
+        "title": "Grupuri",
+        "description": "Find the 4 hidden groups among 16 Romanian words."
       }
     },
     "play": "Play",
@@ -463,6 +471,12 @@
       "pin": "Open the map, put your pin where you think the place is and confirm it.",
       "score": "The closer your pin, the more points: up to {round} a round, all of them within {metres} m. The best score is {max}.",
       "hint": "Stuck? A hint draws a circle the place is in. It costs {points} points of that round."
+    },
+    "groups": {
+      "groups": "{words} words make {groups} groups of {size}. Each group has something in common: a theme, a category or wordplay.",
+      "select": "Pick {size} words and submit them. If they form a group, it's revealed.",
+      "mistakes": "You can make {mistakes} mistakes. Groups go from easy (green) to hard (pink).",
+      "score": "Each group found is worth {group} points, and each mistake takes off {mistake}. The best score is {max}."
     }
   },
   "social": {
@@ -615,6 +629,32 @@
     "signIn": "Sign in to see your stats",
     "title": "Stats",
     "winRate": "Win rate",
-    "yours": "Your stats"
+    "yours": "Your stats",
+    "perfectGames": "Games without a mistake"
+  },
+  "groups": {
+    "title": "Grupuri",
+    "loading": "Loading the groups",
+    "noPuzzle": "There's no Grupuri game today. Come back tomorrow!",
+    "prompt": "Make 4 groups of 4 words.",
+    "boardLabel": "Words left",
+    "foundLabel": "Groups found",
+    "mistakesLeft": "No mistakes left | 1 mistake left | {count} mistakes left",
+    "shuffle": "Shuffle",
+    "deselect": "Deselect",
+    "submit": "Submit",
+    "oneAway": "One away! You're one word off.",
+    "alreadyGuessed": "You've already tried these words.",
+    "missed": "Not found",
+    "errors": {
+      "generic": "Something went wrong. Try again."
+    },
+    "result": {
+      "solved": "You found every group!",
+      "lost": "You ran out of mistakes.",
+      "found": "Groups found: {count}/4",
+      "mistakes": "No mistakes | 1 mistake | {count} mistakes",
+      "comeback": "Come back tomorrow for a new game!"
+    }
   }
 }

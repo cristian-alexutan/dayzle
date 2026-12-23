@@ -21,6 +21,8 @@ from .models import BadgeDefinition, UserBadge
 # Trivia keeps its score in half points (``games.trivia.rules.SCORE_SCALE``); stats reads only
 # results, not the games, so the scale is repeated here.
 TRIVIA_SCORE_SCALE = 2
+# Grupuri's best score: every group found without a mistake (``games.groups.rules.MAX_SCORE``).
+GROUPS_MAX_SCORE = 100
 
 
 @dataclass(frozen=True)
@@ -139,6 +141,13 @@ class GeoStats:
 
 
 @dataclass(frozen=True)
+class GroupsStats:
+    played: int = 0
+    win_rate: int | None = None
+    perfect_games: int = 0
+
+
+@dataclass(frozen=True)
 class UserGameStats:
     """The stats of every game; a game never played has ``played`` 0 and no averages."""
 
@@ -147,6 +156,7 @@ class UserGameStats:
     math: MathStats
     trivia: TriviaStats
     geo: GeoStats
+    groups: GroupsStats
 
 
 def _rounded(value: float | None, scale: int = 1) -> float | None:
@@ -155,13 +165,14 @@ def _rounded(value: float | None, scale: int = 1) -> float | None:
 
 
 def get_user_game_stats(user) -> UserGameStats:
-    """The user's stats for all five games, over every finished game.
+    """The user's stats for every game, over every finished game.
 
     Daily and archive games count, and so do failed and given-up ones, with the ``score`` and
     ``solved`` their game gave them. Word attempts and Logic solve times are averaged over
     solved games only: a given-up Logic game has no solve time.
     """
     solved = Q(solved=True)
+    perfect_groups = Q(daily_puzzle__game=Game.GROUPS, score=GROUPS_MAX_SCORE)
     guesses = Func(
         F("details__guesses"), function="jsonb_array_length", output_field=IntegerField()
     )
@@ -178,11 +189,13 @@ def get_user_game_stats(user) -> UserGameStats:
             avg_solve_ms=Avg("duration_ms", filter=solved),
             best_solve_ms=Min("duration_ms", filter=solved),
             avg_attempts=Avg(guesses, filter=solved & Q(daily_puzzle__game=Game.WORD)),
+            perfect_count=Count("pk", filter=perfect_groups),
         )
     )
     by_game = {row["daily_puzzle__game"]: row for row in rows}
-    word, logic, math, trivia, geo = (
-        by_game.get(game) for game in (Game.WORD, Game.LOGIC, Game.MATH, Game.TRIVIA, Game.GEO)
+    word, logic, math, trivia, geo, groups = (
+        by_game.get(game)
+        for game in (Game.WORD, Game.LOGIC, Game.MATH, Game.TRIVIA, Game.GEO, Game.GROUPS)
     )
     return UserGameStats(
         word=WordStats(
@@ -221,4 +234,11 @@ def get_user_game_stats(user) -> UserGameStats:
         )
         if geo
         else GeoStats(),
+        groups=GroupsStats(
+            played=groups["played"],
+            win_rate=round(100 * groups["solved_count"] / groups["played"]),
+            perfect_games=groups["perfect_count"],
+        )
+        if groups
+        else GroupsStats(),
     )

@@ -38,6 +38,14 @@ describe('GameStatsList', () => {
     ])
   })
 
+  it("shows Grupuri's win rate and games without a mistake", () => {
+    expect(rows('groups')).toEqual([
+      ['Jocuri jucate', '5'],
+      ['Rată de câștig', '60%'],
+      ['Jocuri fără greșeli', '2'],
+    ])
+  })
+
   it('shows a dash for what a game never played has nothing to average', () => {
     expect(rows('geo')).toEqual([
       ['Jocuri jucate', '0'],

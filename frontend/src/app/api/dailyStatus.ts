@@ -51,7 +51,12 @@ export function useDailyStatusesQuery() {
 /** Cuvântăl's tries. */
 export const WORD_TRIES = 6
 /** The best score of the games scored out of a fixed maximum (Trivia's in questions). */
-export const MAX_SCORE: Partial<Record<GameKey, number>> = { math: 1000, trivia: 5, geo: 5000 }
+export const MAX_SCORE: Partial<Record<GameKey, number>> = {
+  math: 1000,
+  trivia: 5,
+  geo: 5000,
+  groups: 100,
+}
 /** Trivia stores half points (a hinted answer is worth half a point). */
 const TRIVIA_SCALE = 2
 

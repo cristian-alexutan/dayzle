@@ -33,6 +33,7 @@ describe('dailyResult', () => {
   it('gives the maximum only to the games that have one', () => {
     expect(dailyResult('math', day({ score: 850 }))).toMatchObject({ score: 850, max: 1000 })
     expect(dailyResult('geo', day({ score: 4200 }))).toMatchObject({ score: 4200, max: 5000 })
+    expect(dailyResult('groups', day({ score: 85 }))).toMatchObject({ score: 85, max: 100 })
     expect(dailyResult('logic', day({ score: 900 }))).toMatchObject({ score: 900, max: null })
   })
 

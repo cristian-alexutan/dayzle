@@ -1,6 +1,6 @@
-// The five daily games: their keys, icons and the rules shown on their landing page and in game.
+// The daily games: their keys, icons and the rules shown on their landing page and in game.
 
-export const GAME_KEYS = ['word', 'logic', 'math', 'trivia', 'geo'] as const
+export const GAME_KEYS = ['word', 'logic', 'math', 'trivia', 'geo', 'groups'] as const
 
 export type GameKey = (typeof GAME_KEYS)[number]
 
@@ -15,12 +15,13 @@ export const GAME_ICONS: Record<GameKey, string> = {
   math: 'pi pi-bullseye',
   trivia: 'pi pi-question',
   geo: 'pi pi-map-marker',
+  groups: 'pi pi-objects-column',
 }
 
 /**
  * The games with a practice mode: those whose puzzles a program can make (a generator, or a bank
- * far larger than the dailies need). Trivia's questions are written by hand, so it has none; its
- * landing page has no Practice button.
+ * far larger than the dailies need). Trivia's questions and Grupuri's boards are written by hand,
+ * so they have none; their landing pages have no Practice button.
  */
 export const PRACTICE_GAMES: readonly GameKey[] = ['word', 'logic', 'math', 'geo']
 
@@ -138,6 +139,20 @@ export const GAME_RULES: Record<GameKey, RuleSectionSpec[]> = {
         { icon: 'pi pi-star', key: 'score', params: { round: 1000, max: 5000, metres: 25 } },
         { icon: 'pi pi-lightbulb', key: 'hint', params: { points: 300 } },
       ],
+    },
+  ],
+  groups: [
+    {
+      heading: 'rules',
+      rules: [
+        { icon: 'pi pi-objects-column', key: 'groups', params: { words: 16, groups: 4, size: 4 } },
+        { icon: 'pi pi-check-square', key: 'select', params: { size: 4 } },
+        { icon: 'pi pi-times-circle', key: 'mistakes', params: { mistakes: 4 } },
+      ],
+    },
+    {
+      heading: 'scoring',
+      rules: [{ icon: 'pi pi-star', key: 'score', params: { group: 25, mistake: 5, max: 100 } }],
     },
   ],
 }

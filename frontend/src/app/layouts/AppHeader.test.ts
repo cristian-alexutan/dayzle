@@ -87,7 +87,14 @@ describe('AppHeader', () => {
         const streak = { current: 0, best: 0 }
         return jsonResponse(200, {
           platform: { current: 12, best: 21 },
-          games: { word: streak, logic: streak, math: streak, trivia: streak, geo: streak },
+          games: {
+            word: streak,
+            logic: streak,
+            math: streak,
+            trivia: streak,
+            geo: streak,
+            groups: streak,
+          },
         })
       }
       if (url.includes('/logout/')) signedIn = false
