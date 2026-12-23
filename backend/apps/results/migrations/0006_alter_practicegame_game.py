@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='practicegame',
             name='game',
-            field=models.CharField(choices=[('word', 'Word'), ('logic', 'Logic'), ('math', 'Math'), ('trivia', 'Trivia'), ('geo', 'GeoGuesser'), ('groups', 'Grupuri')], max_length=16),
+            field=models.CharField(choices=[('word', 'Word'), ('logic', 'Logic'), ('math', 'Math'), ('trivia', 'Trivia'), ('geo', 'GeoGuesser'), ('groups', 'Patru')], max_length=16),
         ),
     ]

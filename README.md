@@ -1,7 +1,7 @@
 # Dayzle
 
 A web platform with six daily puzzle games: a Romanian Wordle, a Queens-style logic game,
-a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Romania and Grupuri
+a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Romania and Patru
 (find 4 hidden groups among 16 words, like NYT Connections).
 
 - `backend/`: REST API under `/api/v1/` (Python 3.14, Django 6.1, Django REST Framework,
@@ -49,7 +49,7 @@ questions in six categories, each with 4 choices and the index of the correct on
 loads it when the bank is too small; after adding questions, run
 `python manage.py import_questions` (existing questions are kept as they are).
 
-Grupuri boards are written by hand in the admin (Grupuri › Groups puzzles: 4 groups, levels 1 to
+Patru boards are written by hand in the admin (Games_Groups › Groups puzzles: 4 groups, levels 1 to
 4, 16 different words). `seed_dev` fills empty days from the sample boards in
 `backend/apps/games/groups/data/puzzles.json`.
 
@@ -248,7 +248,7 @@ The first demo only needs the games playable. Decisions for the MVP:
   the daily). Practice is kept in `PracticeGame`, apart from `GameResult`, so it never uses up or
   blocks the daily game and never counts for leaderboards, stats or streaks. Only games whose
   puzzles a program can make have practice (Word, Sunspots, Math, Geo; `PRACTICE_GAMES` in
-  `frontend/src/shared/games.ts`). Trivia's questions and Grupuri's boards are written by hand,
+  `frontend/src/shared/games.ts`). Trivia's questions and Patru's boards are written by hand,
   so they have none: their landing pages have no Practice button.
 - **UI library: PrimeVue** (Aura theme).
 

@@ -1347,7 +1347,7 @@ export interface components {
          *     * `math` - Math
          *     * `trivia` - Trivia
          *     * `geo` - GeoGuesser
-         *     * `groups` - Grupuri
+         *     * `groups` - Patru
          * @enum {string}
          */
         GameEnum: "word" | "logic" | "math" | "trivia" | "geo" | "groups";

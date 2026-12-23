@@ -20,7 +20,7 @@ export const GAME_ICONS: Record<GameKey, string> = {
 
 /**
  * The games with a practice mode: those whose puzzles a program can make (a generator, or a bank
- * far larger than the dailies need). Trivia's questions and Grupuri's boards are written by hand,
+ * far larger than the dailies need). Trivia's questions and Patru's boards are written by hand,
  * so they have none; their landing pages have no Practice button.
  */
 export const PRACTICE_GAMES: readonly GameKey[] = ['word', 'logic', 'math', 'geo']

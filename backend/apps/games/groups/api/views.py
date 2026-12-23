@@ -1,4 +1,4 @@
-"""API views for the Grupuri game app."""
+"""API views for the Patru game app."""
 
 from datetime import date
 

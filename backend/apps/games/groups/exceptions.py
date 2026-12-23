@@ -1,4 +1,4 @@
-"""Domain errors raised by the Grupuri game app."""
+"""Domain errors raised by the Patru game app."""
 
 from apps.common.exceptions import DomainError
 

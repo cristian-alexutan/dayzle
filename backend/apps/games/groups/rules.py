@@ -1,4 +1,4 @@
-"""The rules of Grupuri: 16 words hide 4 groups of 4. Pure code, no database."""
+"""The rules of Patru: 16 words hide 4 groups of 4. Pure code, no database."""
 
 import random
 from collections.abc import Iterable

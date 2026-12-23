@@ -86,7 +86,7 @@
       },
       "clean_sweep": {
         "name": "Clean sweep",
-        "rule": "Find every group in Grupuri without a mistake"
+        "rule": "Find every group in Patru without a mistake"
       }
     }
   },
@@ -232,7 +232,7 @@
         "title": "Cuvântăl"
       },
       "groups": {
-        "title": "Grupuri",
+        "title": "Patru",
         "description": "Find the 4 hidden groups among 16 Romanian words."
       }
     },
@@ -633,9 +633,9 @@
     "perfectGames": "Games without a mistake"
   },
   "groups": {
-    "title": "Grupuri",
+    "title": "Patru",
     "loading": "Loading the groups",
-    "noPuzzle": "There's no Grupuri game today. Come back tomorrow!",
+    "noPuzzle": "There's no Patru game today. Come back tomorrow!",
     "prompt": "Make 4 groups of 4 words.",
     "boardLabel": "Words left",
     "foundLabel": "Groups found",

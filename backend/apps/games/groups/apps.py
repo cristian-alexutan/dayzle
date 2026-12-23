@@ -11,4 +11,4 @@ class GamesGroupsConfig(AppConfig):
         from .models import GroupsPuzzle
         from .services import seed_puzzle
 
-        register_game(key="groups", name="Grupuri", content_model=GroupsPuzzle, seed=seed_puzzle)
+        register_game(key="groups", name="Patru", content_model=GroupsPuzzle, seed=seed_puzzle)

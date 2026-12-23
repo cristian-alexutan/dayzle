@@ -86,7 +86,7 @@
       },
       "clean_sweep": {
         "name": "Curat",
-        "rule": "Găsește toate grupurile la Grupuri fără nicio greșeală"
+        "rule": "Găsește toate grupurile la Patru fără nicio greșeală"
       }
     }
   },
@@ -232,7 +232,7 @@
         "title": "Cuvântăl"
       },
       "groups": {
-        "title": "Grupuri",
+        "title": "Patru",
         "description": "Găsește cele 4 grupuri ascunse printre 16 cuvinte românești."
       }
     },
@@ -633,9 +633,9 @@
     "perfectGames": "Jocuri fără greșeli"
   },
   "groups": {
-    "title": "Grupuri",
+    "title": "Patru",
     "loading": "Se încarcă grupurile",
-    "noPuzzle": "Nu există joc Grupuri pentru azi. Revino mâine!",
+    "noPuzzle": "Nu există joc Patru pentru azi. Revino mâine!",
     "prompt": "Formează 4 grupuri a câte 4 cuvinte.",
     "boardLabel": "Cuvintele rămase",
     "foundLabel": "Grupurile găsite",

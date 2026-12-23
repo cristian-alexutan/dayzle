@@ -2,7 +2,7 @@
 
 Dayzle: a web platform with six daily puzzle games: Cuvântăl (a Romanian Wordle), a Queens-style
 logic game, a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Romania and
-Grupuri (find 4 hidden groups among 16 words, like NYT Connections).
+Patru (find 4 hidden groups among 16 words, like NYT Connections).
 
 - `backend/`: REST API. Python 3.14, Django 6.1, Django REST Framework, PostgreSQL 16,
   drf-spectacular.
@@ -21,7 +21,7 @@ today's puzzle is playable; one `GameResult` per player and puzzle holds progres
 every 15 s while the game is visible, gaps capped at 30 s). Subscribers and admins (the
 `IsSubscriber` permission from `apps.common.permissions`) can practice: rounds kept in
 `results.PracticeGame`, never in `GameResult`, so practice never counts (Word, Logic, Math and
-Geo, listed in `PRACTICE_GAMES` in `frontend/src/shared/games.ts`; Trivia and Grupuri have none,
+Geo, listed in `PRACTICE_GAMES` in `frontend/src/shared/games.ts`; Trivia and Patru have none,
 since their content is written by hand). Archive, leaderboards, stats and friends are deferred:
 don't build them unless asked.
 

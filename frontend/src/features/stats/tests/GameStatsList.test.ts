@@ -38,7 +38,7 @@ describe('GameStatsList', () => {
     ])
   })
 
-  it("shows Grupuri's win rate and games without a mistake", () => {
+  it("shows Patru's win rate and games without a mistake", () => {
     expect(rows('groups')).toEqual([
       ['Jocuri jucate', '5'],
       ['Rată de câștig', '60%'],

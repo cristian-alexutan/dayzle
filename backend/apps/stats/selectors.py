@@ -21,7 +21,7 @@ from .models import BadgeDefinition, UserBadge
 # Trivia keeps its score in half points (``games.trivia.rules.SCORE_SCALE``); stats reads only
 # results, not the games, so the scale is repeated here.
 TRIVIA_SCORE_SCALE = 2
-# Grupuri's best score: every group found without a mistake (``games.groups.rules.MAX_SCORE``).
+# Patru's best score: every group found without a mistake (``games.groups.rules.MAX_SCORE``).
 GROUPS_MAX_SCORE = 100
 
 

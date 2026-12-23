@@ -1,4 +1,4 @@
-"""Django admin registration for the Grupuri game app."""
+"""Django admin registration for the Patru game app."""
 
 from django import forms
 from django.contrib import admin, messages

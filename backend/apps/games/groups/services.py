@@ -1,4 +1,4 @@
-"""Write operations and business rules for the Grupuri game app."""
+"""Write operations and business rules for the Patru game app."""
 
 import json
 import uuid

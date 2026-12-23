@@ -1,4 +1,4 @@
-"""API routes for the Grupuri game app."""
+"""API routes for the Patru game app."""
 
 from django.urls import path
 

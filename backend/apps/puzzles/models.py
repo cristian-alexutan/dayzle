@@ -11,7 +11,7 @@ class Game(models.TextChoices):
     MATH = "math", "Math"
     TRIVIA = "trivia", "Trivia"
     GEO = "geo", "GeoGuesser"
-    GROUPS = "groups", "Grupuri"
+    GROUPS = "groups", "Patru"
 
 
 class DailyPuzzle(TimeStampedModel):

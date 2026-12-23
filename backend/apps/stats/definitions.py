@@ -43,7 +43,7 @@ BADGES: tuple[BadgeSpec, ...] = (
     BadgeSpec(
         "clean_sweep",
         "Clean sweep",
-        "Find all 4 groups in Grupuri with no mistakes.",
+        "Find all 4 groups in Patru with no mistakes.",
         game="groups",
     ),
 )

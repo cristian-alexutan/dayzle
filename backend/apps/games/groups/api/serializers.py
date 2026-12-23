@@ -1,4 +1,4 @@
-"""API serializers for the Grupuri game app."""
+"""API serializers for the Patru game app."""
 
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers

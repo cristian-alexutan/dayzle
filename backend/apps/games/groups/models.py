@@ -1,4 +1,4 @@
-"""Database models for the Grupuri game app."""
+"""Database models for the Patru game app."""
 
 from django.db import models
 
