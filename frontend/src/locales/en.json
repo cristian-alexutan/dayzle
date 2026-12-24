@@ -62,7 +62,7 @@
       },
       "completionist": {
         "name": "Completionist",
-        "rule": "Finish all 5 games on the same day"
+        "rule": "Finish all 6 games on the same day"
       },
       "first_try": {
         "name": "First try",
@@ -84,6 +84,46 @@
         "name": "Bullseye",
         "rule": "Score 1000 in a RoGuesser round"
       }
+    }
+  },
+  "between": {
+    "title": "Printre cuvinte",
+    "loading": "Loading the game",
+    "noPuzzle": "There is no word for today. Come back tomorrow!",
+    "attempt": "Guess {count} of {max}",
+    "before": "Words before the secret",
+    "after": "Words after the secret",
+    "distance": "{count} word | {count} words",
+    "about": "≈ {distance}",
+    "guess": {
+      "field": "Your guess",
+      "placeholder": "Type a word",
+      "send": "Guess"
+    },
+    "hint": {
+      "label": "Hint",
+      "startsWith": "The secret starts with",
+      "nothingLeft": "You have all the letters. You can do it!"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "invalid": "Type a single word, with Romanian letters only",
+      "not_a_word": "The word is not in the dictionary. Did you type its diacritics?",
+      "out_of_range": "The word must be between “{start}” and “{end}”"
+    },
+    "practice": {
+      "title": "Printre cuvinte · Practice",
+      "lost": "You'll get the next one!",
+      "newWord": "New word",
+      "playAgain": "Play again"
+    },
+    "result": {
+      "answer": "The secret word",
+      "guesses": "No guesses | 1 guess | {count} guesses",
+      "hints": "No hints | 1 hint | {count} hints",
+      "lost": "Try again tomorrow!",
+      "see": "See result",
+      "won": "Congratulations!"
     }
   },
   "common": {
@@ -226,10 +266,14 @@
       "word": {
         "description": "Guess the 5-letter Romanian word in at most 6 attempts.",
         "title": "Cuvântăl"
+      },
+      "between": {
+        "description": "Find the secret word hidden in the dictionary between two others, in at most 10 guesses.",
+        "title": "Printre cuvinte"
       }
     },
     "play": "Play",
-    "subtitle": "Five fresh daily puzzles every day. Pick a game and start playing!",
+    "subtitle": "Six fresh daily puzzles every day. Pick a game and start playing!",
     "title": "Today's games",
     "greeting": "Hi, {name}!",
     "progress": "{done} of {total} done",
@@ -462,6 +506,14 @@
       "pin": "Open the map, put your pin where you think the place is and confirm it.",
       "score": "The closer your pin, the more points: up to {round} a round, all of them within {metres} m. The best score is {max}.",
       "hint": "Stuck? A hint draws a circle the place is in. It costs {points} points of that round."
+    },
+    "between": {
+      "secret": "A secret Romanian word hides in the dictionary between two words, each about 10,000 words away from it.",
+      "guess": "Type a word between them, with its diacritics. You learn whether the secret is above or below it, and how many words away. You have {max} guesses, and refused words don't count.",
+      "forms": "You can try any form of a word, but the secret is always a well-known word in its dictionary form.",
+      "order": "Only alphabetical order matters: ă and â come after a, î after i, ș after s and ț after t.",
+      "score": "Solving on the first try is worth {max} points, and each extra guess costs 1. A solved word always gets at least 1 point.",
+      "hint": "Stuck? A hint reveals the next letter of the secret. Each hint costs {points} points."
     }
   },
   "social": {

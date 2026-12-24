@@ -1,6 +1,6 @@
 // Types of the Archive feature.
 
-export type GameKey = 'word' | 'logic' | 'math' | 'trivia' | 'geo'
+export type GameKey = 'word' | 'logic' | 'math' | 'trivia' | 'geo' | 'between'
 
 export type ArchiveStatus = 'not_played' | 'in_progress' | 'completed'
 

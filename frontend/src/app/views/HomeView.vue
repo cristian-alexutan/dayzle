@@ -1,5 +1,5 @@
 <!--
-  HomeView: the five daily games as sticker cards, each in its own color with today's status
+  HomeView: the six daily games as sticker cards, each in its own color with today's status
   (not played, in progress, or the result) and the way in: Play, Continue or See result (practice
   and the archive are on the game's landing page). Above them today's date, a greeting and how many games are done;
   beside them the player's daily streak (guests are asked to sign in instead).
@@ -14,12 +14,7 @@ import LockedPage from '@/shared/components/LockedPage.vue'
 import StreakBadge from '@/shared/components/StreakBadge.vue'
 import { GAME_ICONS, GAME_KEYS, gameThemeClass, type GameKey } from '@/shared/games'
 
-import {
-  dailyResult,
-  useDailyStatusesQuery,
-  WORD_TRIES,
-  type DailyStatus,
-} from '../api/dailyStatus'
+import { dailyResult, useDailyStatusesQuery, type DailyStatus } from '../api/dailyStatus'
 
 /** Each game's sticker is tilted a little, each its own way. */
 const TILT: Record<GameKey, string> = {
@@ -28,6 +23,7 @@ const TILT: Record<GameKey, string> = {
   math: '-2deg',
   trivia: '3deg',
   geo: '-2.5deg',
+  between: '2.5deg',
 }
 
 const { t, locale } = useI18n()
@@ -68,9 +64,9 @@ function statusLabel(game: GameKey): string | null {
   if (daily.status === 'in_progress') return t('home.status.inProgress')
   const result = dailyResult(game, daily)
   if (result.outcome === 'gaveUp') return t('home.status.gaveUp')
-  if (game === 'word') {
+  if (result.maxTries !== null) {
     return result.tries
-      ? t('home.status.tries', { count: result.tries, max: WORD_TRIES })
+      ? t('home.status.tries', { count: result.tries, max: result.maxTries })
       : t('home.status.notSolved')
   }
   const score = result.score ?? 0

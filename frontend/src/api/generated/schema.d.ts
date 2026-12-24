@@ -55,6 +55,157 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/between/{day}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The player's board for the day. Opening it the first time starts the clock. */
+        get: operations["v1_games_between_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/between/{day}/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description End the game as failed; the board comes back with the secret (409 if already finished). */
+        post: operations["v1_games_between_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/between/{day}/guess/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Send a guess; the board comes back with its place and distance (the answer once finished). */
+        post: operations["v1_games_between_guess_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/between/{day}/hint/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Reveal the next letter of the secret (409 ``nothing_to_hint`` if all are known). */
+        post: operations["v1_games_between_hint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/between/practice/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The subscriber's current practice board (subscribers and admins only). */
+        get: operations["v1_games_between_practice_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/between/practice/give-up/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description End the practice unsolved; the board comes back with the secret. */
+        post: operations["v1_games_between_practice_give_up_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/between/practice/guess/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_games_between_practice_guess_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/between/practice/hint/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_games_between_practice_hint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/between/practice/new/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Start a new practice with another random secret, finished or not. */
+        post: operations["v1_games_between_practice_new_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/geo/{day}/": {
         parameters: {
             query?: never;
@@ -1124,7 +1275,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The signed-in user's stats for all five games (guests have none). */
+        /** @description The signed-in user's stats for all six games (guests have none). */
         get: operations["v1_stats_games_retrieve"];
         put?: never;
         post?: never;
@@ -1260,6 +1411,77 @@ export interface components {
             /** Format: date-time */
             readonly awarded_at: string | null;
         };
+        /** @description The player's daily board: a board with its day and, once finished, its time. */
+        BetweenGame: {
+            status: components["schemas"]["StatusEnum"];
+            start: string;
+            end: string;
+            readonly range_side: number;
+            readonly max_attempts: number;
+            readonly guesses: components["schemas"]["BetweenGuess"][];
+            readonly known_prefix: string;
+            readonly hints_used: number;
+            readonly hint_penalty: number;
+            readonly answer: string | null;
+            readonly solved: boolean | null;
+            readonly score: number | null;
+            given_up: boolean;
+            /** Format: date */
+            date: string;
+            readonly duration_ms: number | null;
+        };
+        BetweenGuess: {
+            word: string;
+            /**
+             * @description Where the guess is in the dictionary, compared with the secret.
+             *
+             *     * `before` - before
+             *     * `after` - after
+             *     * `correct` - correct
+             */
+            position: components["schemas"]["PositionEnum"];
+            /** @description How many dictionary words away the secret is. */
+            distance: number;
+        };
+        BetweenGuessInput: {
+            guess: string;
+        };
+        /**
+         * @description A board. ``answer``, ``solved`` and ``score`` stay null until the game ends.
+         *
+         *     ``start`` and ``end`` are the two words the game starts from, each about ``range_side``
+         *     dictionary words away from the secret. ``known_prefix``: the secret's first letters the
+         *     player knows, from hints or because both ends of the range start with them. Each of the
+         *     ``hints_used`` costs ``hint_penalty`` points when the game is solved. ``given_up``: the
+         *     player gave up (the game is completed, unsolved).
+         */
+        BetweenPractice: {
+            status: components["schemas"]["StatusEnum"];
+            start: string;
+            end: string;
+            readonly range_side: number;
+            readonly max_attempts: number;
+            readonly guesses: components["schemas"]["BetweenGuess"][];
+            readonly known_prefix: string;
+            readonly hints_used: number;
+            readonly hint_penalty: number;
+            readonly answer: string | null;
+            readonly solved: boolean | null;
+            readonly score: number | null;
+            given_up: boolean;
+        };
+        /** @description The same stats as Word's: both are won or lost in a number of guesses. */
+        BetweenStats: {
+            /** @description Games finished, given-up ones included. */
+            played: number;
+            /** @description Percent of games won, 0 to 100; given-up games are losses. */
+            win_rate: number | null;
+            /**
+             * Format: double
+             * @description Average guesses of the games won.
+             */
+            avg_attempts: number | null;
+        };
         Bounds: {
             /** Format: double */
             south: number;
@@ -1322,7 +1544,7 @@ export interface components {
             /** @description The stored score (Trivia keeps half points: 0 to 10). */
             readonly score: number | null;
             readonly duration_ms: number | null;
-            /** @description How many guesses the game took, for games that keep them (Word, GeoGuesser). */
+            /** @description How many guesses the game took, for games that keep them (Word, Geo, Between). */
             readonly guesses: number | null;
         };
         /**
@@ -1373,9 +1595,10 @@ export interface components {
          *     * `math` - Math
          *     * `trivia` - Trivia
          *     * `geo` - GeoGuesser
+         *     * `between` - Between
          * @enum {string}
          */
-        GameEnum: "word" | "logic" | "math" | "trivia" | "geo";
+        GameEnum: "word" | "logic" | "math" | "trivia" | "geo" | "between";
         /**
          * @description The signed-in user's stats per game, over daily and archive games.
          *
@@ -1387,6 +1610,7 @@ export interface components {
             math: components["schemas"]["MathStats"];
             trivia: components["schemas"]["TriviaStats"];
             geo: components["schemas"]["GeoStats"];
+            between: components["schemas"]["BetweenStats"];
         };
         /** @description One streak per game: days in a row that game was finished on its own puzzle day. */
         GameStreaks: {
@@ -1395,6 +1619,7 @@ export interface components {
             math: components["schemas"]["Streak"];
             trivia: components["schemas"]["Streak"];
             geo: components["schemas"]["Streak"];
+            between: components["schemas"]["Streak"];
         };
         /** @description The player's daily game; ``duration_ms`` stays null until the game ends. */
         GeoGame: {
@@ -1634,6 +1859,13 @@ export interface components {
             /** Format: double */
             lng: number;
         };
+        /**
+         * @description * `before` - before
+         *     * `after` - after
+         *     * `correct` - correct
+         * @enum {string}
+         */
+        PositionEnum: "before" | "after" | "correct";
         /** @description Whether a new sun was rejected, the suns it conflicts with, and the updated board. */
         PracticeCellResult: {
             rejected: boolean;
@@ -1926,6 +2158,197 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionState"];
+                };
+            };
+        };
+    };
+    v1_games_between_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetweenGame"];
+                };
+            };
+        };
+    };
+    v1_games_between_give_up_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetweenGame"];
+                };
+            };
+        };
+    };
+    v1_games_between_guess_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BetweenGuessInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BetweenGuessInput"];
+                "multipart/form-data": components["schemas"]["BetweenGuessInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetweenGame"];
+                };
+            };
+        };
+    };
+    v1_games_between_hint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetweenGame"];
+                };
+            };
+        };
+    };
+    v1_games_between_practice_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetweenPractice"];
+                };
+            };
+        };
+    };
+    v1_games_between_practice_give_up_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetweenPractice"];
+                };
+            };
+        };
+    };
+    v1_games_between_practice_guess_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BetweenGuessInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BetweenGuessInput"];
+                "multipart/form-data": components["schemas"]["BetweenGuessInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetweenPractice"];
+                };
+            };
+        };
+    };
+    v1_games_between_practice_hint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetweenPractice"];
+                };
+            };
+        };
+    };
+    v1_games_between_practice_new_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetweenPractice"];
                 };
             };
         };

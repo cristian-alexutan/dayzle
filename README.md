@@ -1,14 +1,15 @@
 # Dayzle
 
-A web platform with five daily puzzle games: a Romanian Wordle, a Queens-style logic game,
-a "Make the Target" math game, a 5-question trivia quiz and a GeoGuesser for Romania.
+A web platform with six daily puzzle games: a Romanian Wordle, a Queens-style logic game,
+a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Romania and
+"Printre cuvinte" (find the secret word between two dictionary words).
 
 - `backend/`: REST API under `/api/v1/` (Python 3.14, Django 6.1, Django REST Framework,
   drf-spectacular, PostgreSQL 16)
 - `frontend/`: Vue 3 single-page app (Vite, TypeScript, Vue Router, Pinia, TanStack Query,
   PrimeVue, Google Maps JavaScript API, vue-i18n)
 
-> **First demo (MVP): the five games only.** Everyone plays anonymously; login, subscriptions,
+> **First demo (MVP): the daily games only.** Everyone plays anonymously; login, subscriptions,
 > archive, leaderboards, stats and friends come after the demo. See [MVP scope](#mvp-scope).
 
 Before contributing, read [CONTRIBUTING.md](CONTRIBUTING.md). Building a game? Follow
@@ -42,6 +43,13 @@ The Word game's word lists live in `backend/apps/games/word/data/` (`guesses.txt
 form of the official Romanian word list, LOC 5.0 from [dexonline](https://dexonline.ro/scrabble);
 `answers.txt`: hand-checked common words). `seed_dev` loads them into an empty
 database; after editing the files, run `python manage.py import_words` again.
+
+"Printre cuvinte" (the Between game) uses the whole dictionary, in `backend/apps/games/between/data/`:
+`dictionary.txt.gz` has all 679,589 forms of LOC 5.0, with `*` after dictionary forms, and
+`answers.txt` the hand-picked secrets. `seed_dev` loads them into an empty database (about half a
+minute, once); after editing the files, or on a new server, run `python manage.py import_dictionary`.
+Secrets must be dictionary forms with 10,000 words before and after them; admins can mark more in
+Django admin.
 
 The Trivia question bank lives in `backend/apps/games/trivia/data/questions.json` (Romanian
 questions in six categories, each with 4 choices and the index of the correct one). `seed_dev`
@@ -207,7 +215,7 @@ docker run -p 8080:80 dayzle-frontend
 
 ## MVP scope
 
-The first demo only needs the five games playable. Decisions for the MVP:
+The first demo only needs the daily games playable. Decisions for the MVP:
 
 - **Play as a guest or with Google.** Each visitor gets a `guest_id` stored in their Django
   session, and play-once is per guest (clearing cookies resets it). A player signed in with
@@ -236,7 +244,7 @@ The first demo only needs the five games playable. Decisions for the MVP:
   submit.
 - **Practice for subscribers.** A signed-in user subscribes or cancels on their profile page, and
   an admin can tick `is_subscriber` on a user in Django admin (no payments yet). Subscribers and
-  admins can practice a game as often as they like (`/games/<game>/practice`, for all five games)
+  admins can practice a game as often as they like (`/games/<game>/practice`, for all six games)
   with a random puzzle that is never a daily one from today on (Math generates a fresh one, of a
   random difficulty; a Trivia practice uses no question of today's or a coming day's quiz; Geo is
   played in a region the player picks: Romania, the default, or one of seven cities; Sunspots
@@ -273,7 +281,7 @@ backend/
     puzzles/              daily puzzle storage by date, play-once rule, daily reset
     results/              result records shared by all games
     games/
-      word/ logic/ math/ trivia/ geo/
+      word/ logic/ math/ trivia/ geo/ between/
     leaderboards/         daily and friends-only rankings
     stats/                streaks, per-game stats, badges
     subscriptions/        status, archive access, admin activate/cancel
@@ -340,7 +348,7 @@ frontend/src/
     utils/
   features/
     auth/               Google login, guest identity, route guards
-    word/ logic/ math/ trivia/ geo/
+    word/ logic/ math/ trivia/ geo/ between/
     leaderboards/
     stats/              profile, streaks, badges
     social/             friends

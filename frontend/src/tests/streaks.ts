@@ -7,7 +7,14 @@ const zero = { current: 0, best: 0 }
 export function makeStreaks(overrides: Partial<Streaks> = {}): Streaks {
   return {
     platform: { current: 4, best: 9 },
-    games: { word: { current: 3, best: 5 }, logic: zero, math: zero, trivia: zero, geo: zero },
+    games: {
+      word: { current: 3, best: 5 },
+      logic: zero,
+      math: zero,
+      trivia: zero,
+      geo: zero,
+      between: zero,
+    },
     ...overrides,
   }
 }
@@ -20,6 +27,7 @@ export function makeGameStats(overrides: Partial<GameStats> = {}): GameStats {
     math: { played: 0, avg_score: null, exact_solves: 0 },
     trivia: { played: 3, avg_score: 3.5, perfect_quizzes: 1 },
     geo: { played: 0, avg_score: null, best_score: null },
+    between: { played: 0, win_rate: null, avg_attempts: null },
     ...overrides,
   }
 }

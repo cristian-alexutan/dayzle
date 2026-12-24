@@ -49,7 +49,7 @@ afterEach(() => {
 })
 
 describe('app router and layout', () => {
-  it('defines routes for home, profile, login, friends, archive, all five games and their leaderboards', () => {
+  it('defines routes for home, profile, login, friends, archive, all six games and their leaderboards', () => {
     const paths = appRoutes.map((route) => route.path)
     expect(paths).toEqual([
       '/',
@@ -57,7 +57,7 @@ describe('app router and layout', () => {
       '/login',
       '/friends',
       '/archive',
-      '/games/:game(word|logic|math|trivia|geo)',
+      '/games/:game(word|logic|math|trivia|geo|between)',
       '/games/word/play',
       '/games/word/archive/:day(\\d{4}-\\d{2}-\\d{2})',
       '/games/word/practice',
@@ -73,8 +73,11 @@ describe('app router and layout', () => {
       '/games/geo/play',
       '/games/geo/archive/:day(\\d{4}-\\d{2}-\\d{2})',
       '/games/geo/practice',
+      '/games/between/play',
+      '/games/between/archive/:day(\\d{4}-\\d{2}-\\d{2})',
+      '/games/between/practice',
       '/leaderboards',
-      '/leaderboards/:game(word|logic|math|trivia|geo)',
+      '/leaderboards/:game(word|logic|math|trivia|geo|between)',
     ])
   })
 

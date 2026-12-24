@@ -29,14 +29,14 @@ const rows = computed<[string, string][]>(() => {
   const { stats } = props
   switch (props.game) {
     case 'word':
+    case 'between': {
+      const { played, win_rate, avg_attempts } = stats[props.game]
       return [
-        ['stats.played', number(stats.word.played)],
-        [
-          'stats.winRate',
-          stats.word.win_rate === null ? t('stats.none') : `${number(stats.word.win_rate)}%`,
-        ],
-        ['stats.avgAttempts', number(stats.word.avg_attempts)],
+        ['stats.played', number(played)],
+        ['stats.winRate', win_rate === null ? t('stats.none') : `${number(win_rate)}%`],
+        ['stats.avgAttempts', number(avg_attempts)],
       ]
+    }
     case 'logic':
       return [
         ['stats.played', number(stats.logic.played)],

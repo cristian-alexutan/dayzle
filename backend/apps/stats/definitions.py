@@ -34,7 +34,7 @@ BADGES: tuple[BadgeSpec, ...] = (
         "Finish 10, 50 and 100 games.",
         levels=(10, 50, 100),
     ),
-    BadgeSpec("completionist", "Completionist", "Finish all 5 games on the same day."),
+    BadgeSpec("completionist", "Completionist", "Finish all 6 games on the same day."),
     BadgeSpec("first_try", "First try", "Solve the Word game with 1 guess.", game="word"),
     BadgeSpec("perfect_quiz", "Perfect quiz", "Score 5 out of 5 in Trivia.", game="trivia"),
     BadgeSpec("flawless", "Flawless", "Solve the Logic game with 0 mistakes.", game="logic"),

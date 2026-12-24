@@ -15,6 +15,7 @@ api_v1 = [
     path("games/math/", include("apps.games.math.api.urls")),
     path("games/trivia/", include("apps.games.trivia.api.urls")),
     path("games/geo/", include("apps.games.geo.api.urls")),
+    path("games/between/", include("apps.games.between.api.urls")),
     path("leaderboards/", include("apps.leaderboards.api.urls")),
     path("stats/", include("apps.stats.api.urls")),
     path("subscriptions/", include("apps.subscriptions.api.urls")),

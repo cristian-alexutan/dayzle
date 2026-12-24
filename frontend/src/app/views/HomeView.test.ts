@@ -58,7 +58,7 @@ function mountHome() {
 }
 
 describe('HomeView', () => {
-  it('renders cards for all five daily games with titles and descriptions', async () => {
+  it('renders cards for all six daily games with titles and descriptions', async () => {
     const { wrapper, router } = mountHome()
     await router.isReady()
 
@@ -68,6 +68,7 @@ describe('HomeView', () => {
       { key: 'math', title: 'Numărăl', path: '/games/math' },
       { key: 'trivia', title: 'Trivia', path: '/games/trivia' },
       { key: 'geo', title: 'RoGuesser', path: '/games/geo' },
+      { key: 'between', title: 'Printre cuvinte', path: '/games/between' },
     ]
 
     for (const game of expectedGames) {
@@ -98,7 +99,7 @@ describe('HomeView', () => {
     await router.isReady()
     await flushPromises()
 
-    for (const key of ['word', 'logic', 'math', 'trivia', 'geo']) {
+    for (const key of ['word', 'logic', 'math', 'trivia', 'geo', 'between']) {
       expect(wrapper.find(`[data-test="game-play-${key}"]`).attributes('href')).toBe(
         `/games/${key}`,
       )
@@ -171,7 +172,7 @@ describe('HomeView', () => {
     expect(wrapper.find('[data-test="game-play-word"]').text()).toBe('Vezi rezultatul')
     expect(wrapper.find('[data-test="game-play-math"]').text()).toBe('Continuă')
     expect(wrapper.find('[data-test="game-play-logic"]').text()).toBe('Joacă')
-    expect(wrapper.find('[data-test="home-progress"]').text()).toContain('3 din 5 gata')
+    expect(wrapper.find('[data-test="home-progress"]').text()).toContain('3 din 6 gata')
   })
 
   it('greets a signed-in player by their first name', async () => {

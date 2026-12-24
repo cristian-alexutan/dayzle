@@ -22,6 +22,9 @@ from .models import BadgeDefinition, UserBadge
 # results, not the games, so the scale is repeated here.
 TRIVIA_SCORE_SCALE = 2
 
+# The games whose stats count the guesses a solved game took.
+GUESSING_GAMES = (Game.WORD, Game.BETWEEN)
+
 
 @dataclass(frozen=True)
 class BadgeStatus:
@@ -111,6 +114,13 @@ class WordStats:
 
 
 @dataclass(frozen=True)
+class BetweenStats:
+    played: int = 0
+    win_rate: int | None = None
+    avg_attempts: float | None = None
+
+
+@dataclass(frozen=True)
 class LogicStats:
     played: int = 0
     avg_solve_ms: int | None = None
@@ -147,6 +157,7 @@ class UserGameStats:
     math: MathStats
     trivia: TriviaStats
     geo: GeoStats
+    between: BetweenStats
 
 
 def _rounded(value: float | None, scale: int = 1) -> float | None:
@@ -155,11 +166,11 @@ def _rounded(value: float | None, scale: int = 1) -> float | None:
 
 
 def get_user_game_stats(user) -> UserGameStats:
-    """The user's stats for all five games, over every finished game.
+    """The user's stats for all six games, over every finished game.
 
     Daily and archive games count, and so do failed and given-up ones, with the ``score`` and
-    ``solved`` their game gave them. Word attempts and Logic solve times are averaged over
-    solved games only: a given-up Logic game has no solve time.
+    ``solved`` their game gave them. Word and Between attempts and Logic solve times are averaged
+    over solved games only: a given-up Logic game has no solve time.
     """
     solved = Q(solved=True)
     guesses = Func(
@@ -177,12 +188,13 @@ def get_user_game_stats(user) -> UserGameStats:
             best_score=Max("score"),
             avg_solve_ms=Avg("duration_ms", filter=solved),
             best_solve_ms=Min("duration_ms", filter=solved),
-            avg_attempts=Avg(guesses, filter=solved & Q(daily_puzzle__game=Game.WORD)),
+            avg_attempts=Avg(guesses, filter=solved & Q(daily_puzzle__game__in=GUESSING_GAMES)),
         )
     )
     by_game = {row["daily_puzzle__game"]: row for row in rows}
-    word, logic, math, trivia, geo = (
-        by_game.get(game) for game in (Game.WORD, Game.LOGIC, Game.MATH, Game.TRIVIA, Game.GEO)
+    word, logic, math, trivia, geo, between = (
+        by_game.get(game)
+        for game in (Game.WORD, Game.LOGIC, Game.MATH, Game.TRIVIA, Game.GEO, Game.BETWEEN)
     )
     return UserGameStats(
         word=WordStats(
@@ -221,4 +233,11 @@ def get_user_game_stats(user) -> UserGameStats:
         )
         if geo
         else GeoStats(),
+        between=BetweenStats(
+            played=between["played"],
+            win_rate=round(100 * between["solved_count"] / between["played"]),
+            avg_attempts=_rounded(between["avg_attempts"]),
+        )
+        if between
+        else BetweenStats(),
     )

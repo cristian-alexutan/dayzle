@@ -38,6 +38,7 @@ class GameStreaksSerializer(serializers.Serializer):
     math = StreakSerializer()
     trivia = StreakSerializer()
     geo = StreakSerializer()
+    between = StreakSerializer()
 
 
 class StreaksSerializer(serializers.Serializer):
@@ -85,6 +86,10 @@ class GeoStatsSerializer(serializers.Serializer):
     best_score = serializers.IntegerField(allow_null=True, help_text="Best total score.")
 
 
+class BetweenStatsSerializer(WordStatsSerializer):
+    """The same stats as Word's: both are won or lost in a number of guesses."""
+
+
 class GameStatsSerializer(serializers.Serializer):
     """The signed-in user's stats per game, over daily and archive games.
 
@@ -96,3 +101,4 @@ class GameStatsSerializer(serializers.Serializer):
     math = MathStatsSerializer()
     trivia = TriviaStatsSerializer()
     geo = GeoStatsSerializer()
+    between = BetweenStatsSerializer()

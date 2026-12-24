@@ -1,6 +1,6 @@
-// The five daily games: their keys, icons and the rules shown on their landing page and in game.
+// The six daily games: their keys, icons and the rules shown on their landing page and in game.
 
-export const GAME_KEYS = ['word', 'logic', 'math', 'trivia', 'geo'] as const
+export const GAME_KEYS = ['word', 'logic', 'math', 'trivia', 'geo', 'between'] as const
 
 export type GameKey = (typeof GAME_KEYS)[number]
 
@@ -15,6 +15,7 @@ export const GAME_ICONS: Record<GameKey, string> = {
   math: 'pi pi-bullseye',
   trivia: 'pi pi-question',
   geo: 'pi pi-map-marker',
+  between: 'pi pi-arrows-v',
 }
 
 /**
@@ -126,6 +127,24 @@ export const GAME_RULES: Record<GameKey, RuleSectionSpec[]> = {
       rules: [
         { icon: 'pi pi-star', key: 'score', params: { round: 1000, max: 5000, metres: 25 } },
         { icon: 'pi pi-lightbulb', key: 'hint', params: { points: 300 } },
+      ],
+    },
+  ],
+  between: [
+    {
+      heading: 'rules',
+      rules: [
+        { icon: 'pi pi-arrows-v', key: 'secret' },
+        { icon: 'pi pi-pencil', key: 'guess', params: { max: 10 } },
+        { icon: 'pi pi-book', key: 'forms' },
+        { icon: 'pi pi-sort-alpha-down', key: 'order' },
+      ],
+    },
+    {
+      heading: 'scoring',
+      rules: [
+        { icon: 'pi pi-star', key: 'score', params: { max: 10 } },
+        { icon: 'pi pi-lightbulb', key: 'hint', params: { points: 2 } },
       ],
     },
   ],

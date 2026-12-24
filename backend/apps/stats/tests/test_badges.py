@@ -176,13 +176,13 @@ def test_streak_levels_at_7_30_and_100_days():
     assert [rules.level_for("streak", n) for n in (6, 7, 29, 30, 99, 100)] == [0, 1, 1, 2, 2, 3]
 
 
-def test_completionist_needs_all_five_games_on_the_same_day(user):
+def test_completionist_needs_all_six_games_on_the_same_day(user):
     today = today_in_romania()
-    for game in (Game.WORD, Game.LOGIC, Game.MATH, Game.TRIVIA):
+    for game in (Game.WORD, Game.LOGIC, Game.MATH, Game.TRIVIA, Game.GEO):
         award_badges(finished(user, game, day=today))
     assert "completionist" not in keys(user)
 
-    awarded = award_badges(finished(user, Game.GEO, day=today))
+    awarded = award_badges(finished(user, Game.BETWEEN, day=today))
 
     assert "completionist" in {item.key for item in awarded}
 

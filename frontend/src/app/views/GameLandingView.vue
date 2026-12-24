@@ -16,7 +16,7 @@ import GameRules from '@/shared/components/GameRules.vue'
 import { GAME_ICONS, gameThemeClass, type GameKey } from '@/shared/games'
 import { formatDuration } from '@/shared/utils/formatDuration'
 
-import { dailyResult, useDailyStatusQuery, WORD_TRIES, type DailyStatus } from '../api/dailyStatus'
+import { dailyResult, useDailyStatusQuery, type DailyStatus } from '../api/dailyStatus'
 
 const props = defineProps<{ game: GameKey }>()
 
@@ -53,10 +53,10 @@ function resultLines(game: GameKey, day: DailyStatus): string[] {
   const lines: string[] = []
   if (result.outcome === 'gaveUp') {
     lines.push(t('landing.result.gaveUp'))
-  } else if (game === 'word') {
+  } else if (result.maxTries !== null) {
     lines.push(
       result.tries
-        ? t('landing.result.tries', { count: result.tries, max: WORD_TRIES })
+        ? t('landing.result.tries', { count: result.tries, max: result.maxTries })
         : t('landing.result.notSolved'),
     )
   } else {

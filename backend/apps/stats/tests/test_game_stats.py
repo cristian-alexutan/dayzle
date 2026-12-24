@@ -111,6 +111,15 @@ def test_geo_averages_totals_and_keeps_the_best(user, finish):
     assert geo == selectors.GeoStats(played=3, avg_score=2300.0, best_score=4200)
 
 
+def test_between_counts_guesses_like_word(user, finish):
+    finish(user.player_id, Game.BETWEEN, solved=True, score=7, details=guesses(4))
+    finish(user.player_id, Game.BETWEEN, solved=False, score=0, details=guesses(10))
+
+    between = selectors.get_user_game_stats(user).between
+
+    assert between == selectors.BetweenStats(played=2, win_rate=50, avg_attempts=4.0)
+
+
 def test_archive_games_count(user, finish):
     finish(user.player_id, Game.MATH, solved=True, score=1000, is_archive=True)
 
@@ -158,4 +167,5 @@ def test_api_returns_every_game(api_client, user, finish):
         "math": {"played": 0, "avg_score": None, "exact_solves": 0},
         "trivia": {"played": 1, "avg_score": 3.5, "perfect_quizzes": 0},
         "geo": {"played": 0, "avg_score": None, "best_score": None},
+        "between": {"played": 0, "win_rate": None, "avg_attempts": None},
     }
