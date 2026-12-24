@@ -244,7 +244,7 @@ The first demo only needs the five games playable. Decisions for the MVP:
   blocks the daily game and never counts for leaderboards, stats or streaks. Only games whose
   puzzles a program can make have practice (Word, Sunspots, Math, Geo; `PRACTICE_GAMES` in
   `frontend/src/shared/games.ts`). Trivia's questions are written by hand, so it has none: its
-  landing page shows Practice grayed out, with a tooltip saying so.
+  landing page has no Practice button.
 - **UI library: PrimeVue** (Aura theme).
 
 **After the demo** (already decided): Google login with session cookies, guest results moving

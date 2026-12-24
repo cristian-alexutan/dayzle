@@ -133,25 +133,15 @@ describe('GameLandingView', () => {
     ['guest', guest],
     ['subscriber', withTier('subscriber')],
   ] as const)(
-    'shows Practice grayed out, with a tooltip, in a game without practice (%s)',
+    'shows no Practice button in a game without practice (%s)',
     async (_name, session) => {
-      const { wrapper, router } = await mountLanding('trivia', status(), session)
+      const { wrapper } = await mountLanding('trivia', status(), session)
 
       expect(wrapper.find('[data-test="landing-practice"]').exists()).toBe(false)
-      const practice = wrapper.find('[data-test="landing-practice-unavailable"]')
-      expect(practice.element.tagName).toBe('BUTTON')
-      expect(practice.attributes('aria-disabled')).toBe('true')
-      expect(practice.attributes('aria-describedby')).toBe('landing-no-practice')
-      expect(wrapper.find('#landing-no-practice').text()).toBe(
-        'Acest joc nu are mod de antrenament',
-      )
+      expect(wrapper.text()).not.toContain('Antrenament')
       expect(wrapper.find('[data-test="landing-archive"]').attributes('href')).toBe(
         '/archive?game=trivia',
       )
-
-      await practice.trigger('click')
-      await flushPromises()
-      expect(router.currentRoute.value.path).toBe('/games/trivia')
     },
   )
 

@@ -2,8 +2,8 @@
   GameLandingView: a game's landing page, opened from its card on the home page. A big sticker
   in the game's color with its name, today's date, Start (Continue while the game is in
   progress, or today's result and the time to the next puzzle once it is finished), Practice and
-  the game's archive (both for subscribers and admins; a game without practice shows it grayed out,
-  with a tooltip saying so); under it the player's stats, beside it the rules.
+  the game's archive (both for subscribers and admins; a game without practice has no Practice
+  button); under it the player's stats, beside it the rules.
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
@@ -180,21 +180,6 @@ onBeforeUnmount(() => clearInterval(ticker))
                   <i :class="canPractice ? 'pi pi-refresh' : 'pi pi-lock'" aria-hidden="true" />
                   <span>{{ t('landing.practice') }}</span>
                 </RouterLink>
-                <span v-else class="game-landing__unavailable">
-                  <button
-                    type="button"
-                    class="game-landing__extra game-landing__extra--unavailable"
-                    aria-disabled="true"
-                    aria-describedby="landing-no-practice"
-                    data-test="landing-practice-unavailable"
-                  >
-                    <i class="pi pi-refresh" aria-hidden="true" />
-                    <span>{{ t('landing.practice') }}</span>
-                  </button>
-                  <span id="landing-no-practice" role="tooltip" class="game-landing__tooltip">
-                    {{ t('landing.noPractice') }}
-                  </span>
-                </span>
                 <RouterLink
                   :to="archivePath"
                   class="game-landing__extra"
@@ -389,59 +374,6 @@ onBeforeUnmount(() => clearInterval(ticker))
   opacity: 0.75;
 }
 
-/* Practice in a game that has none: grayed out, with a tooltip on hover and keyboard focus. */
-.game-landing__unavailable {
-  position: relative;
-  display: inline-flex;
-}
-
-.game-landing__extra--unavailable {
-  border: none;
-  background: var(--dz-surface-soft);
-  box-shadow: none;
-  color: var(--dz-text-muted);
-  font-family: inherit;
-  cursor: not-allowed;
-}
-
-.game-landing__extra--unavailable:active {
-  transform: none;
-}
-
-.game-landing__tooltip {
-  position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 50%;
-  z-index: 1;
-  width: max-content;
-  max-width: 16rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--dz-radius-control);
-  background: var(--dz-ink);
-  color: var(--dz-on-ink);
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-align: center;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 0.25rem);
-  transition:
-    opacity 0.15s,
-    transform 0.15s;
-}
-
-.game-landing__unavailable:hover .game-landing__tooltip,
-.game-landing__unavailable:focus-within .game-landing__tooltip {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .game-landing__tooltip {
-    transition: none;
-  }
-}
-
 .game-landing__extras-box small {
   padding-left: 1rem;
   font-size: 0.8125rem;
@@ -513,8 +445,7 @@ onBeforeUnmount(() => clearInterval(ticker))
   .game-landing__start,
   .game-landing__extras,
   .game-landing__extras-box,
-  .game-landing__extra,
-  .game-landing__unavailable {
+  .game-landing__extra {
     flex: 1 1 auto;
   }
 

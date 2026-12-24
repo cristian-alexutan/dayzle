@@ -240,8 +240,8 @@ on the shared pieces described in the README (Shared building blocks for games).
 8. **Practice:** the game view with a `practice` prop on `/games/<game>/practice`, no clock (unless
    the score depends on time, like Logic's), a "play again" button, and `LockedPage` with the
    practice message when `lockedVariantFor` (`shared/utils/lockedVariant.ts`) says the request was
-   refused. Add the game to `PRACTICE_GAMES` in `src/shared/games.ts`, so its landing page links
-   to practice instead of showing it grayed out.
+   refused. Add the game to `PRACTICE_GAMES` in `src/shared/games.ts`, so its landing page shows
+   a Practice button.
 
 ## Dependencies
 
