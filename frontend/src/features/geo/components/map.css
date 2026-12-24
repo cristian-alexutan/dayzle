@@ -1,5 +1,5 @@
 /*
- * The frame around the GeoGuesser's panorama and maps: Google draws inside .geo-frame__view, and
+ * The frame around RoGuesser's panorama and maps: Google draws inside .geo-frame__view, and
  * .geo-frame__overlay covers it while loading or when Google can't be used.
  */
 /* A sticker: a white edge and a solid shadow in RoGuesser's blue (or a plain one outside it). */

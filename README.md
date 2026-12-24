@@ -1,7 +1,8 @@
 # Dayzle
 
 A web platform with five daily puzzle games: a Romanian Wordle, a Queens-style logic game,
-a "Make the Target" math game, a 5-question trivia quiz and a GeoGuesser for Romania.
+a "Make the Target" math game, a 5-question trivia quiz and RoGuesser (a GeoGuessr-style game
+for Romania).
 
 - `backend/`: REST API under `/api/v1/` (Python 3.14, Django 6.1, Django REST Framework,
   drf-spectacular, PostgreSQL 16)
@@ -48,7 +49,7 @@ questions in six categories, each with 4 choices and the index of the correct on
 loads it when the bank is too small; after adding questions, run
 `python manage.py import_questions` (existing questions are kept as they are).
 
-The GeoGuesser plays random Google Street View panoramas, so nothing from Google is committed:
+RoGuesser plays random Google Street View panoramas, so nothing from Google is committed:
 each developer's location bank lives only in their database. Put a server key in `.env`
 (`GOOGLE_MAPS_SERVER_KEY`, see [Configuration](#configuration)) and `seed_dev` generates a
 week's worth for every active region; without a key, Geo is skipped. The default region is
@@ -140,15 +141,15 @@ To proxy to a different backend address, set `API_PROXY_TARGET` before starting 
 ## Configuration
 
 - **Root `.env`** (copied from `.env.example`): backend and database settings, read by
-  docker compose and Django. `GOOGLE_MAPS_SERVER_KEY` is the GeoGuesser's server key: in the
+  docker compose and Django. `GOOGLE_MAPS_SERVER_KEY` is RoGuesser's server key: in the
   Google Cloud project, enable the Street View Static API and restrict the key to it. It never
   reaches the browser. After changing `.env`, run `docker compose up -d backend` to reload it.
 - **`frontend/.env`** (copied from `frontend/.env.example`): `VITE_API_BASE_URL`,
   `VITE_GOOGLE_CLIENT_ID` and `VITE_GOOGLE_MAPS_BROWSER_KEY`. Only variables prefixed with
-  `VITE_` reach the browser. `VITE_GOOGLE_MAPS_BROWSER_KEY` shows the GeoGuesser's Street View
+  `VITE_` reach the browser. `VITE_GOOGLE_MAPS_BROWSER_KEY` shows RoGuesser's Street View
   panoramas and its maps: a second key, separate from the server key, with the Maps JavaScript
   API enabled and restricted to the site's address (`http://localhost:5173/*` in development).
-  Google's terms don't allow Street View next to a non-Google map, so the GeoGuesser uses Google
+  Google's terms don't allow Street View next to a non-Google map, so RoGuesser uses Google
   Maps for its maps too. Dynamic Street View and map loads are billed; a game loads one
   panorama and one map, plus one map for the end screen. Without the key, the page shows a
   message in place of the panorama and the maps. After changing it, restart the frontend
@@ -219,7 +220,7 @@ The first demo only needs the five games playable. Decisions for the MVP:
   `DailyPuzzle` row is the calendar entry (game + date, no content); each game stores its
   content in its own model linked to that row. The admin warns about games with no puzzle in
   the next 7 days. A day without a puzzle shows "no puzzle today".
-  **Exception: the GeoGuesser** is made automatically. Each day's 5 locations are picked at random
+  **Exception: RoGuesser** is made automatically. Each day's 5 locations are picked at random
   from a bank of generated Street View panoramas the first time anyone opens the day, so it has
   no authoring admin (`register_game(..., scheduled_by_admin=False)`).
 - **Only today's puzzle is playable.** URLs already take a date (`today` or `YYYY-MM-DD`), so
@@ -231,7 +232,7 @@ The first demo only needs the five games playable. Decisions for the MVP:
   is visible, the frontend sends a heartbeat every 15 s; every heartbeat, move and finish adds
   the time since the player's last activity, but at most 30 s. Time spent with the page closed
   or hidden therefore barely counts, and the browser never reports a duration itself.
-- **Validation:** Word and GeoGuesser check every guess on the server (the answer is secret);
+- **Validation:** Word and RoGuesser check every guess on the server (the answer is secret);
   the logic and math games give instant feedback in the browser and are fully re-checked on
   submit.
 - **Practice for subscribers.** A signed-in user subscribes or cancels on their profile page, and
@@ -316,7 +317,7 @@ Every app has the same layout:
   POST /api/v1/games/<game>/<game_day:day>/<action>/   e.g. guess/, submit/
   ```
   A game with variants takes them as a query parameter, so the paths stay the same: the
-  GeoGuesser's `?region=<key>` (the default region when left out), with the regions listed at
+  RoGuesser's `?region=<key>` (the default region when left out), with the regions listed at
   `GET /api/v1/games/geo/regions/`.
 - Every error has the same shape, whatever its cause:
   ```json

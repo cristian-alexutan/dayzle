@@ -10,7 +10,7 @@ class Game(models.TextChoices):
     LOGIC = "logic", "Logic"
     MATH = "math", "Math"
     TRIVIA = "trivia", "Trivia"
-    GEO = "geo", "GeoGuesser"
+    GEO = "geo", "RoGuesser"
 
 
 class DailyPuzzle(TimeStampedModel):

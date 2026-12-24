@@ -1,4 +1,4 @@
-// Routes of the GeoGuesser feature.
+// Routes of RoGuesser feature.
 import type { RouteRecordRaw } from 'vue-router'
 
 export const geoRoutes: RouteRecordRaw[] = [

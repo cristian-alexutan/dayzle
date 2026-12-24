@@ -1,4 +1,4 @@
-// TanStack Query hooks for the GeoGuesser feature.
+// TanStack Query hooks for RoGuesser feature.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 

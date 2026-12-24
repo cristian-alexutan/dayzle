@@ -91,14 +91,11 @@ describe('GeoGameView', () => {
     wrapper.unmount()
   })
 
-  it('draws the title with a globe for the "o", read out as GeoGuesser', async () => {
+  it('is titled RoGuesser, in plain text', async () => {
     const wrapper = await mountView(jsonResponse(200, afterFirstGuess))
 
-    const title = wrapper.find('h1 [data-test="title"]')
-    expect(title.find('.geo-title__label').text()).toBe('GeoGuesser')
-    const visible = title.find('[aria-hidden="true"]')
-    expect(visible.text().replace(/\s+/g, '')).toBe('GeGuesser')
-    expect(visible.find('i.pi-globe').exists()).toBe(true)
+    expect(wrapper.find('h1').text()).toBe('RoGuesser')
+    expect(wrapper.find('h1 i').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -363,7 +360,7 @@ describe('GeoGameView', () => {
     const wrapper = await mountView(errorResponse(404, 'no_region'))
 
     expect(wrapper.find('[data-test="no-puzzle"]').exists()).toBe(false)
-    expect(wrapper.text()).toContain('GeoGuesser nu este disponibil acum.')
+    expect(wrapper.text()).toContain('RoGuesser nu este disponibil acum.')
     // Only the rules ("?") are left to open.
     expect(wrapper.find('button:not([data-test="how-to-play"])').exists()).toBe(false)
     wrapper.unmount()

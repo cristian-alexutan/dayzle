@@ -105,7 +105,7 @@ rejected.
 Instant UI feedback (highlighting a conflict, disabling a used tile) may live in the frontend.
 Anything saved, scored, ranked or secret is computed or re-checked by the backend. The API never
 sends data the player should not know yet (the Word answer, the correct trivia answer,
-GeoGuesser coordinates before the guess), so never work around that in the client.
+RoGuesser coordinates before the guess), so never work around that in the client.
 
 **Checked in review.**
 
@@ -179,7 +179,7 @@ on the shared pieces described in the README (Shared building blocks for games).
    `seed(daily_puzzle)` creates sample content for `manage.py seed_dev`.
 3. **Django admin** (`admin.py`): register the content model so admins can author puzzles. They
    first add a Daily puzzle (game + date), then its content. A game that makes its own daily
-   content instead (like the GeoGuesser, from random locations) passes
+   content instead (like RoGuesser, from random locations) passes
    `scheduled_by_admin=False` to `register_game`, so the admin doesn't warn about its missing
    days, and needs no authoring admin.
 4. **Services** (`services.py`) hold the game rules. Every action follows the same steps:

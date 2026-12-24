@@ -19,7 +19,7 @@ class DailyStatusSerializer(serializers.Serializer):
     )
     duration_ms = serializers.SerializerMethodField()
     guesses = serializers.SerializerMethodField(
-        help_text="How many guesses the game took, for games that keep them (Word, GeoGuesser)."
+        help_text="How many guesses the game took, for games that keep them (Word, RoGuesser)."
     )
 
     @staticmethod

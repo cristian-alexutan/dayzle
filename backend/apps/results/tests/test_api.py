@@ -88,7 +88,7 @@ def test_reading_the_status_does_not_start_the_game(api_client):
 
 
 def test_status_without_a_puzzle_today_is_not_started(api_client):
-    # The GeoGuesser makes its day on first open, so the landing page may come first.
+    # RoGuesser makes its day on first open, so the landing page may come first.
     response = api_client.get("/api/v1/results/geo/today/")
 
     assert response.status_code == 200

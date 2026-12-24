@@ -1322,7 +1322,7 @@ export interface components {
             /** @description The stored score (Trivia keeps half points: 0 to 10). */
             readonly score: number | null;
             readonly duration_ms: number | null;
-            /** @description How many guesses the game took, for games that keep them (Word, GeoGuesser). */
+            /** @description How many guesses the game took, for games that keep them (Word, RoGuesser). */
             readonly guesses: number | null;
         };
         /**
@@ -1372,7 +1372,7 @@ export interface components {
          *     * `logic` - Logic
          *     * `math` - Math
          *     * `trivia` - Trivia
-         *     * `geo` - GeoGuesser
+         *     * `geo` - RoGuesser
          * @enum {string}
          */
         GameEnum: "word" | "logic" | "math" | "trivia" | "geo";

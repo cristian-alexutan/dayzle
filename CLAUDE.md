@@ -1,12 +1,13 @@
 # CLAUDE.md
 
 Dayzle: a web platform with five daily puzzle games: Cuvântăl (a Romanian Wordle), a Queens-style
-logic game, a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Romania.
+logic game, a "Make the Target" math game, a 5-question trivia quiz, RoGuesser (a GeoGuessr-style
+game for Romania).
 
 - `backend/`: REST API. Python 3.14, Django 6.1, Django REST Framework, PostgreSQL 16,
   drf-spectacular.
 - `frontend/`: Vue 3 SPA. Vite, TypeScript, Vue Router, Pinia, TanStack Query, PrimeVue (Aura
-  theme), PrimeIcons, Google Maps JavaScript API (GeoGuesser), vue-i18n. Node 24, npm, exact pins.
+  theme), PrimeIcons, Google Maps JavaScript API (RoGuesser), vue-i18n. Node 24, npm, exact pins.
 
 ## MVP scope
 
