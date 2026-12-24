@@ -47,5 +47,5 @@ def streaks(request: Request) -> Response:
 @api_view(["GET"])
 @permission_classes([IsUser])
 def game_stats(request: Request) -> Response:
-    """The signed-in user's stats for all five games (guests have none)."""
+    """The signed-in user's stats for all six games (guests have none)."""
     return Response(GameStatsSerializer(selectors.get_user_game_stats(request.user)).data)

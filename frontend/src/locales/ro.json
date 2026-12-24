@@ -62,7 +62,7 @@
       },
       "completionist": {
         "name": "Completist",
-        "rule": "Termină toate cele 5 jocuri în aceeași zi"
+        "rule": "Termină toate cele 6 jocuri în aceeași zi"
       },
       "first_try": {
         "name": "Din prima",
@@ -84,6 +84,46 @@
         "name": "În plin",
         "rule": "Obține 1000 de puncte într-o rundă RoGuesser"
       }
+    }
+  },
+  "between": {
+    "title": "Printre cuvinte",
+    "loading": "Se încarcă jocul",
+    "noPuzzle": "Nu există un cuvânt pentru astăzi. Revino mâine!",
+    "attempt": "Încercarea {count} din {max}",
+    "before": "Cuvinte de dinaintea secretului",
+    "after": "Cuvinte de după secret",
+    "distance": "{count} cuvinte | {count} cuvânt | {count} cuvinte | {count} de cuvinte",
+    "about": "≈ {distance}",
+    "guess": {
+      "field": "Încercarea ta",
+      "placeholder": "Scrie un cuvânt",
+      "send": "Încearcă"
+    },
+    "hint": {
+      "label": "Indiciu",
+      "startsWith": "Secretul începe cu",
+      "nothingLeft": "Ai toate literele. Poți s-o faci!"
+    },
+    "errors": {
+      "generic": "Ceva nu a mers. Încearcă din nou.",
+      "invalid": "Scrie un singur cuvânt, doar cu litere românești",
+      "not_a_word": "Cuvântul nu este în dicționar. Ai pus diacriticele?",
+      "out_of_range": "Cuvântul trebuie să fie între „{start}” și „{end}”"
+    },
+    "practice": {
+      "title": "Printre cuvinte · Antrenament",
+      "lost": "Data viitoare iese!",
+      "newWord": "Cuvânt nou",
+      "playAgain": "Joacă din nou"
+    },
+    "result": {
+      "answer": "Cuvântul secret",
+      "guesses": "Nicio încercare | 1 încercare | {count} încercări",
+      "hints": "Fără indicii | 1 indiciu | {count} indicii",
+      "lost": "Mai încearcă mâine!",
+      "see": "Vezi rezultatul",
+      "won": "Felicitări!"
     }
   },
   "common": {
@@ -226,10 +266,14 @@
       "word": {
         "description": "Ghicește cuvântul românesc de 5 litere din cel mult 6 încercări.",
         "title": "Cuvântăl"
+      },
+      "between": {
+        "description": "Găsește cuvântul secret ascuns în dicționar între două cuvinte, din cel mult 10 încercări.",
+        "title": "Printre cuvinte"
       }
     },
     "play": "Joacă",
-    "subtitle": "Cinci provocări zilnice noi în fiecare zi. Alege un joc și începe!",
+    "subtitle": "Șase provocări zilnice noi în fiecare zi. Alege un joc și începe!",
     "title": "Jocurile zilei",
     "greeting": "Bună, {name}!",
     "progress": "{done} din {total} gata",
@@ -462,6 +506,14 @@
       "pin": "Deschide harta, pune pinul acolo unde crezi că e locul și confirmă.",
       "score": "Cu cât pinul e mai aproape, cu atât primești mai multe puncte: până la {round} pe rundă, toate dacă ești la cel mult {metres} m. Cel mai bun scor e {max}.",
       "hint": "Te-ai blocat? Un indiciu desenează un cerc în care e locul. Costă {points} de puncte din runda respectivă."
+    },
+    "between": {
+      "secret": "Un cuvânt secret se ascunde în dicționar între două cuvinte, fiecare la aproximativ 10.000 de cuvinte de el.",
+      "guess": "Scrie un cuvânt dintre ele, cu diacritice. Afli dacă secretul e mai sus sau mai jos și la câte cuvinte distanță. Ai {max} încercări, iar cuvintele respinse nu se numără.",
+      "forms": "Poți încerca orice formă a unui cuvânt, dar secretul e mereu un cuvânt cunoscut, în forma lui din dicționar.",
+      "order": "Contează doar ordinea alfabetică: ă și â vin după a, î după i, ș după s și ț după t.",
+      "score": "Ghicit din prima valorează {max} puncte, iar fiecare încercare în plus costă 1. Un cuvânt ghicit primește mereu cel puțin 1 punct.",
+      "hint": "Te-ai blocat? Un indiciu îți arată următoarea literă a secretului. Fiecare indiciu costă {points} puncte."
     }
   },
   "social": {

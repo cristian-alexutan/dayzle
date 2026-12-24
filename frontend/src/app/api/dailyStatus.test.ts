@@ -20,10 +20,19 @@ describe('dailyResult', () => {
     expect(dailyResult('word', day({ guesses: 3 }))).toEqual({
       outcome: 'solved',
       tries: 3,
+      maxTries: 6,
       score: null,
       max: null,
     })
     expect(dailyResult('word', day({ solved: false, guesses: 6 })).tries).toBeNull()
+  })
+
+  it('tells Printre cuvinte by its tries, out of 10', () => {
+    expect(dailyResult('between', day({ guesses: 7, score: 4 }))).toMatchObject({
+      tries: 7,
+      maxTries: 10,
+      score: null,
+    })
   })
 
   it("counts Trivia's half points as questions, out of 5", () => {

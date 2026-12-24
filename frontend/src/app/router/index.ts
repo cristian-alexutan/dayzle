@@ -14,6 +14,7 @@ import {
   type SessionState,
 } from '@/features/auth'
 import { archiveRoutes } from '@/features/archive'
+import { betweenRoutes } from '@/features/between'
 import { geoRoutes } from '@/features/geo'
 import { leaderboardRoutes } from '@/features/leaderboards'
 import { logicRoutes } from '@/features/logic'
@@ -51,6 +52,7 @@ export const appRoutes: RouteRecordRaw[] = [
   ...logicRoutes,
   ...triviaRoutes,
   ...geoRoutes,
+  ...betweenRoutes,
   ...leaderboardRoutes,
 ]
 

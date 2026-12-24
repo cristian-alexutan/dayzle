@@ -48,8 +48,8 @@ export function useDailyStatusesQuery() {
 
 // How a finished day is told, for the home cards and the landing pages, so both read the same
 // result. The numbers are the backend's (each game's `rules.py`); keep them in step.
-/** Cuvântăl's tries. */
-export const WORD_TRIES = 6
+/** The most tries of the games told by the tries they took. */
+const MAX_TRIES: Partial<Record<GameKey, number>> = { word: 6, between: 10 }
 /** The best score of the games scored out of a fixed maximum (Trivia's in questions). */
 export const MAX_SCORE: Partial<Record<GameKey, number>> = { math: 1000, trivia: 5, geo: 5000 }
 /** Trivia stores half points (a hinted answer is worth half a point). */
@@ -57,9 +57,11 @@ const TRIVIA_SCALE = 2
 
 export interface DailyResult {
   outcome: 'gaveUp' | 'solved' | 'notSolved'
-  /** Cuvântăl only, when it was solved: the tries it took. Otherwise null. */
+  /** Cuvântăl and Printre cuvinte only, when solved: the tries it took. Otherwise null. */
   tries: number | null
-  /** The score as shown (Trivia's in questions, halves included). Null for Cuvântăl. */
+  /** The most tries, for the games told by their tries. Otherwise null. */
+  maxTries: number | null
+  /** The score as shown (Trivia's in questions, halves included). Null for games with tries. */
   score: number | null
   /** The best score possible, for the games that have one. */
   max: number | null
@@ -68,13 +70,16 @@ export interface DailyResult {
 /** A completed day's result, ready to be told. */
 export function dailyResult(game: GameKey, status: DailyStatus): DailyResult {
   const outcome = status.given_up ? 'gaveUp' : status.solved ? 'solved' : 'notSolved'
-  if (game === 'word') {
-    return { outcome, tries: status.solved ? status.guesses : null, score: null, max: null }
+  const maxTries = MAX_TRIES[game] ?? null
+  if (maxTries !== null) {
+    const tries = status.solved ? status.guesses : null
+    return { outcome, tries, maxTries, score: null, max: null }
   }
   const raw = status.score ?? 0
   return {
     outcome,
     tries: null,
+    maxTries: null,
     score: game === 'trivia' ? raw / TRIVIA_SCALE : raw,
     max: MAX_SCORE[game] ?? null,
   }

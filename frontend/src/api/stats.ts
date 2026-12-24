@@ -44,7 +44,7 @@ export function useStreaksQuery(enabled: MaybeRefOrGetter<boolean> = true) {
   return useQuery({ queryKey: streaksKey, queryFn: fetchStreaks, enabled: () => toValue(enabled) })
 }
 
-/** The player's stats for all five games: `null` for a guest. Loaded like the streaks. */
+/** The player's stats for all six games: `null` for a guest. Loaded like the streaks. */
 export function useGameStatsQuery() {
   return useQuery({ queryKey: gameStatsKey, queryFn: fetchGameStats })
 }

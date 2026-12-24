@@ -27,6 +27,7 @@ const STICKERS: { game: GameKey; size: string; tilt: string; place: Record<strin
   { game: 'geo', size: '4.375rem', tilt: '-6deg', place: { right: '26%', top: '4%' } },
   { game: 'logic', size: '5.75rem', tilt: '10deg', place: { right: '9%', top: '30%' } },
   { game: 'trivia', size: '4.75rem', tilt: '-9deg', place: { right: '15%', bottom: '10%' } },
+  { game: 'between', size: '5rem', tilt: '7deg', place: { left: '27%', top: '5%' } },
 ]
 
 const { t } = useI18n()
