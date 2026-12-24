@@ -159,5 +159,6 @@ class TestStreaksApi:
                 "math": zero,
                 "trivia": zero,
                 "geo": {"current": 1, "best": 1},
+                "groups": zero,
             },
         }

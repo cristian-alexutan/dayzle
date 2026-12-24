@@ -10,4 +10,4 @@ export type GameKey = components['schemas']['GameEnum']
 /** Global: every signed-in player. Friends: the player and their friends. */
 export type Scope = 'global' | 'friends'
 
-export const GAMES: readonly GameKey[] = ['word', 'logic', 'math', 'trivia', 'geo']
+export const GAMES: readonly GameKey[] = ['word', 'logic', 'math', 'trivia', 'geo', 'groups']

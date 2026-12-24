@@ -1,7 +1,8 @@
 # CLAUDE.md
 
-Dayzle: a web platform with five daily puzzle games: Cuvântăl (a Romanian Wordle), a Queens-style
-logic game, a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Romania.
+Dayzle: a web platform with six daily puzzle games: Cuvântăl (a Romanian Wordle), a Queens-style
+logic game, a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesser for Romania and
+Patru (find 4 hidden groups among 16 words, like NYT Connections).
 
 - `backend/`: REST API. Python 3.14, Django 6.1, Django REST Framework, PostgreSQL 16,
   drf-spectacular.
@@ -10,7 +11,7 @@ logic game, a "Make the Target" math game, a 5-question trivia quiz, a GeoGuesse
 
 ## MVP scope
 
-The first demo is the five games only; README "MVP scope" lists the decisions. Key points:
+The first demo is the games only; README "MVP scope" lists the decisions. Key points:
 players are guests (`guest_id` in the Django session) or signed in with Google (the account's
 `player_id`, the same everywhere), play-once per player; puzzles are
 hand-authored in Django admin as a `DailyPuzzle(game, date)` calendar row plus a per-game
@@ -20,9 +21,9 @@ today's puzzle is playable; one `GameResult` per player and puzzle holds progres
 every 15 s while the game is visible, gaps capped at 30 s). Subscribers and admins (the
 `IsSubscriber` permission from `apps.common.permissions`) can practice: rounds kept in
 `results.PracticeGame`, never in `GameResult`, so practice never counts (Word, Logic, Math and
-Geo, listed in `PRACTICE_GAMES` in `frontend/src/shared/games.ts`; Trivia has none, since its
-questions are written by hand). Archive, leaderboards, stats and friends are deferred: don't build
-them unless asked.
+Geo, listed in `PRACTICE_GAMES` in `frontend/src/shared/games.ts`; Trivia and Patru have none,
+since their content is written by hand). Archive, leaderboards, stats and friends are deferred:
+don't build them unless asked.
 
 ## Git commits
 
@@ -96,8 +97,8 @@ localhost, so an admin login reaches the game too, which makes Django check CSRF
 ## Architecture: modular monolith
 
 Apps live in `backend/apps/`: `common`, `accounts`, `social`, `puzzles`, `results`,
-`games/{word,logic,math,trivia,geo}`, `leaderboards`, `stats`, `subscriptions`. App labels for
-games are prefixed (`games_word`, `games_math`, ...).
+`games/{word,logic,math,trivia,geo,groups}`, `leaderboards`, `stats`, `subscriptions`. App labels
+for games are prefixed (`games_word`, `games_math`, ...).
 
 Every app uses the same layout:
 

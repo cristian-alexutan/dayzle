@@ -35,7 +35,7 @@ def test_every_badge_is_listed_with_the_players_progress(api_client, user):
     body = api_client.get("/api/v1/stats/badges/").json()
 
     by_key = {badge["key"]: badge for badge in body}
-    assert len(body) == 8
+    assert len(body) == 9
     assert by_key["streak"]["earned"] is True
     assert by_key["streak"]["level"] == 2
     assert by_key["streak"]["levels"] == [7, 30, 100]

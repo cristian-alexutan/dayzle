@@ -1,0 +1,322 @@
+[
+  {
+    "groups": [
+      {
+        "title": "Creaturi din folclor",
+        "words": [
+          "BALAUR",
+          "STRIGOI",
+          "VÂRCOLAC",
+          "IELE"
+        ]
+      },
+      {
+        "title": "Obiecte care au coadă",
+        "words": [
+          "ZMEU",
+          "COMETĂ",
+          "MĂTURĂ",
+          "TIGAIE"
+        ]
+      },
+      {
+        "title": "Au limbă",
+        "words": [
+          "CLOPOT",
+          "PANTOF",
+          "CEAS",
+          "BALANȚĂ"
+        ]
+      },
+      {
+        "title": "Palindroame",
+        "words": [
+          "CAPAC",
+          "COJOC",
+          "POTOP",
+          "ROTOR"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Instrumente muzicale",
+        "words": [
+          "NAI",
+          "ȚAMBAL",
+          "CIMPOI",
+          "ACORDEON"
+        ]
+      },
+      {
+        "title": "Au dinți",
+        "words": [
+          "PIEPTENE",
+          "FERĂSTRĂU",
+          "GREBLĂ",
+          "FERMOAR"
+        ]
+      },
+      {
+        "title": "Au gât",
+        "words": [
+          "STICLĂ",
+          "GIRAFĂ",
+          "CHITARĂ",
+          "LEBĂDĂ"
+        ]
+      },
+      {
+        "title": "Ascund un număr",
+        "words": [
+          "DOINA",
+          "OPTIMIST",
+          "TREIERAT",
+          "PATRULĂ"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Flori",
+        "words": [
+          "BUJOR",
+          "LALEA",
+          "MUȘCATĂ",
+          "LILIAC"
+        ]
+      },
+      {
+        "title": "Mirodenii",
+        "words": [
+          "PIPER",
+          "CIMBRU",
+          "BUSUIOC",
+          "CHIMEN"
+        ]
+      },
+      {
+        "title": "Animale care sunt și obiecte",
+        "words": [
+          "BROASCĂ",
+          "CAPRĂ",
+          "ȘOARECE",
+          "COCOȘ"
+        ]
+      },
+      {
+        "title": "Ascund un animal",
+        "words": [
+          "URSITOARE",
+          "LUPTĂTOR",
+          "CALENDAR",
+          "RACHETĂ"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Copaci",
+        "words": [
+          "STEJAR",
+          "FAG",
+          "ULM",
+          "PLOP"
+        ]
+      },
+      {
+        "title": "Râuri",
+        "words": [
+          "OLT",
+          "JIU",
+          "PRUT",
+          "TISA"
+        ]
+      },
+      {
+        "title": "Orașe cu nume de râu",
+        "words": [
+          "BUZĂU",
+          "BISTRIȚA",
+          "SIRET",
+          "MOTRU"
+        ]
+      },
+      {
+        "title": "Citite invers dau alt cuvânt",
+        "words": [
+          "LAC",
+          "TOC",
+          "NOR",
+          "ROMA"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Deserturi",
+        "words": [
+          "PAPANAȘI",
+          "COZONAC",
+          "CHEC",
+          "SAVARINĂ"
+        ]
+      },
+      {
+        "title": "Cărți de joc",
+        "words": [
+          "AS",
+          "VALET",
+          "POPĂ",
+          "JOKER"
+        ]
+      },
+      {
+        "title": "Piese de șah",
+        "words": [
+          "NEBUN",
+          "TURĂ",
+          "PION",
+          "REGE"
+        ]
+      },
+      {
+        "title": "Încep cu o notă muzicală",
+        "words": [
+          "SOLDAT",
+          "FASOLE",
+          "MIERE",
+          "LAPTE"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Capitale europene",
+        "words": [
+          "OSLO",
+          "VIENA",
+          "SOFIA",
+          "PARIS"
+        ]
+      },
+      {
+        "title": "Părți ale ochiului",
+        "words": [
+          "PUPILĂ",
+          "RETINĂ",
+          "CORNEE",
+          "CRISTALIN"
+        ]
+      },
+      {
+        "title": "Nume de fete care sunt și flori",
+        "words": [
+          "CAMELIA",
+          "VIOLETA",
+          "DALIA",
+          "IRIS"
+        ]
+      },
+      {
+        "title": "Ascund o capitală",
+        "words": [
+          "AROMAT",
+          "ORIGAMI",
+          "CLIMAT",
+          "TABERNACOL"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Meserii",
+        "words": [
+          "ZIDAR",
+          "CROITOR",
+          "BRUTAR",
+          "FIERAR"
+        ]
+      },
+      {
+        "title": "Monede",
+        "words": [
+          "LEU",
+          "LIRĂ",
+          "MARCĂ",
+          "FRANC"
+        ]
+      },
+      {
+        "title": "Zodii",
+        "words": [
+          "SĂGETĂTOR",
+          "VĂRSĂTOR",
+          "FECIOARĂ",
+          "BALANȚĂ"
+        ]
+      },
+      {
+        "title": "Cu S în față devin alt cuvânt",
+        "words": [
+          "OLAR",
+          "PORT",
+          "ALT",
+          "TOP"
+        ]
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "title": "Posturi în fotbal",
+        "words": [
+          "PORTAR",
+          "FUNDAȘ",
+          "MIJLOCAȘ",
+          "ATACANT"
+        ]
+      },
+      {
+        "title": "Au aripi",
+        "words": [
+          "AVION",
+          "MOARĂ",
+          "ÎNGER",
+          "LILIAC"
+        ]
+      },
+      {
+        "title": "Au ochi sau ochiuri",
+        "words": [
+          "CARTOF",
+          "PLASĂ",
+          "ARAGAZ",
+          "PĂUN"
+        ]
+      },
+      {
+        "title": "Ascund o parte a corpului",
+        "words": [
+          "COTLET",
+          "NASTURE",
+          "CAPITOL",
+          "GENERAL"
+        ]
+      }
+    ]
+  }
+]

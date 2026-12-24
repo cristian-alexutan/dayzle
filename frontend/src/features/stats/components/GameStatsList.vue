@@ -64,6 +64,15 @@ const rows = computed<[string, string][]>(() => {
         ['stats.avgTotal', number(stats.geo.avg_score, 0)],
         ['stats.bestTotal', number(stats.geo.best_score)],
       ]
+    case 'groups':
+      return [
+        ['stats.played', number(stats.groups.played)],
+        [
+          'stats.winRate',
+          stats.groups.win_rate === null ? t('stats.none') : `${number(stats.groups.win_rate)}%`,
+        ],
+        ['stats.perfectGames', number(stats.groups.perfect_games)],
+      ]
   }
   return []
 })

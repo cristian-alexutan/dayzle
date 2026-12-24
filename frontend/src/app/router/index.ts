@@ -15,6 +15,7 @@ import {
 } from '@/features/auth'
 import { archiveRoutes } from '@/features/archive'
 import { geoRoutes } from '@/features/geo'
+import { groupsRoutes } from '@/features/groups'
 import { leaderboardRoutes } from '@/features/leaderboards'
 import { logicRoutes } from '@/features/logic'
 import { mathRoutes } from '@/features/math'
@@ -51,6 +52,7 @@ export const appRoutes: RouteRecordRaw[] = [
   ...logicRoutes,
   ...triviaRoutes,
   ...geoRoutes,
+  ...groupsRoutes,
   ...leaderboardRoutes,
 ]
 

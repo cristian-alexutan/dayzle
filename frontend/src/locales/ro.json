@@ -62,7 +62,7 @@
       },
       "completionist": {
         "name": "Completist",
-        "rule": "Termină toate cele 5 jocuri în aceeași zi"
+        "rule": "Termină toate cele 6 jocuri în aceeași zi"
       },
       "first_try": {
         "name": "Din prima",
@@ -83,6 +83,10 @@
       "bullseye": {
         "name": "În plin",
         "rule": "Obține 1000 de puncte într-o rundă RoGuesser"
+      },
+      "clean_sweep": {
+        "name": "Curat",
+        "rule": "Găsește toate grupurile la Patru fără nicio greșeală"
       }
     }
   },
@@ -226,6 +230,10 @@
       "word": {
         "description": "Ghicește cuvântul românesc de 5 litere din cel mult 6 încercări.",
         "title": "Cuvântăl"
+      },
+      "groups": {
+        "title": "Patru",
+        "description": "Găsește cele 4 grupuri ascunse printre 16 cuvinte românești."
       }
     },
     "play": "Joacă",
@@ -463,6 +471,12 @@
       "pin": "Deschide harta, pune pinul acolo unde crezi că e locul și confirmă.",
       "score": "Cu cât pinul e mai aproape, cu atât primești mai multe puncte: până la {round} pe rundă, toate dacă ești la cel mult {metres} m. Cel mai bun scor e {max}.",
       "hint": "Te-ai blocat? Un indiciu desenează un cerc în care e locul. Costă {points} de puncte din runda respectivă."
+    },
+    "groups": {
+      "groups": "{words} cuvinte formează {groups} grupuri a câte {size}. Fiecare grup are ceva în comun: o temă, o categorie sau un joc de cuvinte.",
+      "select": "Alege {size} cuvinte și trimite-le. Dacă formează un grup, grupul se dezvăluie.",
+      "mistakes": "Ai voie la {mistakes} greșeli. Grupurile merg de la ușor (verde) la greu (roz).",
+      "score": "Fiecare grup găsit valorează {group} de puncte, iar fiecare greșeală scade {mistake}. Cel mai bun scor e {max}."
     }
   },
   "social": {
@@ -615,6 +629,32 @@
     "signIn": "Conectează-te ca să-ți vezi statisticile",
     "title": "Statistici",
     "winRate": "Rată de câștig",
-    "yours": "Statisticile tale"
+    "yours": "Statisticile tale",
+    "perfectGames": "Jocuri fără greșeli"
+  },
+  "groups": {
+    "title": "Patru",
+    "loading": "Se încarcă grupurile",
+    "noPuzzle": "Nu există joc Patru pentru azi. Revino mâine!",
+    "prompt": "Formează 4 grupuri a câte 4 cuvinte.",
+    "boardLabel": "Cuvintele rămase",
+    "foundLabel": "Grupurile găsite",
+    "mistakesLeft": "Nicio greșeală rămasă | O greșeală rămasă | {count} greșeli rămase",
+    "shuffle": "Amestecă",
+    "deselect": "Deselectează",
+    "submit": "Trimite",
+    "oneAway": "Aproape! Îți mai lipsește un cuvânt.",
+    "alreadyGuessed": "Ai încercat deja aceste cuvinte.",
+    "missed": "Negăsit",
+    "errors": {
+      "generic": "Ceva nu a mers bine. Încearcă din nou."
+    },
+    "result": {
+      "solved": "Ai găsit toate grupurile!",
+      "lost": "Ai rămas fără greșeli.",
+      "found": "Grupuri găsite: {count}/4",
+      "mistakes": "Nicio greșeală | O greșeală | {count} greșeli",
+      "comeback": "Revino mâine pentru un nou joc!"
+    }
   }
 }

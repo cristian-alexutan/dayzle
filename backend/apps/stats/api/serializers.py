@@ -38,6 +38,7 @@ class GameStreaksSerializer(serializers.Serializer):
     math = StreakSerializer()
     trivia = StreakSerializer()
     geo = StreakSerializer()
+    groups = StreakSerializer()
 
 
 class StreaksSerializer(serializers.Serializer):
@@ -85,6 +86,14 @@ class GeoStatsSerializer(serializers.Serializer):
     best_score = serializers.IntegerField(allow_null=True, help_text="Best total score.")
 
 
+class GroupsStatsSerializer(serializers.Serializer):
+    played = serializers.IntegerField(help_text="Games finished, given-up ones included.")
+    win_rate = serializers.IntegerField(
+        allow_null=True, help_text="Percent of games with all 4 groups found, 0 to 100."
+    )
+    perfect_games = serializers.IntegerField(help_text="Games with every group and no mistake.")
+
+
 class GameStatsSerializer(serializers.Serializer):
     """The signed-in user's stats per game, over daily and archive games.
 
@@ -96,3 +105,4 @@ class GameStatsSerializer(serializers.Serializer):
     math = MathStatsSerializer()
     trivia = TriviaStatsSerializer()
     geo = GeoStatsSerializer()
+    groups = GroupsStatsSerializer()

@@ -22,7 +22,7 @@ import { archiveErrorStatus, useArchiveQuery } from '../api/queries'
 import { formatMonth, monthOf, monthWeeks, weekdayNames } from '../calendar'
 import type { ArchiveEntry, GameKey } from '../types'
 
-const GAMES: readonly GameKey[] = ['word', 'logic', 'math', 'trivia', 'geo']
+const GAMES: readonly GameKey[] = ['word', 'logic', 'math', 'trivia', 'geo', 'groups']
 
 const { t, locale } = useI18n()
 const route = useRoute()
