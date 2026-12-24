@@ -1,4 +1,4 @@
-<!-- TriviaGameView: the daily 5-question quiz, or a subscriber's practice, inside the shared game frame. -->
+<!-- TriviaGameView: the daily 5-question quiz (today's or an archive day's), inside the shared game frame. -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -12,8 +12,6 @@ import GameShell from '@/shared/components/GameShell.vue'
 import GiveUpButton from '@/shared/components/GiveUpButton.vue'
 import HowToPlay from '@/shared/components/HowToPlay.vue'
 import LockedPage from '@/shared/components/LockedPage.vue'
-import NewGameConfirm from '@/shared/components/NewGameConfirm.vue'
-import { useConfirmedRestart } from '@/shared/composables/useConfirmedRestart'
 import { useGameDateLabel } from '@/shared/composables/useGameDateLabel'
 import { useGameDay } from '@/shared/composables/useGameDay'
 import { lockedVariantFor } from '@/shared/utils/lockedVariant'
@@ -23,11 +21,6 @@ import {
   useAnswerMutation,
   useGiveUpMutation,
   useHintMutation,
-  useNewPracticeMutation,
-  usePracticeGiveUpMutation,
-  usePracticeAnswerMutation,
-  usePracticeHintMutation,
-  usePracticeQuery,
   useTriviaGameQuery,
   useTriviaHeartbeat,
 } from '../api/queries'
@@ -35,9 +28,7 @@ import QuestionCard from '../components/QuestionCard.vue'
 import TriviaProgress from '../components/TriviaProgress.vue'
 import TriviaResult from '../components/TriviaResult.vue'
 import { useQuizProgress } from '../composables/useQuizProgress'
-import type { TriviaBoardGame } from '../types'
-
-const props = defineProps<{ practice?: boolean }>()
+import type { TriviaGame } from '../types'
 
 const DAY = useGameDay()
 const NOTICE_MS = 3000
@@ -45,8 +36,8 @@ const NOTICE_MS = 3000
  * Errors after which the server knows better than this page: reload the quiz from it. `invalid`
  * and `no_puzzle` come back when the day changed while the quiz was open (an answer sent just
  * after midnight): the reload then shows the new day's quiz, or that there is none.
- * `authentication_required` and `insufficient_tier`: the subscription ended during practice, so
- * the reload says so.
+ * `authentication_required` and `insufficient_tier`: the subscription ended while an archive day
+ * was open, so the reload says so.
  */
 const RESYNC_CODES = new Set([
   'already_played',
@@ -60,18 +51,16 @@ const RESYNC_CODES = new Set([
 
 const { t } = useI18n()
 
-const query = props.practice ? usePracticeQuery() : useTriviaGameQuery(DAY)
-const answer = props.practice ? usePracticeAnswerMutation() : useAnswerMutation(DAY)
-const hint = props.practice ? usePracticeHintMutation() : useHintMutation(DAY)
-const giveUp = props.practice ? usePracticeGiveUpMutation() : useGiveUpMutation(DAY)
-const newQuiz = useNewPracticeMutation()
+const query = useTriviaGameQuery(DAY)
+const answer = useAnswerMutation(DAY)
+const hint = useHintMutation(DAY)
+const giveUp = useGiveUpMutation(DAY)
 
-const game = computed<TriviaBoardGame | undefined>(() => query.data.value)
+const game = computed<TriviaGame | undefined>(() => query.data.value)
 const inProgress = computed(() => game.value?.status === 'in_progress')
 const lockedVariant = computed(() => lockedVariantFor(errorCode(query.error.value)))
 const noPuzzle = computed(() => errorCode(query.error.value) === 'no_puzzle')
-const title = computed(() => (props.practice ? t('trivia.practice.title') : t('trivia.title')))
-const subtitle = useGameDateLabel(() => props.practice)
+const subtitle = useGameDateLabel()
 
 const progress = useQuizProgress(game)
 const { currentQuestion, currentAnswer, finished } = progress
@@ -81,21 +70,14 @@ const canHint = computed(() => inProgress.value && !!currentQuestion.value && !c
 
 /** A request is on its way, so the quiz takes no other action until it comes back. */
 const busy = computed(
-  () =>
-    answer.isPending.value ||
-    hint.isPending.value ||
-    giveUp.isPending.value ||
-    newQuiz.isPending.value,
+  () => answer.isPending.value || hint.isPending.value || giveUp.isPending.value,
 )
 
 const giveUpVisible = ref(false)
 
 // The clock doesn't run while the rules ("?") or the give-up question are open.
 const rulesVisible = ref(false)
-useTriviaHeartbeat(
-  DAY,
-  () => !props.practice && inProgress.value && !rulesVisible.value && !giveUpVisible.value,
-)
+useTriviaHeartbeat(DAY, () => inProgress.value && !rulesVisible.value && !giveUpVisible.value)
 
 /** The choice being sent, highlighted until the server answers. */
 const selected = ref<number | null>(null)
@@ -140,19 +122,6 @@ function confirmGiveUp() {
   })
 }
 
-function startNewQuiz() {
-  answerError.value = null
-  newQuiz.mutate(undefined, {
-    onSuccess: () => progress.next(),
-    onError: (error) => {
-      const code = errorCode(error)
-      if (code === 'no_puzzle') answerError.value = t('trivia.practice.tooFew')
-      else if (code !== null && RESYNC_CODES.has(code)) query.refetch()
-      else answerError.value = t('trivia.errors.generic')
-    },
-  })
-}
-
 function choose(choiceId: number) {
   const question = currentQuestion.value
   if (!question || currentAnswer.value || busy.value) return
@@ -171,32 +140,11 @@ function choose(choiceId: number) {
     },
   )
 }
-/** A new game mid-game drops the board, so the player is asked first once they've played. */
-const {
-  visible: newGameVisible,
-  request: requestNewGame,
-  confirm: confirmNewGame,
-} = useConfirmedRestart(
-  () =>
-    inProgress.value &&
-    ((game.value?.answers.length ?? 0) > 0 || (game.value?.hints.length ?? 0) > 0),
-  startNewQuiz,
-)
 </script>
 
 <template>
-  <GameShell :title="title" game="trivia" :subtitle="subtitle" data-test="trivia-game">
+  <GameShell :title="t('trivia.title')" game="trivia" :subtitle="subtitle" data-test="trivia-game">
     <template #actions>
-      <GameActionButton
-        v-if="practice && game"
-        :label="t('trivia.practice.newQuiz')"
-        icon="pi pi-sync"
-        :loading="newQuiz.isPending.value"
-        :disabled="answer.isPending.value || hint.isPending.value || giveUp.isPending.value"
-        data-test="new-quiz"
-        @click="requestNewGame()"
-      />
-      <NewGameConfirm v-if="practice" v-model:visible="newGameVisible" @confirm="confirmNewGame" />
       <GameActionButton
         v-if="canHint"
         :label="t('trivia.hint.label')"
@@ -221,13 +169,9 @@ const {
       data-test="loading"
     />
     <AppMessage v-else-if="noPuzzle" severity="info" data-test="no-puzzle">
-      {{ t(practice ? 'trivia.practice.tooFew' : 'trivia.noPuzzle') }}
+      {{ t('trivia.noPuzzle') }}
     </AppMessage>
-    <LockedPage
-      v-else-if="lockedVariant"
-      :variant="lockedVariant"
-      :message="practice ? t(`common.practice.locked.${lockedVariant}`) : undefined"
-    />
+    <LockedPage v-else-if="lockedVariant" :variant="lockedVariant" />
     <ErrorState
       v-else-if="query.isError.value"
       :message="t('trivia.errors.generic')"
@@ -236,13 +180,7 @@ const {
       @retry="query.refetch()"
     />
     <template v-else-if="game">
-      <TriviaResult
-        v-if="finished"
-        :game="game"
-        :practice="practice"
-        :starting="newQuiz.isPending.value"
-        @play-again="startNewQuiz"
-      />
+      <TriviaResult v-if="finished" :game="game" />
       <template v-else-if="currentQuestion">
         <TriviaProgress
           :current="progress.currentIndex.value + 1"

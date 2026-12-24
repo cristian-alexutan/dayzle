@@ -18,6 +18,17 @@ export const GAME_ICONS: Record<GameKey, string> = {
 }
 
 /**
+ * The games with a practice mode: those whose puzzles a program can make (a generator, or a bank
+ * far larger than the dailies need). Trivia's questions are written by hand, so it has none; its
+ * landing page has no Practice button.
+ */
+export const PRACTICE_GAMES: readonly GameKey[] = ['word', 'logic', 'math', 'geo']
+
+export function hasPractice(game: GameKey): boolean {
+  return PRACTICE_GAMES.includes(game)
+}
+
+/**
  * The class that gives an element one game's colors (`--dz-game`, `--dz-game-shadow`,
  * `--dz-game-strong`, `--dz-game-page`, `--dz-game-dot`), defined in app/styles/theme.css.
  */

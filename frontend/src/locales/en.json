@@ -273,7 +273,8 @@
       "tries": "Guessed in {count}/{max} tries",
       "time": "Time: {time}",
       "gaveUp": "You gave up"
-    }
+    },
+    "archiveSubscribersOnly": "The archive is for subscribers"
   },
   "leaderboards": {
     "title": "Leaderboards",
@@ -550,12 +551,6 @@
       "correct": "Question {number}: correct",
       "pending": "Question {number}: not answered",
       "wrong": "Question {number}: wrong"
-    },
-    "practice": {
-      "newQuiz": "New quiz",
-      "playAgain": "Play again",
-      "title": "Trivia · Practice",
-      "tooFew": "There aren't enough questions for a practice quiz right now. Try again later."
     },
     "progress": "Question {current}/{total}",
     "progressDots": "Your answers",

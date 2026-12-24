@@ -2,7 +2,8 @@
   GameLandingView: a game's landing page, opened from its card on the home page. A big sticker
   in the game's color with its name, today's date, Start (Continue while the game is in
   progress, or today's result and the time to the next puzzle once it is finished), Practice and
-  the game's archive (both for subscribers and admins); under it the player's stats, beside it the rules.
+  the game's archive (both for subscribers and admins; a game without practice has no Practice
+  button); under it the player's stats, beside it the rules.
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
@@ -13,7 +14,7 @@ import { GameStatsTiles } from '@/features/stats'
 import AppMessage from '@/shared/components/AppMessage.vue'
 import AppSpinner from '@/shared/components/AppSpinner.vue'
 import GameRules from '@/shared/components/GameRules.vue'
-import { GAME_ICONS, gameThemeClass, type GameKey } from '@/shared/games'
+import { GAME_ICONS, gameThemeClass, hasPractice, type GameKey } from '@/shared/games'
 import { formatDuration } from '@/shared/utils/formatDuration'
 
 import { dailyResult, useDailyStatusQuery, WORD_TRIES, type DailyStatus } from '../api/dailyStatus'
@@ -43,6 +44,11 @@ const today = computed(() => {
   }).format(new Date())
   return text.charAt(0).toLocaleUpperCase(locale.value) + text.slice(1)
 })
+
+const practiceExists = computed(() => hasPractice(props.game))
+const lockedNote = computed(() =>
+  practiceExists.value ? t('landing.subscribersOnly') : t('landing.archiveSubscribersOnly'),
+)
 
 const playPath = computed(() => `/games/${props.game}/play`)
 const practicePath = computed(() => `/games/${props.game}/practice`)
@@ -164,6 +170,7 @@ onBeforeUnmount(() => clearInterval(ticker))
             >
               <div class="game-landing__extras">
                 <RouterLink
+                  v-if="practiceExists"
                   :to="practicePath"
                   class="game-landing__extra"
                   :class="{ 'game-landing__extra--locked': !canPractice }"
@@ -184,9 +191,7 @@ onBeforeUnmount(() => clearInterval(ticker))
                   <span>{{ t('landing.archive') }}</span>
                 </RouterLink>
               </div>
-              <small v-if="!canPractice" id="landing-locked-note">
-                {{ t('landing.subscribersOnly') }}
-              </small>
+              <small v-if="!canPractice" id="landing-locked-note">{{ lockedNote }}</small>
             </div>
           </div>
           <AppMessage

@@ -69,7 +69,6 @@ describe('app router and layout', () => {
       '/games/logic/practice',
       '/games/trivia/play',
       '/games/trivia/archive/:day(\\d{4}-\\d{2}-\\d{2})',
-      '/games/trivia/practice',
       '/games/geo/play',
       '/games/geo/archive/:day(\\d{4}-\\d{2}-\\d{2})',
       '/games/geo/practice',
