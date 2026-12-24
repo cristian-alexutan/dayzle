@@ -142,7 +142,7 @@
     "distance": "{distance} from the real spot",
     "errors": {
       "generic": "Something went wrong. Please try again.",
-      "noRegion": "The GeoGuesser isn't available right now. Please try again later.",
+      "noRegion": "RoGuesser isn't available right now. Please try again later.",
       "outside": "Pick a point inside {region}.",
       "stale": "The game changed in the meantime, so it was reloaded."
     },
@@ -174,7 +174,7 @@
       "newGame": "New game",
       "playAgain": "Play again",
       "region": "Region",
-      "title": "GeoGuesser · Practice",
+      "title": "RoGuesser · Practice",
       "tooFew": "This region doesn't have enough places yet. Pick another one."
     },
     "regionLocked": "You already started today's game in {region}. You can finish it there.",
@@ -188,7 +188,7 @@
     "round": "Round {round} of {rounds}",
     "score": "{score} / {max} points",
     "seeResult": "See the result",
-    "title": "GeoGuesser"
+    "title": "RoGuesser"
   },
   "header": {
     "archive": "Archive",

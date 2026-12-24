@@ -14,7 +14,7 @@ class GamesGeoConfig(AppConfig):
         # Each day's game is made from random locations the first time someone opens it.
         register_game(
             key="geo",
-            name="GeoGuesser",
+            name="RoGuesser",
             content_model=GeoPuzzle,
             seed=seed_puzzle,
             scheduled_by_admin=False,

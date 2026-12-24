@@ -1,4 +1,4 @@
-"""API views for the GeoGuesser game app."""
+"""API views for RoGuesser game app."""
 
 from datetime import date
 

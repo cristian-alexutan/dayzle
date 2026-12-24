@@ -1,4 +1,4 @@
-"""Write operations and business rules for the GeoGuesser game app."""
+"""Write operations and business rules for RoGuesser game app."""
 
 import logging
 import random

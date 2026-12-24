@@ -1,4 +1,4 @@
-// Thin wrappers over the HTTP client for the GeoGuesser feature.
+// Thin wrappers over the HTTP client for RoGuesser feature.
 import { http } from '@/api/http'
 
 import type { GameDay, GeoGame, GeoPractice, GuessInput, Region, RegionKey } from '../types'

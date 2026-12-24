@@ -1,4 +1,4 @@
-<!-- GeoGameView: the daily GeoGuesser game, or a subscriber's practice in a region they choose,
+<!-- GeoGameView: the daily RoGuesser game, or a subscriber's practice in a region they choose,
      inside the shared game frame. -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
@@ -282,26 +282,12 @@ const hint = computed(() => {
   return null
 })
 
-/** The title around its first "o", which is drawn as a globe: "Ge", "Guesser". */
 const title = computed(() => t(props.practice ? 'geo.practice.title' : 'geo.title'))
 const subtitle = useGameDateLabel(() => props.practice)
-const titleParts = computed(() => {
-  const at = title.value.indexOf('o')
-  return at < 0 ? null : [title.value.slice(0, at), title.value.slice(at + 1)]
-})
 </script>
 
 <template>
   <GameShell :title="title" wide game="geo" :subtitle="subtitle">
-    <template #title>
-      <span v-if="titleParts" class="geo-title" data-test="title">
-        <span class="geo-title__label">{{ title }}</span>
-        <span aria-hidden="true">
-          {{ titleParts[0] }}<i class="pi pi-globe geo-title__globe" />{{ titleParts[1] }}
-        </span>
-      </span>
-      <template v-else>{{ title }}</template>
-    </template>
     <template #actions>
       <GameActionButton
         v-if="practice && game"
@@ -503,23 +489,6 @@ const titleParts = computed(() => {
 </template>
 
 <style scoped>
-/* The visible title is drawn with a globe; this text is what screen readers read. */
-.geo-title__label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.geo-title__globe {
-  margin: 0 0.04em;
-  color: var(--dz-game-strong);
-  font-size: 0.78em;
-  vertical-align: 0.04em;
-}
-
 .geo-game__practice {
   display: flex;
   align-items: center;

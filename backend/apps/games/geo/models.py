@@ -1,4 +1,4 @@
-"""Database models for the GeoGuesser game app."""
+"""Database models for RoGuesser game app."""
 
 from django.core.validators import MinValueValidator
 from django.db import models

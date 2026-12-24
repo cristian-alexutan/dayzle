@@ -26,7 +26,7 @@ export function useGoogleMaps<T>(
       status.value = 'unavailable'
       if (!warnedAboutKey) {
         warnedAboutKey = true
-        console.warn('GeoGuesser: set VITE_GOOGLE_MAPS_BROWSER_KEY in frontend/.env for the maps.')
+        console.warn('RoGuesser: set VITE_GOOGLE_MAPS_BROWSER_KEY in frontend/.env for the maps.')
       }
       return
     }

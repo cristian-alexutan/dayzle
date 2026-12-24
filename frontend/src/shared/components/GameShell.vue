@@ -11,7 +11,7 @@ import { RouterLink, routerKey } from 'vue-router'
 import { GAME_ICONS, gameThemeClass, type GameKey } from '../games'
 
 /**
- * `wide` gives pages built around a large picture or table (the GeoGuesser, the profile) more
+ * `wide` gives pages built around a large picture or table (RoGuesser, the profile) more
  * room. The `title` slot replaces how the title is drawn (a logo-like title); `title` stays its
  * text. The `actions` slot puts buttons (such as a hint) at the right of the title.
  */

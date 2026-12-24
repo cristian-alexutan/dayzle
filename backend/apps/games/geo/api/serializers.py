@@ -1,4 +1,4 @@
-"""API serializers for the GeoGuesser game app."""
+"""API serializers for RoGuesser game app."""
 
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers

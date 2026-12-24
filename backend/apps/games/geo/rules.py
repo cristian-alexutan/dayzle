@@ -1,4 +1,4 @@
-"""Rules of the GeoGuesser game that need no database: distances, bounds, spacing and scoring."""
+"""Rules of RoGuesser game that need no database: distances, bounds, spacing and scoring."""
 
 import math
 import random

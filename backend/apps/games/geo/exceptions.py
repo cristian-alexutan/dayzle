@@ -1,4 +1,4 @@
-"""Domain errors raised by the GeoGuesser game app."""
+"""Domain errors raised by RoGuesser game app."""
 
 from apps.common.exceptions import DomainError
 

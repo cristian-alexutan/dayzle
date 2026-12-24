@@ -142,7 +142,7 @@
     "distance": "la {distance} de locul real",
     "errors": {
       "generic": "Ceva nu a mers. Încearcă din nou.",
-      "noRegion": "GeoGuesser nu este disponibil acum. Încearcă mai târziu.",
+      "noRegion": "RoGuesser nu este disponibil acum. Încearcă mai târziu.",
       "outside": "Alege un punct din {region}.",
       "stale": "Jocul s-a schimbat între timp, așa că l-am reîncărcat."
     },
@@ -174,7 +174,7 @@
       "newGame": "Joc nou",
       "playAgain": "Joacă din nou",
       "region": "Regiune",
-      "title": "GeoGuesser · Antrenament",
+      "title": "RoGuesser · Antrenament",
       "tooFew": "Regiunea aleasă nu are încă destule locuri. Alege alta."
     },
     "regionLocked": "Ai început deja jocul de azi în {region}. Îl poți termina acolo.",
@@ -188,7 +188,7 @@
     "round": "Runda {round} din {rounds}",
     "score": "{score} / {max} puncte",
     "seeResult": "Vezi rezultatul",
-    "title": "GeoGuesser"
+    "title": "RoGuesser"
   },
   "header": {
     "archive": "Arhivă",

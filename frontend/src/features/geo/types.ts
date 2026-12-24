@@ -1,4 +1,4 @@
-// Types of the GeoGuesser feature.
+// Types of RoGuesser feature.
 import type { components } from '@/api/generated/schema'
 
 /**

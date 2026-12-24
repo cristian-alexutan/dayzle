@@ -1,4 +1,4 @@
-"""Read queries for the GeoGuesser game app."""
+"""Read queries for RoGuesser game app."""
 
 import random
 from collections.abc import Iterable

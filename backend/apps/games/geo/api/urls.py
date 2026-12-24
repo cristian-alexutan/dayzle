@@ -1,4 +1,4 @@
-"""API routes for the GeoGuesser game app."""
+"""API routes for RoGuesser game app."""
 
 from django.urls import path
 

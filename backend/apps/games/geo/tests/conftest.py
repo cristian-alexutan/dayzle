@@ -1,4 +1,4 @@
-"""Fixtures for the GeoGuesser tests. Google is never called: every request is mocked."""
+"""Fixtures for RoGuesser tests. Google is never called: every request is mocked."""
 
 import pytest
 

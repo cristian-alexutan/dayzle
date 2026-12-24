@@ -1,4 +1,4 @@
-"""Django admin for the GeoGuesser game app: a read-only view of regions and locations.
+"""Django admin for RoGuesser game app: a read-only view of regions and locations.
 
 Daily games are made from random locations, so nothing here authors puzzles. Admins can
 deactivate a bad location, recheck panoramas with Google and tune a region's scoring.
